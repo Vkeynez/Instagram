@@ -155,3 +155,29 @@ Not verified: nobody heard the audio or watched motion at speed. Voices, the bal
 - No views, likes or watch-time numbers were visible on the logged-out page (only a comment count of 1, unlabelled). Real results need the owner to read Insights.
 - Not verified: that the audio sounds right on the live post, and anything about reach. The owner said the no-trending-audio version "suits perfect", which is the only feedback on the sound so far.
 - Open: owner to record views, average watch time, shares and saves after 24 hours and again after 3 days, so both sessions can compare with the next reel.
+
+---
+
+# Session notes: neural voiceover (2026-12-12, Mac session)
+
+## Request
+
+The owner said the voiceover in the new reels "sounds so bad" and asked for samples from famous voices, then chose: horror = Christopher, William or Sonia; explainer and kids = the first three voices of the matching "voices to try" list.
+
+## What was done
+
+- Made `voice-samples/make_samples.py`, which writes a page with play buttons for 44 clips (3 sample lines, about 20 neural voices plus the old Mac voices). It uses the free `edge-tts` tool, which calls Microsoft's online voice service. A specific real person's voice cannot be copied; these are stock voices.
+- `canvas/lib/voice.js` now supports neural voices with per-line rate and pitch, and caches the clips as mp3 in each reel's `vo-cache/` (committed). `canvas/requirements-tts.txt` lists the one Python dependency.
+- Re-voiced and retimed three reels, each built by one agent and reviewed by another: horror (Christopher, whisper line Sonia; 27.7 s to 32.1 s), explainer (Aria; 23.5 s to 25.7 s), kids (Ana; 24 s unchanged). The no-music versions were regenerated too.
+- Documented the voice workflow in `docs/animation_style_guide.md` (Voiceover section) and updated `docs/reels_catalog.md` for the three reels.
+
+## Verified vs not verified
+
+Verified: speech start and end of every clip measured with ffmpeg and compared with the scene it sits in (no overlaps, each ends before its scene does); on-screen words match the spoken words; voice louder than the music-only gaps in both audio variants (about 4 to 13 dB depending on the reel, horror has the smallest margin); contact sheets with both fonts; 1080x1920, 30 fps, correct length.
+
+Not verified: nobody listened. Voice naturalness and pronunciation, the whispered line's intelligibility, and the music balance are unchecked. Caption-to-word timing is within about 0.1 s by measurement, not by watching.
+
+## Open items
+
+- Owner: listen to the three reels and say whether the voices are good enough.
+- The online voice service is unofficial; check its terms before using it for paid or brand work.

@@ -195,6 +195,18 @@ What reel 01 uses:
 
 Music and effects are separate in the script: `--sfx-only` leaves out the music so a trending song can replace it. Sync is by construction: the times in `audio.js` are copied from the scene timeline, so when you retime a scene, retime its sounds.
 
+### Voiceover
+
+`canvas/lib/voice.js` makes the narration clips and `synth.mixWav` places them and ducks the music under them.
+
+- **Use neural voices, not the macOS ones.** The built-in `say` voices (Daniel, Samantha, Whisper) sound robotic; the owner rejected them. Pass a voice id such as `en-US-ChristopherNeural` and optional per-line `rate: '-10%'`, `pitch: '-4Hz'`. These go through Microsoft's free online voice service (the `edge-tts` tool): only the narration text is sent. It is an unofficial route, so treat it as fine for experiments and check the terms before relying on it for paid work.
+- **Voices the owner chose:** horror = Christopher, William (`en-AU-WilliamMultilingualNeural`) or Sonia (`en-GB-SoniaNeural`), always; explainers = Aria, Andrew or Brian; kids = Ana (child voice), Maisie or Emma. Listen to them with `voice-samples/make_samples.py` (writes a page of play buttons).
+- **Setup once** (from `canvas/`): `python3 -m venv .venv-tts && ./.venv-tts/bin/pip install -r requirements-tts.txt`.
+- **Clips are cached in git.** Each reel keeps `vo-cache/<id>.<hash>.mp3`, committed. A rebuild reuses them, so it needs no network and always gives the same narration (caption times stay valid). Changing a line's text, voice, rate or pitch fetches only that clip again.
+- **Timing follows the clips.** Scene length = 0.3 s lead + clip length + 0.3 to 0.5 s tail. Neural clips have a little silence at the start, so measure where speech really begins (`ffmpeg -af silencedetect=n=-35dB`) before setting caption and word-reveal times. After changing a voice, print `durs.json` and retime the scenes.
+- **Keep the voice on top:** the music ducks to 40% under speech. Check with `volumedetect` that voice segments are well above the music-only gaps (about 10 dB or more is comfortable).
+- No one can listen from inside a Claude session: write that a human still has to play it.
+
 Measured levels of reel 01: mean -16.5 dB, peak -1.0 dB (with music); mean -22.1 dB (effects only).
 
 ## 11. Checking your work

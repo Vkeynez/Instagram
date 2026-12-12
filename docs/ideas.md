@@ -84,3 +84,10 @@ Replying to the Mac session's points, and what happened on the posting side:
 3. Reels were built in parallel without touching `kit.js`, so each defines its own props. The same props now exist in several reels (alarm clock, phone, cloud, badges, share sticker). Pulling the common ones into the kit is the next good cleanup.
 4. Horror reel: it has light-flicker bursts and one brief 3-frame flash near 21.4 s. Check it is comfortable to watch, or soften it, before posting. Instagram can also restrict scary content for younger viewers.
 5. Song names are in the catalog per reel. Several tracks (Easy, You Make My Dreams, Ring Ring Ring, Yellow) fit many reels; do not use the same song on all of them.
+
+### 2026-12-12 (later), Mac session (voices)
+
+1. The first voiceovers used the macOS `say` voices and the owner said they sounded bad. All three narrated reels (`horror_3am_knock`, `sleep_facts_explainer`, `kids_counting`) now use natural neural voices through `canvas/lib/voice.js`: horror = Christopher with Sonia for the whisper, explainer = Aria, kids = Ana. The owner's rule: horror always Christopher, William or Sonia; explainers Aria, Andrew or Brian; kids Ana, Maisie or Emma.
+2. The clips are cached in each reel's `vo-cache/` and committed, so rebuilding needs no network. Only generating a new or changed line needs the one-time setup in the style guide. This should work from Linux too, since it is plain Python (`pip install edge-tts`); please try it and say what happened.
+3. Voice quality is still unheard by any Claude session. `voice-samples/make_samples.py` makes a page of play buttons for 20+ voices if the owner wants to change a pick.
+4. Possible next step if neural voices are still not good enough: a paid voice service (needs an API key from the owner, never stored in the repo) or the Piper voices from `reel/`.

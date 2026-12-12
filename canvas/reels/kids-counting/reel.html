@@ -16,8 +16,8 @@
 'use strict';
 // Kids reel: "Count to 5 with the blob" (24 s, loops back into the hook).
 // Music is a waltz at 120 BPM: one beat = 0.5 s, one bar = 1.5 s, every scene = 2 bars = 3.0 s.
-// Voice clip timings (measured from out/vo/durs.json, see audio.js): each number scene starts its clip at 0.3 s;
-// the number word is spoken at 0.3 s and the phrase ("One sunny sun!") starts at T1 below.
+// Voice (en-US-AnaNeural, silence-trimmed in voice.js): every clip is placed 0.27 s into its scene so speech starts at 0.30 s.
+// Measured in the trimmed clips: the number word is spoken 0.30-0.6 s and the phrase starts at T1 below; each clip ends at 0.27 + durs.json.
 
 const BEAT = 0.5;
 const NUMC = ['#FFD23F', '#FF5A6E', '#FF9A3D', '#5AD06E', '#FF8FB1'];   // colour of each numeral
@@ -198,13 +198,13 @@ function sParty(lt, v) {
   pill(v.sticker, 540, 958, { size: 64, bg: v.end ? '#FF8FB1' : '#fff', rot: -0.04 + Math.sin(lt * 4) * 0.02, scale: pop(lt, v.stT, 0.3) * (1 + 0.03 * Math.sin(lt * 9)) * out(0.1), padX: 36, padY: 22 });
   caption(v.cap, lt, v.capT, { size: 66, scale: pop(lt, v.capT, 0.28) * out(0.16) });
 }
-// hook clip: "Let's count to five," 0.3-1.39, "with the blob!" from 1.64, ends 2.36
-const sHook = lt => sParty(lt, { cap: 'Let’s count to 5!', capT: 0.1, sticker: 'with the blob!', stT: 1.64, talk: [0.3, 2.36], cheer: 2.3 });
-// end clip: "Hooray!" 0.3-0.84, "Can you count again?" from 1.1, ends 2.18
-const sEnd = lt => sParty(lt, { end: true, cap: 'Can you count again?', capT: 1.1, sticker: 'HOORAY!', stT: 0.3, talk: [0.3, 2.18], cheer: 0 });
+// hook clip (placed at 0.27): "Let's count to five," 0.3-1.4, "with the blob!" from 1.80, speech ends 2.49, clip ends 2.59
+const sHook = lt => sParty(lt, { cap: 'Let’s count to 5!', capT: 0.3, sticker: 'with the blob!', stT: 1.8, talk: [0.3, 2.49], cheer: 2.5 });
+// end clip (placed at 0.27): "Hooray!" 0.3-0.75, pause, "Can you count again?" from 1.71, speech ends 2.71, clip ends 2.81
+const sEnd = lt => sParty(lt, { end: true, cap: 'Can you count again?', capT: 1.7, sticker: 'HOORAY!', stT: 0.3, talk: [0.3, 2.71], cheer: 0 });
 
 function s1(lt) {
-  const T1 = 0.93, C = 1.95;
+  const T1 = 0.85, C = 2.0;
   sky('#7CC8FF', '#DDF4FF');
   for (let i = 0; i < 3; i++) cloud(((i * 520 + 200 - lt * 60) % 1500 + 1500) % 1500 - 250, 1130 + i * 70 - (i === 1 ? 480 : 0), 0.8 + i * 0.15);
   ground('#8ADBA6', '#6CCB8E');
@@ -217,18 +217,18 @@ function s1(lt) {
   burst(720, 860, lt, T1, '#fff', 10, 260);
   tag(1, 880, 1010, pop(lt, T1 + 0.15, 0.3));
   numeral(1, lt);
-  dancer(lt, { x: 620, talk: [0.3, 2.03], cheer: C, pointFrom: T1 });
+  dancer(lt, { x: 620, talk: [0.3, 1.98], cheer: C, pointFrom: T1 });
   dots(1, lt, 0.3);
   caption('One sunny sun!', lt, T1, { size: 64 });
 }
 
 function s2(lt) {
-  const T1 = 0.89, G = 0.42, C = 2.1;
+  const T1 = 0.91, G = 0.55, C = 2.4;
   sky('#FFB8D0', '#FFEAF1');
   for (let i = 0; i < 14; i++) { const u = (lt * 0.08 + rnd(i + 2)) % 1; ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(rnd(i + 20) * W, 1500 - u * 1300, 18 + rnd(i + 40) * 30, 0, 7); ctx.fill(); }
   ground('#B9A7FF', '#A28DF5');
   numeral(2, lt);
-  const d = dancer(lt, { x: 640, talk: [0.3, 2.15], cheer: 99, pointFrom: 0, point: 1.1, noRot: true, amp: lt > C ? 60 : 30, eyes: lt > C ? 'happy' : 'open' });
+  const d = dancer(lt, { x: 640, talk: [0.3, 2.32], cheer: 99, pointFrom: 0, point: 1.1, noRot: true, amp: lt > C ? 60 : 30, eyes: lt > C ? 'happy' : 'open' });
   const hx = d.x + d.s * (134 + Math.cos(1.1) * 72), hy = d.y - d.s * (150 + Math.sin(1.1) * 72);
   const B = [[590, 800, '#FF5A6E'], [860, 850, '#5AA9FF']];
   B.forEach(([bx, by, col], i) => {
@@ -245,7 +245,7 @@ function s2(lt) {
 }
 
 function s3(lt) {
-  const T1 = 0.96, G = 0.3, C = 1.95;
+  const T1 = 0.95, G = 0.35, C = 2.2;
   sky('#BFEFC2', '#EEFBDD');
   for (let i = 0; i < 3; i++) cloud(((i * 520 + 100 + lt * 40) % 1500 + 1500) % 1500 - 250, 640 + i * 40, 0.6 + i * 0.1);
   ground('#7FD88F', '#63C676');
@@ -266,13 +266,13 @@ function s3(lt) {
   });
   X.forEach((dx, i) => burst(dx, 935, lt, T1 + i * G + 0.2, '#fff', 8, 150));
   numeral(3, lt);
-  dancer(lt, { x: 640, s: 0.7, talk: [0.3, 2.02], cheer: C, pointFrom: T1, look: [4, -9], amp: 22 });
+  dancer(lt, { x: 640, s: 0.7, talk: [0.3, 2.13], cheer: C, pointFrom: T1, look: [4, -9], amp: 22 });
   dots(3, lt, 0.3);
   caption('Three little ducks!', lt, T1, { size: 64 });
 }
 
 function s4(lt) {
-  const T1 = 0.95, G = 0.25, C = 2.1;
+  const T1 = 0.98, G = 0.3, C = 2.5;
   sky('#4B3FA8', '#A88BF5');
   for (let i = 0; i < 22; i++) star4(40 + rnd(i + 3) * 1000, 260 + rnd(i + 30) * 1050, (8 + rnd(i + 9) * 14) * (0.4 + 0.6 * Math.abs(Math.sin(lt * 3 + i * 1.7))), i, '#fff', 0.8);
   ground('#6E5BD0', '#5B49BA');
@@ -287,13 +287,13 @@ function s4(lt) {
   });
   P.forEach(([x, y], i) => burst(x, y, lt, T1 + i * G + 0.15, '#fff', 8, 150));
   numeral(4, lt);
-  dancer(lt, { x: 700, s: 0.72, talk: [0.3, 2.19], cheer: C, pointFrom: T1, look: [0, -9] });
+  dancer(lt, { x: 700, s: 0.72, talk: [0.3, 2.42], cheer: C, pointFrom: T1, look: [0, -9] });
   dots(4, lt, 0.3);
   caption('Four twinkly stars!', lt, T1, { size: 64 });
 }
 
 function s5(lt) {
-  const T1 = 1.0, G = 0.2, C = 2.35;
+  const T1 = 1.07, G = 0.25, C = 2.6;
   sky('#FFD9A8', '#FFF4DE');
   // bunting
   ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-20, 554); ctx.quadraticCurveTo(540, 610, 1100, 554); ctx.stroke();
@@ -313,7 +313,7 @@ function s5(lt) {
   });
   P.forEach(([x, y], i) => burst(x, y - 100, lt, T1 + i * G + 0.2, '#fff', 8, 130));
   numeral(5, lt);
-  dancer(lt, { x: 710, y: 1445, s: 0.7, talk: [0.3, 2.46], cheer: C, pointFrom: T1, look: [0, -9], amp: 26 });
+  dancer(lt, { x: 710, y: 1445, s: 0.7, talk: [0.3, 2.58], cheer: C, pointFrom: T1, look: [0, -9], amp: 26 });
   dots(5, lt, 0.3);
   caption('Five yummy cupcakes!', lt, T1, { size: 64 });
 }

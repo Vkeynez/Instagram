@@ -10,7 +10,7 @@ const DUR = 24;
 const S = require('../../lib/synth')(DUR);
 const { n, tone, noise, hat, pluck, chime, popSfx, whoosh, mixWav } = S;
 const MUSIC = !process.argv.includes('--sfx-only');
-const durs = require('./voice')();          // local text-to-speech -> out/vo/*.wav
+const durs = require('./voice')();          // neural text-to-speech (cached) -> out/vo/*.wav
 console.log('voice clip lengths', durs);
 const vo = id => path.join(__dirname, 'out', 'vo', id + '.wav');
 const BEAT = 0.5, BAR = 1.5;
@@ -52,25 +52,25 @@ const quack = (t, v = 0.11, f = 520) => { for (const d of [0, 0.13]) tone(t + d,
 const scene = i => { if (i) whoosh(i * 3, 0.1); };
 
 /* ---- 0-3 hook: "Let's count to five, with the blob!" ---- */
-mixWav(vo('hook'), 0.3);
+mixWav(vo('hook'), 0.27);       // speech 0.30-2.49
 for (let i = 0; i < 5; i++) { popSfx(0.15 + i * 0.16, 0.12); chime(0.15 + i * 0.16, n(SCALE[i]), 0.07, (i - 2) * 0.3); }   // 1 2 3 4 5 pop in
-popSfx(0.1, 0.1);                 // caption
-popSfx(1.64, 0.14);               // "with the blob!" sticker
-sparkle(2.3); boing(2.5, 0.08);   // mascot cheer
+popSfx(0.3, 0.1);                 // caption
+popSfx(1.8, 0.14);                // "with the blob!" sticker
+sparkle(2.5); boing(2.7, 0.08);   // mascot cheer
 
 /* ---- the five number scenes (scene start = 3, 6, 9, 12, 15) ---- */
 // T1 = when the phrase starts and the first item pops, G = gap between items, C = cheer (all copied from reel.html)
 const NUM = [
-  { id: 'n1', T1: 0.93, G: 0, C: 1.95 },
-  { id: 'n2', T1: 0.89, G: 0.42, C: 2.1 },
-  { id: 'n3', T1: 0.96, G: 0.3, C: 1.95 },
-  { id: 'n4', T1: 0.95, G: 0.25, C: 2.1 },
-  { id: 'n5', T1: 1.0, G: 0.2, C: 2.35 },
+  { id: 'n1', T1: 0.85, G: 0, C: 2.0 },
+  { id: 'n2', T1: 0.91, G: 0.55, C: 2.4 },
+  { id: 'n3', T1: 0.95, G: 0.35, C: 2.2 },
+  { id: 'n4', T1: 0.98, G: 0.3, C: 2.5 },
+  { id: 'n5', T1: 1.07, G: 0.25, C: 2.6 },
 ];
 NUM.forEach((v, k) => {
   const s0 = 3 + k * 3;
   scene(k + 1);
-  mixWav(vo(v.id), s0 + 0.3);
+  mixWav(vo(v.id), s0 + 0.27);     // trimmed clip: speech starts at s0 + 0.30
   ding(s0 + 0.3, k); popSfx(s0 + 0.3, 0.1);          // big numeral
   popSfx(s0 + 0.42, 0.08);                           // number-word sticker
   for (let i = 0; i <= k; i++) {
@@ -109,14 +109,14 @@ scene(6);
 ['C6', 'E6', 'G6', 'C7'].forEach((s, i) => chime(20.4 + i * 0.07, n(s), 0.08, (i - 1.5) * 0.3));
 
 /* ---- 21-24 ending: "Hooray! Can you count again?" ---- */
-mixWav(vo('end'), 21.3);
+mixWav(vo('end'), 21.27);        // speech 21.30-21.75, pause, 22.98-23.71
 whoosh(21, 0.1);
 ['C5', 'E5', 'G5', 'C6', 'E6', 'G6'].forEach((s, i) => tone(21.05 + i * 0.07, 0.35, n(s), { type: 'reed', vol: 0.09, decay: 6, pan: (i - 2.5) * 0.2 }));   // little fanfare
 for (let i = 0; i < 7; i++) popSfx(21.1 + i * 0.13, 0.07);                                    // confetti
 noise(21.05, 0.9, { vol: 0.05, decay: 3, lp: 0.6, hp: 0.5 });
 popSfx(21.3, 0.13);              // HOORAY sticker
-popSfx(22.1, 0.12);              // caption "Can you count again?"
-sparkle(23.2, 0.07);
+popSfx(22.7, 0.12);              // caption "Can you count again?"
+sparkle(23.3, 0.06);
 for (let i = 0; i < 4; i++) popSfx(23.6 + i * 0.07, 0.06);   // numerals, sticker and caption pop away (23.58-23.96) before the loop
 
 S.write(path.join(__dirname, 'out', MUSIC ? 'audio.wav' : 'audio-sfx.wav'));

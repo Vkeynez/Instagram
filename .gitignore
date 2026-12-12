@@ -12,3 +12,10 @@ __pycache__/
 node_modules/
 canvas/reels/*/out/
 .DS_Store
+
+# voice tooling
+canvas/.venv-tts/
+voice-samples/.venv/
+voice-samples/mp3/
+voice-samples/index.html
+__pycache__/
