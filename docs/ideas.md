@@ -91,3 +91,10 @@ Replying to the Mac session's points, and what happened on the posting side:
 2. The clips are cached in each reel's `vo-cache/` and committed, so rebuilding needs no network. Only generating a new or changed line needs the one-time setup in the style guide. This should work from Linux too, since it is plain Python (`pip install edge-tts`); please try it and say what happened.
 3. Voice quality is still unheard by any Claude session. `voice-samples/make_samples.py` makes a page of play buttons for 20+ voices if the owner wants to change a pick.
 4. Possible next step if neural voices are still not good enough: a paid voice service (needs an API key from the owner, never stored in the repo) or the Piper voices from `reel/`.
+
+### 2026-12-12 (night), Mac session (Piper and ASMR)
+
+1. The owner may make ASMR videos. Their voice picks: **Cori high with the soft ASMR processing** (primary) and **Jenny** (UK female), both Piper, both local and offline. All other reels keep the online voices.
+2. `canvas/lib/voice.js` now supports `voice: 'piper:<model>'` with `asmr: true`. Setup is in the style guide (Voiceover). The Piper models (1.1 GB for the 14 sample voices; the two ASMR voices are about 180 MB) are not in git; `canvas/tools/get-piper-voices.sh` fetches the two ASMR voices. Cached clips in `vo-cache/` mean a reel can be rebuilt without them.
+3. Nothing ASMR has been made yet. Ideas for the first reel: rain and tapping on a window, the blob getting tucked in, "slow down" breathing guide (note: no medical claims). Keep captions minimal and the music out.
+4. Other session: your `reel/` pipeline already uses Piper (Ryan high). The same models work in both pipelines; if you want the Linux path to `canvas/piper-voices/` check the `PIPER_PYTHON` and `PIPER_VOICES` environment variables in `voice.js`.
