@@ -1,0 +1,83 @@
+# Instagram captions and hashtags
+
+Ready-to-paste captions for the 11 reels made after the 5 AM reel (written 2026-12-12, Mac session). Each has 5 hashtags and a song idea. Songs marked ✓ are in the 12 December 2026 trending snapshot in `trending_audio.md`; the others are well-known tracks chosen for mood only, not claimed to be trending. Nobody has heard these songs against the videos, so audition them in the app. Video files are in `output/`.
+
+Posting tips: post reel 1 first (seasonal, time-sensitive), then one reel a day; post "Monday vs Friday" on a Monday; end each caption with a question and reply to every comment in the first hour; 5 hashtags is plenty, at the end of the caption or in the first comment. Record which song was used and the results in `ideas.md` after posting.
+
+## 1. Holiday plans: expectation vs reality (`holiday_plans_reel.mp4`, 20 s)
+Me in November: perfectly wrapped gifts, a gorgeous tree, bakery-level cookies 🎄✨
+Me in December: tape everywhere, lights tangled around me, and the smoke alarm singing 🔥
+Send this to the person who "has everything under control" 😭
+
+#holiday #christmasfunny #expectationvsreality #relatable #animation
+Song: Last Christmas ✓ (suggested by the source for funny holiday mishaps)
+
+## 2. Monday vs Friday: my week in 7 moods (`monday_vs_friday_reel.mp4`, 21.5 s)
+Monday me and Friday me are not the same person. And don't ask about Sunday at 6 PM 😵‍💫
+Which day are you right now? Comment it 👇
+
+#mondaymood #fridayfeeling #relatable #weekendvibes #funnyanimation
+Song: You Make My Dreams ✓ or Ring Ring Ring ✓
+
+## 3. Studying for exams: expectation vs reality (`exam_study_plan_reel.mp4`, 23 s)
+The plan: colour-coded notes, 8 hours of focus, asleep by 10.
+The reality: reorganising my desk for 2 hours, "one episode" turning into six, and panic at 2 AM 📚💀
+Tag your study buddy who does this too.
+
+#studentlife #examseason #studytok #relatable #expectationvsreality
+Song: You Make My Dreams ✓ or Under Pressure
+
+## 4. Cat at 3 PM vs 3 AM (`cat_3am_zoomies_reel.mp4`, 21.5 s)
+My cat at 3 PM: a peaceful loaf 😴
+My cat at 3 AM: sprinting, knocking a cup off the shelf, and staring right at me 🐱💥
+Does yours do this too?
+
+#catsofinstagram #catlife #catfunny #3amzoomies #petanimation
+Song: Ring Ring Ring ✓ or Flight of the Bumblebee
+
+## 5. Ghost: "Being a ghost is hard" (`ghost_cant_scare_reel.mp4`, 21 s)
+Baby ghost's first night shift 👻 Three tries to scare someone, and nobody noticed. Then came the sneeze...
+Wait for the end 😂
+
+#ghost #cutehalloween #spookycute #funnyanimation #cartoon
+Song: Ring Ring Ring ✓ or Spooky Scary Skeletons
+
+## 6. Plant twist story: "Be kind to small things" (`plant_twist_story_reel.mp4`, 24 s)
+Every day he watered a tiny sprout 🌱 Then the plant grew... and returned the favour 🌸
+Be kind to small things. Save this for a soft moment.
+
+#wholesome #kindness #cutestory #softvibes #animation
+Song: Yellow ✓ or Who You Share it with ✓
+
+## 7. Sleep explainer: "Why do you feel WORSE after hitting snooze?" (`sleep_facts_explainer_reel.mp4`, 25.7 s, voiceover)
+Why does 10 more minutes make you feel worse? Waking in the middle of a sleep cycle can leave you groggy, which is called sleep inertia. Morning light can help set your body clock ☀️
+Follow for more 60-second science. This is general information, not medical advice.
+
+#sleepfacts #sciencefacts #didyouknow #morningroutine #learnontiktok
+Song: keep the voice clear; if you add one, keep it very quiet (Easy ✓)
+
+## 8. Kids: Count to 5 with the blob (`kids_counting_reel.mp4`, 24 s, voiceover)
+Let's count to 5! 1 sunny sun ☀️ 2 bouncy balloons 🎈 3 little ducks 🦆 4 twinkly stars ⭐ 5 yummy cupcakes 🧁
+Can your little one count along? Play it again and count together!
+
+#kidslearning #countingforkids #toddlerlearning #preschool #kidsanimation
+Song: keep the narration; add a song at 10 to 20% at most (These Words ✓ or Happy)
+
+## 9. Horror: "The 3 AM Knock" (`horror_3am_knock_reel.mp4`, 32.1 s, voiceover)
+I live alone. But every night at 3 AM, something knocks... 🚪👀 Watch with the sound on. Would you open the wardrobe?
+(Story only, not real. Contains dark scenes and flickering light.)
+
+#horrorstories #creepystories #scarystory #3am #horroranimation
+Song: keep the narration; add Tubular Bells or Labour ✓ only quietly
+
+## 10. Cozy rain loop (`cozy_rain_loop_reel.mp4`, 12 s)
+POV: it's raining and you have nowhere to be 🌧️🕯️ Let it loop.
+
+#cozy #rainyday #lofi #relaxing #cozyvibes
+Song: Easy ✓, Three Hand Jack ✓ or Yellow ✓
+
+## 11. ASMR: rainy night tuck-in (`asmr_rainy_night_reel.mp4`, 36 s)
+A rainy night, a warm blanket and nowhere to be. Breathe in with me 🤍 Headphones on, and save this for tonight.
+
+#asmr #rainsounds #relax #cozy #sleepvibes
+Song: post as is, or add a calm instrumental very quietly
