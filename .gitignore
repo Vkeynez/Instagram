@@ -1,0 +1,9 @@
+.tts_env/
+voices/
+reel/frames/
+reel/vo/
+reel/*.wav
+reel/*.mp4
+reel/*.png
+reel/timing.json
+__pycache__/
