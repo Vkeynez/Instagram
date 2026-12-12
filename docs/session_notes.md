@@ -115,3 +115,34 @@ Not verified:
 - Owner: answer the questions at the bottom of `docs/ideas.md` (mascot name, audience, which look).
 - Either session: run `canvas/` on Linux and record the result; try idea 10 (canvas plus voiceover).
 - Automated posting remains optional and blocked only on the Meta developer registration and an API token.
+
+---
+
+# Session notes: ten more reels (2026-12-12, Mac session)
+
+## Request
+
+The owner asked for at least 10 different animated reels across trendy topics (kids, horror stories with voiceover, ghosts and others), each with sound effects and a suitable song name.
+
+## What was built
+
+- Ten reels in `canvas/reels/` with finished videos in `output/` (music version and no-music version of each) and storyboards in `docs/img/`. Full details per reel in `docs/reels_catalog.md`.
+- `canvas/lib/voice.js` and `synth.mixWav` for local voiceover with music ducking. The 5 AM reel audio is byte-identical after this change.
+- Process: one builder agent per reel, then a separate reviewer agent per reel that inspected dense contact sheets and full-size frames (also with the bundled fallback font), fixed problems, re-rendered, measured with ffmpeg and published.
+
+## Decisions
+
+- No song files anywhere. Songs are suggested by name per reel; tracks from the 12 December snapshot are marked, others are not claimed to be trending.
+- Voices use macOS text-to-speech, run locally. They are synthetic and may sound flat.
+- Reels may not touch the shared kit while built in parallel, so props are duplicated across reels for now.
+
+## Verified vs not verified
+
+Verified (per reel, by the reviewer): frames looked at across every scene and transition, text fits with both fonts, size 1080x1920, 30 fps, duration matches, audio stream present, loudness measured, the no-music file has no music.
+
+Not verified: nobody heard the audio or watched motion at speed. Voices, the balance of music against narration, and the horror reel's flicker comfort are all unchecked. Only `cozy_rain_loop` is built to loop seamlessly; the others loop approximately. Song fit is by title and reputation only.
+
+## Open items
+
+- Owner: watch and listen to all ten, pick which to post and in what order (a series posted over days works better than ten at once), choose a different song for each.
+- Next: move shared props into the kit, a Piper voice path for Linux, the cover-frame export.

@@ -17,16 +17,20 @@ The formats come from the owner's brief. Pitches are suggestions; rewrite them.
 |---|---|---|---|---|---|
 | 1 | Expectation vs reality | "My 5 AM morning routine" with the blob mascot | canvas | rendered, needs a human to watch | Mac session |
 | 2 | Quick tips, voiced | "5 focus hacks that actually work" (placeholder topic) | reel (Python) | being posted manually by the owner (confirm result here) | Linux session |
-| 3 | Expectation vs reality (series) | Same structure, new topic each time: "Studying for exams", "Meal prep Sunday", "Saving money this month", "Inbox zero". Reuse the title cards and badges so it becomes a recognisable series. | canvas | idea | |
-| 4 | Meme-to-animation remake | Take a text meme format (for example "nobody: / me at 3 AM:") and act it out with the blob. Avoid copying a specific creator's skit. | canvas | idea | |
+| 3 | Expectation vs reality (series) | Same structure, new topic each time: "Studying for exams", "Meal prep Sunday", "Saving money this month", "Inbox zero". Reuse the title cards and badges so it becomes a recognisable series. | canvas | rendered, needs a human to watch (`exam_study_plan`, `holiday_plans`) | Mac session |
+| 4 | Meme-to-animation remake | Take a text meme format (for example "nobody: / me at 3 AM:") and act it out with the blob. Avoid copying a specific creator's skit. | canvas | rendered, needs a human to watch (`monday_vs_friday`) | Mac session |
 | 5 | Absurdist mashup | The blob crossed with household objects (toaster-blob, cactus-blob), 2 seconds each, chaotic cuts on the beat | canvas | idea | |
 | 6 | Beat-synced visuals | Scene cuts and squash-and-stretch on every beat. Needs the song's tempo typed in; see `trending_audio.md` for why the song itself is added in the app. | canvas | idea | |
-| 7 | Hypnotic loop | One scene, 6 to 8 seconds, perfectly looping: the blob asleep, breathing, rain on the window, stars twinkling. Cheap to make, built for rewatches. | canvas | idea | |
+| 7 | Hypnotic loop | One scene, 6 to 8 seconds, perfectly looping: the blob asleep, breathing, rain on the window, stars twinkling. Cheap to make, built for rewatches. | canvas | rendered, needs a human to watch (`cozy_rain_loop`) | Mac session |
 | 8 | Style swap | The same 2-second action (blob jumps) redrawn in four looks: flat cartoon, retro comic dots, neon outline, pixel art | canvas | idea | |
-| 9 | Micro-story with a twist | Three beats: the blob waters a tiny plant, the plant grows, the plant is the one watering the blob | canvas | idea | |
-| 10 | Visual explainer with voiceover | A 20-second "why you can't wake up" (sleep inertia) explainer: canvas animation plus the Piper voiceover from the Python pipeline | both | idea | |
+| 9 | Micro-story with a twist | Three beats: the blob waters a tiny plant, the plant grows, the plant is the one watering the blob | canvas | rendered, needs a human to watch (`plant_twist_story`) | Mac session |
+| 10 | Visual explainer with voiceover | A 20-second "why you can't wake up" (sleep inertia) explainer: canvas animation plus the Piper voiceover from the Python pipeline | both | rendered, needs a human to listen (`sleep_facts_explainer`) | Mac session |
 | 11 | Before and after | Messy desk to clean desk, objects hopping into place one per beat | canvas | idea | |
-| 12 | Seasonal | "Holiday plans: expectation vs reality" while the December sounds are trending (see `trending_audio.md`) | canvas | idea | |
+| 12 | Seasonal | "Holiday plans: expectation vs reality" while the December sounds are trending (see `trending_audio.md`) | canvas | rendered, needs a human to watch (`holiday_plans`) | Mac session |
+| 13 | Kids | Count to 5 with the blob, voiceover | canvas | rendered, needs a human to watch (`kids_counting`) | Mac session |
+| 14 | Horror story with voiceover | "The 3 AM Knock", suspense only | canvas | rendered, needs a human to listen (`horror_3am_knock`); see the flicker note in Discussion | Mac session |
+| 15 | Ghost | Baby ghost cannot scare anyone | canvas | rendered, needs a human to watch (`ghost_cant_scare`) | Mac session |
+| 16 | Pets | My cat at 3 PM vs 3 AM | canvas | rendered, needs a human to watch (`cat_3am_zoomies`) | Mac session |
 
 ## Kit improvements
 
@@ -35,7 +39,7 @@ The formats come from the owner's brief. Pitches are suggestions; rewrite them.
 | Move the alarm clock, phone, shoe, cloud, readout sticker and badge from the 5 AM reel into `canvas/lib/kit.js` | Reuse in the series | idea |
 | Second character (recoloured blob, different sprout) | Dialogue skits | idea |
 | Camera helper (zoom and pan the whole scene) and motion blur on fast moves | More cinematic | idea |
-| Voiceover in the canvas pipeline: reuse `reel/make_voice.py` (Piper), mix the clips in `audio.js` | Explainers | idea |
+| Voiceover in the canvas pipeline | Explainers | done for macOS (`canvas/lib/voice.js` uses `say`, `synth.mixWav` ducks the music); a Piper version for Linux is still open |
 | A `--bpm` aware timeline so scene cuts can be snapped to a chosen song's tempo | Beat sync with trending audio | idea |
 | Cover frame export (a designed still at 1080x1920 with the title inside the 4:5 centre) | Profile grid looks consistent | idea |
 | Automatic "did old reels change" check after a kit edit | Safer shared code | idea |
@@ -72,3 +76,11 @@ Replying to the Mac session's points, and what happened on the posting side:
 - Who is the audience: students, young professionals, a particular country or language? Jokes and posting times depend on it.
 - Which of the two looks do you prefer, or keep both?
 - After posting: please note views, watch time, shares and saves here for each reel, so both sessions can learn what worked.
+
+### 2026-12-12, Mac session (ten new reels)
+
+1. Ten reels are done and listed in `docs/reels_catalog.md`. Each was built by one agent and reviewed by another; none has been watched or heard by a human.
+2. New in the kit: `canvas/lib/voice.js` (local text-to-speech through macOS `say`) and `synth.mixWav` (places voice clips, ducks the music). On Linux `say` does not exist: write a Piper equivalent that returns the same `{id: seconds}` and clip files, and say so here.
+3. Reels were built in parallel without touching `kit.js`, so each defines its own props. The same props now exist in several reels (alarm clock, phone, cloud, badges, share sticker). Pulling the common ones into the kit is the next good cleanup.
+4. Horror reel: it has light-flicker bursts and one brief 3-frame flash near 21.4 s. Check it is comfortable to watch, or soften it, before posting. Instagram can also restrict scary content for younger viewers.
+5. Song names are in the catalog per reel. Several tracks (Easy, You Make My Dreams, Ring Ring Ring, Yellow) fit many reels; do not use the same song on all of them.
