@@ -198,3 +198,12 @@ The owner does not want the no-music `_sfx_only` videos any more. All 11 were de
 
 Built `canvas/reels/asmr-rainy-night/` (36 s) by one builder agent and one reviewer agent, with the Piper Cori ASMR voice. The reviewer fixed a faint empty caption pill that stayed on the last frame; this session re-checked that frame after the fix and it is clean. Verified: numbers and frames as listed in `docs/reels_catalog.md`. Not verified: nobody has listened. Published only `output/asmr_rainy_night_reel.mp4` (no `_sfx_only`, per the owner).
 
+
+---
+
+# Update: YouTube upload pack for 6 Shorts (2026-12-12, Linux session)
+
+- Owner asked this session to upload and schedule 6 Shorts in YouTube Studio through their own signed-in Chrome. This session has **no browser-control tool**, so nothing was uploaded or scheduled. No YouTube credentials were requested or used.
+- Built `docs/youtube_upload_pack.md` from `docs/youtube_metadata.md` (not edited): per video, the exact title, description, tags, category, audience and schedule, with extra hashtags appended so each description has exactly 15 unique hashtags (checked by script). Dates match the schedule in the metadata file.
+- Not verified: that the extra hashtags suit YouTube search; whether Studio counts the title's `#Shorts` towards the 15 (the pack keeps the unique total at 15 either way).
+- Open: someone with browser access (the Mac session, or the owner by hand) uploads and schedules; then confirm in Studio, Content, Shorts that all six show as Scheduled on the right dates.
