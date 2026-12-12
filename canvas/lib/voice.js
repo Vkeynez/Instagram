@@ -26,7 +26,8 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { execFileSync } = require('child_process');
+const { execFileSync, spawnSync } = require('child_process');
+const spawnSyncStderr = (cmd, args) => (spawnSync(cmd, args, { encoding: 'utf8' }).stderr || '');
 const ffmpeg = require('@ffmpeg-installer/ffmpeg').path;
 
 const isNeural = v => /^[a-z]{2,3}-[A-Z]{2}-/.test(v);
@@ -61,7 +62,21 @@ module.exports = function makeVoice(outDir, lines, opts = {}) {
         if (!ok) throw new Error(`voice "${voice}" failed for clip "${id}": ${lastErr}`);
         if (cacheDir) for (const f of fs.readdirSync(cacheDir)) if (f.startsWith(id + '.') && f.endsWith('.mp3') && f !== path.basename(mp3)) fs.unlinkSync(path.join(cacheDir, f));  // drop stale versions of this clip
       }
-      execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-i', mp3, '-ac', '1', '-ar', '44100', '-c:a', 'pcm_s16le', wav]);
+      // Polish for clarity: cut rumble below 90 Hz, add presence around 3 kHz and air above 6 kHz (the service's 24 kHz /
+      // 48 kbps mp3 is dull), even out loud and soft syllables with a compressor, then measure the clip and apply the exact
+      // gain that brings its average level to TARGET_RMS_DB (so every clip is equally loud and easy to hear on a phone
+      // speaker), with a limiter catching peaks. Two passes because ffmpeg's loudnorm misbehaves on very short clips.
+      const TARGET_RMS_DB = opts.targetRmsDb || -17, tmp = wav + '.tmp.wav';
+      execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-i', mp3, '-af',
+        'highpass=f=90,equalizer=f=3000:t=q:w=0.9:g=3,equalizer=f=6500:t=h:w=2000:g=2,acompressor=threshold=0.08:ratio=3:attack=5:release=70',
+        '-ac', '1', '-ar', '44100', '-c:a', 'pcm_s16le', tmp]);
+      let rms = -20;
+      const err = spawnSyncStderr(ffmpeg, ['-hide_banner', '-i', tmp, '-af', 'astats=metadata=0', '-f', 'null', '-']);
+      const m = [...err.matchAll(/RMS level dB:\s*(-?[\d.]+)/g)].pop();
+      if (m) rms = parseFloat(m[1]);
+      const gain = Math.max(-6, Math.min(14, TARGET_RMS_DB - rms));
+      execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-i', tmp, '-af', `volume=${gain.toFixed(2)}dB,alimiter=limit=0.85:attack=2:release=20:level=disabled`, '-ac', '1', '-ar', '44100', '-c:a', 'pcm_s16le', wav]);
+      fs.unlinkSync(tmp);
     } else {
       const aiff = path.join(outDir, id + '.aiff');
       execFileSync('say', ['-v', voice, '-r', String(rate || 175), '-o', aiff, text]);

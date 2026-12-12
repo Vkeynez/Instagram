@@ -95,15 +95,23 @@ module.exports = function createSynth(DUR, SR = 44100) {
   // master: soft clip, 20 ms fade in, 300 ms fade out (so loops do not click), peak-normalise, write 16-bit stereo WAV
   function write(file, o = {}) {
     if (hasVoice) {
-      const duck = o.duck === undefined ? 0.4 : o.duck, win = Math.floor(SR * 0.12);
-      let env = 0;
+      // Voice reels: keep the voice OUT of the soft clipper (clipping the mix was distorting speech). Music and effects go
+      // through the soft clip and a ducking envelope, then the clean voice is added, then a gentle limiter catches peaks.
+      const duck = o.duck === undefined ? 0.3 : o.duck, win = Math.floor(SR * 0.12);
+      let env = 0, peak2 = 0;
+      const soft = x => { const a = Math.abs(x); return a < 0.8 ? x : Math.sign(x) * (0.8 + 0.2 * Math.tanh((a - 0.8) / 0.2)); };
       for (let i = 0; i < N; i++) {
+        const t = i / SR, fade = Math.min(1, t / 0.02, (DUR - t) / 0.3);
         const look = Math.min(N - 1, i + win);                       // look ahead so the music dips just before speech
         const lvl = Math.max(Math.abs(VL[i]), Math.abs(VL[look])) > 0.01 ? 1 : 0;
         env += (lvl - env) * (lvl > env ? 0.002 : 0.00012);
         const g = 1 - (1 - duck) * env;
-        L[i] = L[i] * g + VL[i]; R[i] = R[i] * g + VR[i];
+        L[i] = soft(Math.tanh(L[i] * 1.5) * g * 0.8 + VL[i]) * fade;
+        R[i] = soft(Math.tanh(R[i] * 1.5) * g * 0.8 + VR[i]) * fade;
+        peak2 = Math.max(peak2, Math.abs(L[i]), Math.abs(R[i]));
       }
+      const gn = (o.peak || 0.84) / peak2;   // a little extra headroom: AAC encoding can overshoot
+      return finish(file, L, R, gn, peak2);
     }
     let peak = 0;
     for (let i = 0; i < N; i++) {
@@ -111,7 +119,9 @@ module.exports = function createSynth(DUR, SR = 44100) {
       L[i] = Math.tanh(L[i] * 1.5) * fade; R[i] = Math.tanh(R[i] * 1.5) * fade;
       peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
     }
-    const g = 0.89 / peak;
+    return finish(file, L, R, 0.89 / peak, peak);
+  }
+  function finish(file, L, R, g, peak) {
     const buf = Buffer.alloc(44 + N * 4);
     buf.write('RIFF', 0); buf.writeUInt32LE(36 + N * 4, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16);
     buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22); buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 4, 28);

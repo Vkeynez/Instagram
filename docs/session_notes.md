@@ -181,3 +181,11 @@ Not verified: nobody listened. Voice naturalness and pronunciation, the whispere
 
 - Owner: listen to the three reels and say whether the voices are good enough.
 - The online voice service is unofficial; check its terms before using it for paid or brand work.
+
+## Follow-up: voice clarity fix (2026-12-12, Mac session)
+
+The owner said the new voices still lacked clarity. Causes found by measuring the audio chain: the service's source mp3 is only 24 kHz / 48 kbps; the voice peaked near 0 dB and was being pushed through the same soft clipper as the music; the music was only ducked 7 to 10 dB and there was no voice EQ or compression.
+
+Changes: voice polish and per-clip level matching in `canvas/lib/voice.js`; voice kept out of the soft clipper in `synth.write` (voice reels only, so the 5 AM reel audio is byte-identical); deeper music duck (horror 0.22, explainer 0.3, kids 0.3); more headroom on horror (`peak: 0.7`) because its knocks overshot in AAC. Three reels re-rendered and republished.
+
+Measured after: voice windows about 7 to 11 dB above the music-only gaps (mean levels -14.8 to -15.6 dB vs -21.9 to -26.7 dB), final mp4 peaks between -1.5 and -2.4 dB, clip lengths changed by 0.1 s at most and each clip still ends inside its scene. Not verified: nobody listened, so whether clarity is now good enough is unknown. The source quality limit remains: next options are a paid voice service or local Piper voices.

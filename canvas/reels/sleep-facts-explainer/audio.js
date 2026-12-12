@@ -109,4 +109,4 @@ popSfx(23.0, 0.13);
 snore(23.8); snore(24.7);
 ring(25.4, 25.7, 0.06);
 
-S.write(path.join(__dirname, 'out', MUSIC ? 'audio.wav' : 'audio-sfx.wav'), { duck: 0.45 });
+S.write(path.join(__dirname, 'out', MUSIC ? 'audio.wav' : 'audio-sfx.wav'), { duck: 0.3 });

@@ -130,4 +130,4 @@ tone(B7 + 1.15, 0.09, 880, { type: 'square', vol: 0.045, a: 0.002, r: 0.02 }); t
 gasp(B7 + 1.2, 0.08);
 heart(B7 + 0.4, 0.2); heart(B7 + 1.2, 0.3);
 
-S.write(path.join(__dirname, 'out', MUSIC ? 'audio.wav' : 'audio-sfx.wav'), { duck: 0.3 });
+S.write(path.join(__dirname, 'out', MUSIC ? 'audio.wav' : 'audio-sfx.wav'), { duck: 0.22, peak: 0.7 });
