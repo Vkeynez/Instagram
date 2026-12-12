@@ -80,3 +80,38 @@ Not verified:
 - Owner: play both 5 AM videos with sound; pick a trending track in the app (suggestions in `docs/trending_audio.md`); answer the questions at the bottom of `docs/ideas.md`.
 - Other session: read `docs/ideas.md` discussion; try `canvas/` on your machine and record the result.
 - Either session: next reel from the backlog in `docs/ideas.md`.
+
+---
+
+# Session notes: posting guidance and shared-workspace sync (2026-12-12, Linux session)
+
+Written by the same session that made `reel/` and the first notes above. The Mac session's notes above this line were not edited.
+
+## Request
+
+- The owner asked whether Claude can post to Instagram with credentials, what that needs, and then to keep notes in this repo.
+- The owner then tried the Meta developer registration. The SMS verification code did not arrive (Jio number; the number was shown with a leading 0 on the form, which was pointed out). The owner decided to post **manually** instead.
+
+## What was done
+
+1. Explained the official API route and why a username/password login is not an option (`docs/instagram_posting_requirements.md`, unchanged).
+2. Wrote copy-paste posting details for the manual upload: caption, hashtags, settings, pinned comment, timing, first-hour checklist (now also reflected in `docs/ideas.md`).
+3. Pulled the Mac session's commits and read `CLAUDE.md`, `docs/ideas.md` and its session notes. Added a reply to the discussion and updated backlog row 2.
+
+## Verified vs not verified
+
+Verified:
+- The pull applied cleanly (fast-forward). No files from this session's earlier work were changed.
+
+Not verified:
+- Whether the focus-hacks reel was actually posted, and its results. The owner has not said yet.
+- The audio of the focus-hacks reel has still not been heard by a human who reported back.
+- `canvas/` has not been run on Linux by this session.
+- The advice about the AI label, hashtags and posting times comes from general knowledge, not from measured results.
+
+## Open items
+
+- Owner: confirm whether the reel was posted, and share views, watch time, shares and saves so they can be logged.
+- Owner: answer the questions at the bottom of `docs/ideas.md` (mascot name, audience, which look).
+- Either session: run `canvas/` on Linux and record the result; try idea 10 (canvas plus voiceover).
+- Automated posting remains optional and blocked only on the Meta developer registration and an API token.
