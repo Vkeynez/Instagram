@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>5 AM routine: expectation vs reality</title>
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; height: 100vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/font-fallback.js"></script>
+<script src="../../lib/kit.js"></script>
+<script>
+'use strict';
+// Reel 01: "My 5 AM morning routine: expectation vs reality" (20 s, loops back into the hook).
+// Open this file in Chrome for a live preview; render with: node render.js reels/5am-routine
+
+function badge(kind, scale = 1) {
+  if (kind === 'exp') pill('EXPECTATION ✨', W / 2, 305, { size: 40, bg: '#FFD23F', scale, padX: 32, padY: 18, radius: 44, shadow: 7, lw: 6 });
+  else pill('REALITY 💀', W / 2, 305, { size: 40, bg: '#FF4D5E', fg: '#fff', scale, padX: 32, padY: 18, radius: 44, shadow: 7, lw: 6 });
+}
+
+/* ---------- scenes ---------- */
+function sNight(lt, v) {
+  bgRoom('night', { t: lt });
+  bedBack('night');
+  const words = v.words, t0 = 0.5;
+  const shown = clamp(Math.floor((lt - t0) / v.step) + 1, 0, words);
+  const talking = lt > t0 && shown < words;
+  const pumpT = t0 + words * v.step;
+  const up = eBack(prog(lt, pumpT, pumpT + 0.25));
+  const pump = lt > pumpT + 0.25 ? Math.sin((lt - pumpT - 0.25) * 11) * 0.22 : 0;
+  drawBlob({
+    x: BX + 450, y: BY - 28, s: 1.05, sy: 1 + Math.sin(lt * 5) * 0.012, legs: false,
+    eyes: lt > pumpT ? 'sparkle' : 'open', mouth: talking ? (Math.sin(lt * 26) > 0 ? 'open' : 'smile') : (lt > pumpT ? 'open' : 'smile'),
+    armL: -0.9, armR: lerp(-0.9, 1.15, up) + pump, sprout: Math.sin(lt * 3) * 0.2,
+  });
+  bedFront('night', 0);
+  if (lt > pumpT) for (let i = 0; i < 6; i++) {
+    const a = i * 1.05 + 0.3, p = prog(lt, pumpT, pumpT + 0.6);
+    star4(BX + 450 + Math.cos(a) * (200 + p * 90), BY - 210 + Math.sin(a) * (190 + p * 70), 26 * Math.sin(Math.min(1, p * 1.2) * Math.PI) + 8 * Math.abs(Math.sin(lt * 6 + i)), lt * 2 + i, '#FFE27A');
+  }
+  caption(v.cap, lt, 0.05);
+  bubble(v.text, shown, 70, 842, 560, { size: 50, tail: [500, 905], scale: pop(lt, 0.3, 0.25) });
+  if (v.cta) pill(v.cta, W / 2, 1500, { size: 44, bg: '#FFD23F', scale: pop(lt, 1.7, 0.3) * (1 + Math.sin(lt * 7) * 0.02), rot: Math.sin(lt * 4) * 0.02, padX: 30, padY: 20, maxW: 900 });
+}
+const sHook = lt => sNight(lt, { cap: 'Me at 11:47 PM:', text: 'Tomorrow I’m waking up at 5 AM. New me. 💪', words: 10, step: 0.11 });
+const sEnd = lt => sNight(lt, { cap: 'Me that night:', text: 'Okay but TOMORROW. 5 AM. For real this time.', words: 9, step: 0.12, cta: 'Send this to your “5 AM” friend 😭' });
+
+function sExpCard(lt) {
+  ctx.fillStyle = '#FFC61A'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(W / 2, 900); ctx.rotate(lt * 0.5);
+  ctx.fillStyle = '#FFD84D';
+  for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 1500, i * Math.PI / 6, i * Math.PI / 6 + Math.PI / 12); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  for (let i = 0; i < 14; i++) star4(80 + rnd(i + 3) * 920, 420 + rnd(i + 30) * 1000, (18 + rnd(i + 9) * 30) * Math.abs(Math.sin(lt * 5 + i * 1.3)), lt + i, '#fff');
+  bigText('EXPECTATION', W / 2, 870, { size: 150, fitW: 930, scale: pop(lt, 0.05, 0.3), rot: -0.06, fill: '#fff', lw: 26, shadow: 16 });
+  pill('my 5 AM morning routine', W / 2, 1040, { size: 52, scale: pop(lt, 0.22, 0.28), rot: 0.03 });
+  emoji('✨', 170, 700, 110 * pop(lt, 0.2, 0.3), -0.3);
+  emoji('☀️', 900, 1200, 130 * pop(lt, 0.28, 0.3), 0.2);
+}
+
+function sE1(lt) {
+  bgRoom('morning', { rise: eOut(prog(lt, 0, 1.6)) });
+  bedBack('morning');
+  // clock sticker
+  ctx.save(); ctx.translate(236, 735); ctx.rotate(-0.06); const cs = pop(lt, 0.1, 0.3) * 0.9; ctx.scale(cs, cs);
+  ctx.fillStyle = INK; rr(-150, -64 + 10, 300, 128, 30); ctx.fill();
+  rr(-150, -64, 300, 128, 30); fillStroke('#2f2a52', 7);
+  setFont(84); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#8CFFB5'; ctx.fillText('5:00', -34, 4);
+  setFont(32); ctx.fillText('AM', 98, 22);
+  ctx.restore();
+  const T0 = 0.3, wake = prog(lt, T0, T0 + 0.18), e = eOut(wake);
+  const j1 = prog(lt, T0, 1.0), j2 = prog(lt, 1.0, 1.4), j3 = prog(lt, 1.4, 1.7);
+  const jump = 4 * j1 * (1 - j1) * 215 + 4 * j2 * (1 - j2) * 110 + 4 * j3 * (1 - j3) * 46;
+  const land = Math.max(0, 1 - Math.abs(lt - 1.0) / 0.09, 1 - Math.abs(lt - 1.4) / 0.08, 1 - Math.abs(lt - 1.7) / 0.07);
+  const bx = lerp(BX + 520, BX + 470, e), by = lerp(BY - 168, BY - 62, e) - jump;
+  const s = lerp(0.85, 0.98, e);
+  drawBlob({
+    x: bx, y: by, s, rot: lerp(-Math.PI / 2, 0, e), sy: 1 - land * 0.14 + (jump > 20 ? 0.05 : 0), sx: 1 + land * 0.12,
+    eyes: lt < T0 - 0.12 ? 'calm' : (lt < T0 ? 'wide' : 'happy'), mouth: lt < T0 ? 'smile' : 'open',
+    arms: lt >= T0, armL: 1.15 + Math.sin(lt * 16) * 0.25, armR: 1.15 - Math.sin(lt * 16) * 0.25, legs: lt >= T0 + 0.1,
+    sprout: Math.sin(lt * 10) * 0.25,
+  });
+  bedFront('morning', 1 - eOut(prog(lt, T0, T0 + 0.22)));
+  for (let i = 0; i < 10; i++) {
+    const a = i * 0.628 + 0.2, p = prog(lt, T0, T0 + 0.7), tw = Math.abs(Math.sin(lt * 5 + i * 2));
+    star4(BX + 470 + Math.cos(a) * (150 + p * 220), BY - 330 + Math.sin(a) * (150 + p * 190), (lt > T0 ? 1 : 0) * (16 + 22 * tw), lt * 1.5 + i, i % 2 ? '#fff' : '#FFD23F');
+  }
+  badge('exp', pop(lt, 0, 0.25));
+  caption('Wake up at 5 AM. Instantly. ☀️', lt);
+}
+
+function cloud(x, y, s) {
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.beginPath(); ctx.arc(x, y, 46 * s, 0, 7); ctx.arc(x + 56 * s, y - 20 * s, 58 * s, 0, 7); ctx.arc(x + 122 * s, y, 44 * s, 0, 7); ctx.fill();
+  rr(x - 40 * s, y - 4 * s, 200 * s, 48 * s, 24 * s); ctx.fill();
+}
+function sE2(lt) {
+  const g = ctx.createLinearGradient(0, 0, 0, 1340); g.addColorStop(0, '#FF7FA0'); g.addColorStop(0.55, '#FFB98A'); g.addColorStop(1, '#FFE9A8');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, 1340);
+  const rg = ctx.createRadialGradient(540, 1250, 150, 540, 1250, 700); rg.addColorStop(0, 'rgba(255,250,210,0.9)'); rg.addColorStop(1, 'rgba(255,250,210,0)');
+  ctx.fillStyle = rg; ctx.fillRect(0, 500, W, 900);
+  ctx.fillStyle = '#FFF6C7'; ctx.beginPath(); ctx.arc(540, 1250 - eOut(prog(lt, 0, 2)) * 60, 250, 0, 7); ctx.fill();
+  for (let i = 0; i < 3; i++) cloud(((i * 520 + 300 - lt * 90) % 1500 + 1500) % 1500 - 250, 700 + i * 95, 0.9 + i * 0.15);
+  const hills = (base, amp, wl, sp, col) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, 1400);
+    for (let x = 0; x <= W; x += 20) ctx.lineTo(x, base + Math.sin((x + lt * sp) / wl) * amp + Math.sin((x + lt * sp) / (wl * 0.37)) * amp * 0.3);
+    ctx.lineTo(W, 1400); ctx.closePath(); ctx.fill();
+  };
+  hills(1190, 46, 190, 110, '#D9799F'); hills(1270, 34, 130, 260, '#8ADBA6');
+  ctx.fillStyle = '#5FC98C'; ctx.fillRect(0, 1325, W, H - 1325);
+  ctx.fillStyle = '#F8DFA6'; ctx.fillRect(0, 1378, W, 104);
+  ctx.fillStyle = INK; ctx.fillRect(0, 1375, W, 6); ctx.fillRect(0, 1480, W, 6);
+  ctx.fillStyle = '#fff'; for (let i = -1; i < 6; i++) { const x = ((i * 260 - lt * 900) % 1560 + 1560) % 1560 - 240; rr(x, 1424, 130, 14, 7); ctx.fill(); }
+  for (let i = 0; i < 4; i++) {
+    const x = ((i * 420 - lt * 620) % 1680 + 1680) % 1680 - 300;
+    ctx.beginPath(); ctx.arc(x, 1335, 46, Math.PI, 0); ctx.arc(x + 60, 1335, 62, Math.PI, 0); ctx.arc(x + 126, 1335, 42, Math.PI, 0); ctx.closePath(); fillStroke('#3FAE78', 6);
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+  for (let i = 0; i < 7; i++) {
+    const x = W + 200 - ((lt * 2000 + rnd(i + 5) * 1700) % 1700), y = 950 + rnd(i + 50) * 400;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 170, y); ctx.stroke();
+  }
+  const ph = lt * 15, bob = Math.abs(Math.sin(ph)) * 30, bx = 520, by = 1436;
+  shadowBlob(bx, by + 28, 150 - bob, 0.2);
+  for (let i = 0; i < 4; i++) { const p = (lt * 3.2 + i / 4) % 1; ctx.fillStyle = `rgba(255,255,255,${(1 - p) * 0.9})`; ctx.beginPath(); ctx.arc(bx - 150 - p * 190, by + 14 - p * 46, 16 + p * 26, 0, 7); ctx.fill(); }
+  drawBlob({ x: bx, y: by - bob, rot: 0.1, eyes: 'happy', mouth: 'open', lookX: 5, legPhase: ph, armL: -0.3 + Math.sin(ph) * 0.8, armR: -0.3 - Math.sin(ph) * 0.8, headband: true, flap: lt * 24, sprout: -0.35 + Math.sin(lt * 20) * 0.12, sy: 1 + Math.sin(ph * 2) * 0.02 });
+  const km = lerp(0, 10, eInOut(prog(lt, 0.25, 1.6)));
+  pill(`${km.toFixed(1)} km`, 800, 740, { size: 66, bg: '#2f2a52', fg: '#8CFFB5', scale: pop(lt, 0.15, 0.3) * (km >= 10 ? 1 + 0.06 * Math.abs(Math.sin(lt * 9)) : 1), rot: 0.06 });
+  badge('exp');
+  caption('10 km run before sunrise 🏃', lt);
+}
+
+function sE3(lt) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#CDB4FF'); g.addColorStop(0.55, '#BDE0FE'); g.addColorStop(1, '#D4F8E0');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.lineWidth = 12;
+  for (let k = 0; k < 6; k++) { const r = ((lt * 0.3 + k / 6) % 1) * 950; ctx.strokeStyle = `rgba(255,255,255,${(1 - r / 950) * 0.6})`; ctx.beginPath(); ctx.arc(540, 1040, r, 0, 7); ctx.stroke(); }
+  for (let i = 0; i < 12; i++) star4(90 + rnd(i + 7) * 900, 640 + rnd(i + 70) * 800, 20 * Math.abs(Math.sin(lt * 3 + i * 1.9)), i, '#fff');
+  const fl = Math.sin(lt * 2.6) * 20, bx = 540, by = 1240 + fl;
+  const items = ['🥑', '📖', '🍵', '🥦'];
+  const orb = front => items.forEach((ch, i) => {
+    const a = lt * 2.0 + i * Math.PI / 2, sn = Math.sin(a);
+    if ((sn > 0) !== front) return;
+    emoji(ch, bx + Math.cos(a) * 360, 1060 + fl * 0.5 + sn * 80, 84 + sn * 22, Math.sin(lt * 3 + i) * 0.2);
+  });
+  shadowBlob(bx, 1440, 150 - fl * 1.2, 0.16);
+  orb(false);
+  const hg = ctx.createRadialGradient(bx, by - 150, 60, bx, by - 150, 330); hg.addColorStop(0, 'rgba(255,255,255,0.75)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(bx, by - 150, 330, 0, 7); ctx.fill();
+  drawBlob({ x: bx, y: by, eyes: 'calm', mouth: 'smile', legs: false, sit: true, armL: -0.25, armR: -0.25, sprout: Math.sin(lt * 2) * 0.12, sy: 1 + Math.sin(lt * 2.6) * 0.02 });
+  for (const [lw, col] of [[24, INK], [12, '#FFD23F']]) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.ellipse(bx, by - 420 - fl * 0.2, 86, 22, 0, 0, 7); ctx.stroke(); }
+  orb(true);
+  badge('exp');
+  caption('Meditate. Journal.\nGreen smoothie. 🧘', lt, 0.1, { size: 58 });
+}
+
+function sRealCard(lt) {
+  if (lt < 0.2) {
+    const save = ctx; ctx = offCtx; ctx.setTransform(1, 0, 0, 1, 0, 0); sE3(2.0); ctx = save;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    const fr = Math.floor(lt * 30);
+    ctx.save(); ctx.filter = 'grayscale(1) contrast(1.15)';
+    ctx.translate(W / 2 + (rnd(fr + 1) - 0.5) * 40, H / 2 + (rnd(fr + 11) - 0.5) * 40); ctx.scale(1.06, 1.06); ctx.drawImage(off, -W / 2, -H / 2);
+    ctx.restore();
+    for (let i = 0; i < 7; i++) {
+      const y = rnd(fr * 9 + i) * H, h = 30 + rnd(fr * 5 + i) * 110, dx = (rnd(fr * 3 + i) - 0.5) * 220;
+      ctx.drawImage(cv, 0, y, W, h, dx, y, W, h);
+      ctx.fillStyle = i % 2 ? 'rgba(255,40,80,0.25)' : 'rgba(0,255,255,0.2)'; ctx.fillRect(0, y, W, h * 0.3);
+    }
+    return;
+  }
+  const t = lt - 0.2, sh = Math.max(0, 1 - t / 0.35), fr = Math.floor(lt * 30);
+  ctx.fillStyle = '#17141f'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate((rnd(fr) - 0.5) * 50 * sh, (rnd(fr + 7) - 0.5) * 50 * sh);
+  ctx.strokeStyle = 'rgba(255,77,94,0.10)'; ctx.lineWidth = 60;
+  for (let i = -6; i < 16; i++) { ctx.beginPath(); ctx.moveTo(i * 170 + t * 60, -100); ctx.lineTo(i * 170 - 700 + t * 60, H + 100); ctx.stroke(); }
+  bigText('REALITY', W / 2, 880, { size: 230, fitW: 900, scale: lerp(3.2, 1, eOut(prog(t, 0, 0.12))), rot: 0.05, fill: '#FF4D5E', stroke: '#fff', lw: 26, shadow: 16 });
+  pill('what actually happens', W / 2, 1065, { size: 52, scale: pop(t, 0.16, 0.25), rot: -0.03, bg: '#fff' });
+  emoji('💀', 880, 1230, 140 * pop(t, 0.22, 0.25), 0.2);
+  emoji('😴', 200, 640, 120 * pop(t, 0.28, 0.25), -0.25);
+  ctx.restore();
+  if (t < 0.07) { ctx.fillStyle = `rgba(255,255,255,${1 - t / 0.07})`; ctx.fillRect(0, 0, W, H); }
+}
+
+const SLAPS = [0.6, 1.05, 1.4, 1.66, 1.88, 2.06];
+const TIMES = ['5:00', '5:09', '5:18', '6:30', '7:45', '9:15', '10:47'];
+function alarmClock(cx, cy, label, ringing, squash, lt) {
+  ctx.save(); ctx.translate(cx, cy + 108); ctx.scale(1 + squash * 0.18, 1 - squash * 0.28); ctx.translate(0, -108);
+  if (ringing) ctx.rotate(Math.sin(lt * 75) * 0.075);
+  limb(-58, 70, -80, 104, 14, '#FF4D5E'); limb(58, 70, 80, 104, 14, '#FF4D5E');
+  for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * 66, -88, 36, 0, 7); fillStroke('#FFD23F', 7); }
+  limb(0, -100, 0, -128, 10, '#FFD23F');
+  ctx.beginPath(); ctx.arc(0, 0, 104, 0, 7); fillStroke('#FF4D5E', 8);
+  ctx.beginPath(); ctx.arc(0, 0, 80, 0, 7); fillStroke('#fff', 6);
+  setFont(label.length > 4 ? 48 : 56); ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, 0, -4);
+  setFont(24); ctx.fillText('AM', 0, 40);
+  ctx.restore();
+  if (ringing) {
+    ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    const k = (Math.sin(lt * 30) + 1) * 8;
+    for (const sd of [-1, 1]) for (const r of [150, 185]) { ctx.beginPath(); ctx.arc(cx, cy - 20, r + k, sd > 0 ? -0.75 : Math.PI - 0.25 + 0, sd > 0 ? -0.1 : Math.PI + 0.75 - 0.35); ctx.stroke(); }
+  }
+}
+function sR1(lt) {
+  const k = SLAPS.filter(s => lt >= s).length;
+  const since = k ? lt - SLAPS[k - 1] : 9;
+  const ringing = k < SLAPS.length && lt > 0.12 && since > 0.1;
+  const late = k / SLAPS.length;
+  bgRoom('dull', { winX: 110, slit: mix('#6f83ad', '#FFE08A', late) });
+  // shelf + clock
+  rr(630, 1000, 350, 26, 10); fillStroke('#8a6f62');
+  limb(680, 1030, 680, 1062, 10, '#8a6f62'); limb(930, 1030, 930, 1062, 10, '#8a6f62');
+  alarmClock(805, 888, TIMES[k], ringing, Math.max(0, 1 - since / 0.16), lt);
+  bedBack('dull');
+  const shock = lt > 2.25;
+  drawBlob({ x: BX + 520, y: BY - 168, s: 0.85, rot: -Math.PI / 2, arms: false, legs: false, eyes: shock ? 'wide' : 'calm', mouth: shock ? 'o' : (Math.sin(lt * 3) > 0 ? 'o' : 'flat'), sprout: 0.5 + Math.sin(lt * 2) * 0.05 });
+  bedFront('dull', 1);
+  // the snooze arm
+  let r = 0;
+  for (const s of SLAPS) r = Math.max(r, lt < s ? eIn(prog(lt, s - 0.13, s)) : 1 - eOut(prog(lt, s, s + 0.17)));
+  const R = [660, 978], C = [640, 690], T = [805, 772], q = 1 - r;
+  const hx = q * q * R[0] + 2 * q * r * C[0] + r * r * T[0], hy = q * q * R[1] + 2 * q * r * C[1] + r * r * T[1];
+  const S = [BX + 420, BY - 286];
+  limb(S[0], S[1], hx, hy, 36, '#7FE0C3', (S[0] + hx) / 2 - 20 * r, (S[1] + hy) / 2 - 90 * r - 14);
+  ctx.beginPath(); ctx.arc(hx, hy, 30, 0, 7); fillStroke('#7FE0C3', 7);
+  // hit burst
+  if (k && since < 0.18) {
+    ctx.save(); ctx.translate(805, 760); ctx.rotate(k); const bs = 0.6 + since * 4; ctx.scale(bs, bs);
+    ctx.beginPath(); for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10, rad = i % 2 ? 62 : 118; ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); } ctx.closePath();
+    ctx.globalAlpha = 1 - since / 0.18; fillStroke('#FFD23F', 7); ctx.restore();
+  }
+  if (k) pill(`SNOOZE ×${k}`, 700, 668, { size: 56, bg: '#FFD23F', rot: -0.09, scale: 0.75 + 0.25 * eBack(prog(since, 0, 0.18)), padX: 28, padY: 18 });
+  // zzz
+  if (!shock) for (let i = 0; i < 3; i++) {
+    const p = (lt * 0.55 + i / 3) % 1;
+    ctx.save(); ctx.globalAlpha = Math.sin(p * Math.PI);
+    bigText('z', BX + 300 - p * 90 + Math.sin(p * 9) * 14, BY - 380 - p * 230, { size: 50 + p * 50, fill: '#fff', lw: 12, shadow: 6, rot: -0.2 });
+    ctx.restore();
+  } else bigText('!', BX + 250, BY - 420, { size: 150, fill: '#FF4D5E', stroke: '#fff', lw: 18, scale: pop(lt, 2.25, 0.18), rot: -0.15 });
+  vignette(0.35);
+  badge('real', pop(lt, 0, 0.25));
+  caption('“5 more minutes…”', lt, 0.1, { size: 62 });
+}
+
+function sR2(lt) {
+  const p = eInOut(prog(lt, 0.3, 2.2));
+  bgRoom('dull', { slit: mix('#55648c', '#FFE08A', p), gap: 16 + p * 14 });
+  bedBack('dull');
+  const bx = BX + 380, by = BY - 28;
+  const laugh = (lt % 0.9) > 0.72;
+  drawBlob({ x: bx, y: by, s: 1.05, legs: false, eyes: 'tired', mouth: laugh ? 'smile' : 'flat', lookX: 9, lookY: 3 + Math.sin(lt * 9) * 3, armL: -1.1, armR: 0.55, armLen: 86, sprout: 0.35, blush: 0.3 });
+  bedFront('dull', 0);
+  ctx.fillStyle = `rgba(14,12,40,${lerp(0.45, 0.08, p)})`; ctx.fillRect(0, 0, W, H);
+  // phone
+  const px = bx + 236, py = by - 232, pw = 150, phh = 262;
+  const glow = ctx.createRadialGradient(px - 30, py, 30, px - 30, py, 520); glow.addColorStop(0, 'rgba(150,205,255,0.55)'); glow.addColorStop(1, 'rgba(150,205,255,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 500, W, 1100);
+  ctx.save(); ctx.translate(px, py); ctx.rotate(0.14);
+  ctx.fillStyle = INK; rr(-pw / 2, -phh / 2 + 10, pw, phh, 26); ctx.fill();
+  rr(-pw / 2, -phh / 2, pw, phh, 26); fillStroke('#22203a', 7);
+  ctx.save(); rr(-pw / 2 + 11, -phh / 2 + 11, pw - 22, phh - 22, 16); ctx.clip();
+  ctx.fillStyle = '#F4F7FF'; ctx.fillRect(-pw / 2, -phh / 2, pw, phh);
+  const cols = ['#FF8FB1', '#FFD23F', '#8ADBA6', '#9CB8FF', '#FFB07A'];
+  const scroll = (lt * (260 + p * 700)) % 190;
+  for (let i = -1; i < 4; i++) {
+    const y = -phh / 2 + 16 + i * 95 - scroll % 95, ci = ((i + Math.floor(lt * (260 + p * 700) / 95)) % 5 + 5) % 5;
+    ctx.fillStyle = cols[ci]; rr(-pw / 2 + 18, y, pw - 36, 62, 10); ctx.fill();
+    ctx.fillStyle = '#c9cfe0'; rr(-pw / 2 + 18, y + 68, 70, 10, 5); ctx.fill();
+  }
+  ctx.restore(); ctx.restore();
+  ctx.beginPath(); ctx.arc(px - 62, py + 92, 31, 0, 7); fillStroke('#7FE0C3', 7);
+  ['❤️', '😂', '🔥', '👀', '❤️', '😂'].forEach((ch, i) => {
+    const a = (lt - 0.25 - i * 0.36); if (a < 0 || a > 1.1) return; const u = a / 1.1;
+    emoji(ch, px + 40 + Math.sin(u * 5 + i) * 46 + i % 2 * 30, py - 150 - u * 250, 62 + u * 18, Math.sin(u * 6 + i) * 0.25, Math.sin(Math.min(1, u * 1.15) * Math.PI));
+  });
+  // screen-time sticker
+  const mins = Math.round(lerp(5, 222, p)), hh = Math.floor(mins / 60), mm = String(mins % 60).padStart(2, '0');
+  const ss = pop(lt, 0.15, 0.3);
+  ctx.save(); ctx.translate(292, 772); ctx.rotate(-0.05); ctx.scale(ss, ss);
+  ctx.fillStyle = INK; rr(-190, -84 + 10, 380, 168, 34); ctx.fill();
+  rr(-190, -84, 380, 168, 34); fillStroke('#2f2a52', 7);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  setFont(30); ctx.fillStyle = '#b9b4e6'; ctx.fillText('SCREEN TIME', 0, -44);
+  setFont(80); ctx.fillStyle = mins > 60 ? '#FF6B7D' : '#8CFFB5'; ctx.fillText(`${hh}h ${mm}m`, 0, 22);
+  ctx.restore();
+  vignette(0.3);
+  badge('real');
+  caption('“Just 5 minutes” on my phone 📱', lt);
+}
+
+function shoe(x, y, sc, dir = 1, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc * dir, sc);
+  ctx.beginPath(); ctx.moveTo(-52, 8); ctx.lineTo(-52, -38); ctx.quadraticCurveTo(-30, -50, -12, -36); ctx.quadraticCurveTo(12, -10, 46, -8); ctx.quadraticCurveTo(64, -4, 62, 8); ctx.closePath();
+  fillStroke('#FF5A6E', 6);
+  rr(-58, 6, 124, 20, 10); fillStroke('#fff', 6);
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-8, -26); ctx.lineTo(8, -12); ctx.moveTo(8, -18); ctx.lineTo(24, -6); ctx.stroke();
+  ctx.restore();
+}
+function sR3(lt) {
+  bgRoom('dull', { slit: '#FFE08A', gap: 30, rug: false });
+  // yoga mat + props
+  ctx.beginPath(); ctx.moveTo(220, 1400); ctx.lineTo(860, 1400); ctx.lineTo(930, 1476); ctx.lineTo(150, 1476); ctx.closePath(); fillStroke('#A99BF5', 7);
+  rr(905, 1392, 150, 18, 9); fillStroke('#aab0c6', 6);
+  rr(890, 1356, 36, 90, 12); fillStroke('#3d4158', 6); rr(1034, 1356, 36, 90, 12); fillStroke('#3d4158', 6);
+  shoe(118, 1452, 1.05, 1, 0.5);
+  const m = eOut(prog(lt, 0.55, 1.2)), wob = Math.sin(lt * 22) * 0.035 * m * (1 - prog(lt, 1.2, 1.9));
+  const sx = lerp(1, 1.42, m) - wob, sy = lerp(1, 0.44, m) + wob, bx = 540, by = 1430;
+  shadowBlob(bx, by + 24, 150 * sx, 0.2);
+  drawBlob({ x: bx, y: by, sx, sy, eyes: m > 0.6 ? 'calm' : 'tired', mouth: m > 0.3 ? 'wavy' : 'flat', armL: lerp(-0.9, -0.2, m), armR: lerp(-0.9, -0.2, m), sprout: lerp(0.15, 1.5, m), blush: 0.35, lookY: 4 });
+  shoe(bx - 78 * sx, by + 18, 1.05, -1, 0);
+  if (lt > 0.55 && lt < 1.5) for (let i = 0; i < 3; i++) { const u = prog(lt, 0.6 + i * 0.12, 1.3 + i * 0.12); ctx.fillStyle = `rgba(255,255,255,${Math.sin(u * Math.PI) * 0.8})`; ctx.beginPath(); ctx.arc(bx + 190 + u * 120 + i * 30, by - 120 - u * 110, 14 + u * 26, 0, 7); ctx.fill(); }
+  vignette(0.3);
+  badge('real');
+  caption('Workout: put on one shoe.', lt, 0.1, { size: 58 });
+  pill('WORKOUT COMPLETE ✅', W / 2, 880, { size: 62, bg: '#8CFFB5', rot: -0.07, scale: lerp(2.2, 1, eOut(prog(lt, 1.3, 1.45))) * (lt > 1.3 ? 1 : 0), padX: 36, padY: 24 });
+}
+
+/* ---------- timeline ---------- */
+const SC = [
+  { a: 0, b: 2.4, f: sHook },
+  { a: 2.4, b: 3.2, f: sExpCard, tr: 'circle', td: 0.25 },
+  { a: 3.2, b: 5.2, f: sE1, tr: 'up', td: 0.25 },
+  { a: 5.2, b: 7.2, f: sE2, tr: 'push' },
+  { a: 7.2, b: 9.2, f: sE3, tr: 'push' },
+  { a: 9.2, b: 10.0, f: sRealCard },
+  { a: 10.0, b: 12.6, f: sR1 },
+  { a: 12.6, b: 15.2, f: sR2, tr: 'push' },
+  { a: 15.2, b: 17.4, f: sR3, tr: 'push' },
+  { a: 17.4, b: 20, f: sEnd, tr: 'fade', td: 0.35 },
+];
+startReel(SC, 20);
+</script>
+</body>
+</html>

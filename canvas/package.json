@@ -1,0 +1,16 @@
+{
+  "name": "instagram-canvas-reels",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Code-only animated Instagram reels: HTML canvas scenes rendered through headless Chrome and encoded with ffmpeg.",
+  "type": "commonjs",
+  "scripts": {
+    "audio:5am": "node reels/5am-routine/audio.js && node reels/5am-routine/audio.js --sfx-only",
+    "render:5am": "node render.js reels/5am-routine && node render.js reels/5am-routine --sfx",
+    "build:5am": "npm run audio:5am && npm run render:5am"
+  },
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "puppeteer-core": "^26.1.0"
+  }
+}

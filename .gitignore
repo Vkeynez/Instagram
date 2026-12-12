@@ -7,3 +7,8 @@ reel/*.mp4
 reel/*.png
 reel/timing.json
 __pycache__/
+
+# canvas pipeline
+node_modules/
+canvas/reels/*/out/
+.DS_Store
