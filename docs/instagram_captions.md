@@ -81,3 +81,38 @@ A rainy night, a warm blanket and nowhere to be. Breathe in with me 🤍 Headpho
 
 #asmr #rainsounds #relax #cozy #sleepvibes
 Song: post as is, or add a calm instrumental very quietly
+
+
+## Temple traditions series (added 2026-12-12, Linux session)
+
+Original devotional explainers. Claims are worded as tradition or legend after a source check (see `reels_catalog.md`).
+
+### nandi_faces_shiva_reel.mp4
+
+```
+Why does Nandi always sit facing Shiva? 🐂🙏
+
+In most Shiva temples, Nandi rests outside the sanctum, gazing toward the Shivling. As Shiva's vahana and revered guardian of Kailash, his steady gaze is said to show the ideal devotee: calm, patient and focused on the divine.
+
+Have you ever whispered a wish in Nandi's ear? Tell us in the comments 👇
+Save this and follow for more temple traditions 🪔
+
+#HarHarMahadev #Nandi #Shiva #SanatanDharma #templetraditions
+```
+
+Pinned comment idea: Which ear do you whisper into, left or right? 👂🙏
+
+### shiva_crescent_moon_reel.mp4
+
+```
+Why does Shiva wear a crescent moon? 🌙🔱
+
+One famous legend: Chandra married Daksha's 27 daughters, the nakshatras, but loved only Rohini. Daksha cursed him to fade, Chandra prayed to Shiva at Prabhas (Somnath), and Shiva softened the curse: the moon wanes, then grows full again. It is one of the stories behind his name, Chandrashekhar 🙏
+
+Which legend should we tell next? Comment below 👇
+Save this and follow for more stories from our temples 🪔
+
+#Chandrashekhar #Shiva #Somnath #HarHarMahadev #SanatanDharma
+```
+
+Pinned comment idea: Have you visited Somnath? Share your experience 🙏

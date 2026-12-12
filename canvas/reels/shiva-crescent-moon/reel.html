@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Why does Shiva wear the crescent moon?</title>
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; height: 100vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/font-fallback.js"></script>
+<script src="../../lib/kit.js"></script>
+<script>
+'use strict';
+// Reel: "Why does Shiva wear the crescent moon?" (temple traditions series; narrated, loops back to the opening look).
+// Respectful devotional explainer: Shiva is never given a face, only symbols (Shivling with tripundra, trishul with
+// damaru, crescent moon). No mascot, no gags. Slow, graceful motion; fades between scenes.
+// Scene length = 0.3 s lead + measured voice clip (out/vo/durs.json, see voice.js) + about 0.5 s tail.
+// Render with: node render.js reels/shiva-crescent-moon
+
+/* ---------- palette ---------- */
+const NIGHT1 = '#141033', NIGHT2 = '#2b1f5c';
+const GOLD = '#F5C542', SAFF = '#FF9933', DIYA = '#FFB347', VERM = '#E34234', ASH = '#F4EFE6';
+const STONE = '#4a3f86', STONE_L = '#62569e', STONE_D = '#352c66';   // linga stone: shades of the night indigo
+const SIL = '#1b1440';                                               // silhouettes (temples, Daksha)
+const soft = (lt, t0, d = 0.6) => eOut(prog(lt, t0, t0 + d));       // gentle reveal 0..1 (no overshoot)
+
+/* ---------- background ---------- */
+function shikhara(x, yBase, h, w, col) {        // simple curvilinear temple tower silhouette with amalaka and kalash
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(x - w / 2, yBase);
+  ctx.bezierCurveTo(x - w / 2, yBase - h * 0.5, x - w * 0.2, yBase - h * 0.86, x - w * 0.09, yBase - h);
+  ctx.lineTo(x + w * 0.09, yBase - h);
+  ctx.bezierCurveTo(x + w * 0.2, yBase - h * 0.86, x + w / 2, yBase - h * 0.5, x + w / 2, yBase);
+  ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x, yBase - h - w * 0.05, w * 0.17, w * 0.06, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x - w * 0.05, yBase - h - w * 0.09); ctx.quadraticCurveTo(x, yBase - h - w * 0.32, x + w * 0.05, yBase - h - w * 0.09); ctx.fill();
+}
+function bgNight(lt, o = {}) {
+  const { gx = 540, gy = 950, gr = 560, glow = 1, rays = 0.6, temples = true, floor = true, embers = 1 } = o;
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, NIGHT1); g.addColorStop(1, NIGHT2);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // stars: slow twinkle
+  for (let i = 0; i < 110; i++) {
+    const x = rnd(i + 1) * W, y = rnd(i + 101) * 1550, tw = 0.5 + 0.5 * Math.sin(lt * (0.6 + rnd(i + 201) * 1.4) + i * 2.1);
+    ctx.globalAlpha = 0.18 + 0.55 * tw * rnd(i + 401); ctx.fillStyle = ASH;
+    ctx.beginPath(); ctx.arc(x, y, 1.2 + rnd(i + 301) * 2.2, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  for (let i = 0; i < 9; i++) {
+    const x = 60 + rnd(i + 611) * 960, y = 120 + rnd(i + 711) * 1150, tw = 0.5 + 0.5 * Math.sin(lt * 0.9 + i * 1.7);
+    star4(x, y, 7 + 7 * tw, 0, GOLD, 0.25 + 0.45 * tw);
+  }
+  // light rays and soft glow behind the main symbol
+  if (glow > 0) {
+    if (rays > 0) {
+      ctx.save(); ctx.translate(gx, gy); ctx.rotate(lt * 0.035);
+      const rg = ctx.createRadialGradient(0, 0, 40, 0, 0, gr * 1.7);
+      rg.addColorStop(0, `rgba(255,179,71,${0.16 * rays * glow})`); rg.addColorStop(1, 'rgba(255,179,71,0)');
+      ctx.fillStyle = rg;
+      for (let k = 0; k < 14; k++) {
+        const a = k * Math.PI / 7, wd = 0.07 + 0.03 * Math.sin(lt * 0.5 + k);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, gr * 1.7, a - wd, a + wd); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+    const pulse = 1 + 0.04 * Math.sin(lt * 1.3);
+    const gg = ctx.createRadialGradient(gx, gy, 10, gx, gy, gr * pulse);
+    gg.addColorStop(0, `rgba(245,197,66,${0.42 * glow})`); gg.addColorStop(0.45, `rgba(255,153,51,${0.16 * glow})`); gg.addColorStop(1, 'rgba(255,153,51,0)');
+    ctx.fillStyle = gg; ctx.fillRect(0, 0, W, H);
+  }
+  // distant temples
+  if (temples) {
+    ctx.globalAlpha = 0.85;
+    shikhara(110, 1470, 430, 190, '#211a4d'); shikhara(250, 1470, 300, 150, '#211a4d');
+    shikhara(965, 1470, 470, 200, '#211a4d'); shikhara(830, 1470, 290, 140, '#211a4d');
+    ctx.fillStyle = '#211a4d'; ctx.fillRect(0, 1400, W, 80);
+    ctx.globalAlpha = 1;
+  }
+  if (floor) {
+    const fg = ctx.createLinearGradient(0, 1430, 0, H); fg.addColorStop(0, '#1d1646'); fg.addColorStop(1, '#120d2c');
+    ctx.fillStyle = fg; ctx.fillRect(0, 1430, W, H - 1430);
+    ctx.strokeStyle = 'rgba(245,197,66,0.18)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 1432); ctx.lineTo(W, 1432); ctx.stroke();
+  }
+  // embers drifting slowly upward
+  for (let i = 0; i < 24 * embers; i++) {
+    const sp = 0.05 + rnd(i + 901) * 0.05, p = (lt * sp + rnd(i + 951)) % 1;
+    const x = 80 + rnd(i + 981) * 920 + Math.sin(lt * 0.7 + i) * 26, y = 1560 - p * 1250;
+    const a = Math.sin(p * Math.PI) * (0.5 + 0.5 * Math.sin(lt * 3 + i * 5)) * 0.8, r = 2.5 + rnd(i + 999) * 3;
+    ctx.globalAlpha = a * 0.3; ctx.fillStyle = SAFF; ctx.beginPath(); ctx.arc(x, y, r * 3, 0, 7); ctx.fill();
+    ctx.globalAlpha = a; ctx.fillStyle = i % 2 ? DIYA : GOLD; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- sacred symbols (no faces) ---------- */
+// Shivling: lingam on its yoni base with the jaladhari spout, tripundra and a vermilion dot. x, y = bottom centre.
+function shivling(x, y, s = 1, lt = 0, o = {}) {
+  const { mark = 1 } = o;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  rr(-250, -46, 500, 46, 14); fillStroke(STONE_D, 7);
+  rr(-212, -86, 424, 44, 14); fillStroke(STONE, 7);
+  const rimY = -176;
+  ctx.beginPath(); ctx.moveTo(-168, -84); ctx.bezierCurveTo(-140, -118, -146, -150, -200, rimY); ctx.lineTo(200, rimY);
+  ctx.bezierCurveTo(146, -150, 140, -118, 168, -84); ctx.closePath(); fillStroke(STONE, 7);
+  // rim + jaladhari spout as one shape (stroke both, then fill both)
+  const rim = () => { ctx.beginPath(); ctx.ellipse(0, rimY, 214, 44, 0, 0, 7); };
+  const spout = () => { ctx.beginPath(); ctx.moveTo(150, rimY - 30); ctx.quadraticCurveTo(262, rimY - 34, 342, rimY - 6); ctx.quadraticCurveTo(364, rimY + 8, 344, rimY + 22); ctx.quadraticCurveTo(262, rimY + 38, 150, rimY + 34); ctx.closePath(); };
+  ctx.strokeStyle = INK; ctx.lineWidth = 14; rim(); ctx.stroke(); spout(); ctx.stroke();
+  ctx.fillStyle = STONE_L; rim(); ctx.fill(); spout(); ctx.fill();
+  ctx.fillStyle = STONE_D; ctx.beginPath(); ctx.ellipse(0, rimY - 2, 168, 30, 0, 0, 7); ctx.fill();          // inner basin
+  ctx.strokeStyle = STONE_D; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(165, rimY + 2); ctx.quadraticCurveTo(262, rimY + 2, 336, rimY + 8); ctx.stroke();   // channel
+  // lingam
+  const lw = 84, top = -470, dome = top + lw * 1.1;
+  ctx.beginPath(); ctx.moveTo(-lw, rimY); ctx.lineTo(-lw, dome); ctx.ellipse(0, dome, lw, lw * 1.1, 0, Math.PI, Math.PI * 2);
+  ctx.lineTo(lw, rimY); ctx.ellipse(0, rimY, lw, 16, 0, 0, Math.PI); ctx.closePath(); fillStroke(STONE, 8);
+  ctx.fillStyle = 'rgba(255,255,255,0.13)'; rr(-lw + 16, top + 48, 20, rimY - top - 76, 10); ctx.fill();
+  ctx.fillStyle = 'rgba(20,16,51,0.25)'; rr(lw - 34, top + 60, 20, rimY - top - 88, 10); ctx.fill();
+  // tripundra (three ash lines) with a soft glow, and the vermilion dot
+  if (mark > 0) {
+    ctx.save(); ctx.shadowColor = 'rgba(244,239,230,0.9)'; ctx.shadowBlur = 16 * mark; ctx.strokeStyle = ASH; ctx.lineWidth = 11; ctx.globalAlpha = mark;
+    for (let k = 0; k < 3; k++) { const yy = top + 150 + k * 28; ctx.beginPath(); ctx.moveTo(-68, yy - 4); ctx.quadraticCurveTo(0, yy + 9, 68, yy - 4); ctx.stroke(); }
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha = mark; ctx.beginPath(); ctx.arc(0, top + 181, 12, 0, 7); fillStroke(VERM, 4); ctx.restore();
+  }
+  // marigolds on the front of the rim
+  for (let k = 0; k < 9; k++) {
+    const a = Math.PI * (0.12 + k * 0.095), fx = Math.cos(a) * 186, fy = rimY + Math.sin(a) * 36;
+    if (Math.abs(fx) < lw + 6 && fy < rimY + 12) continue;
+    ctx.beginPath(); ctx.arc(fx, fy, 15, 0, 7); fillStroke(k % 2 ? SAFF : DIYA, 5);
+    ctx.fillStyle = 'rgba(227,66,52,0.55)'; ctx.beginPath(); ctx.arc(fx, fy, 5, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+// Trishul with a small damaru tied to it. x, y = foot of the shaft.
+function trishul(x, y, s = 1, lt = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  rr(-10, -780, 20, 780, 9); fillStroke(GOLD, 6);
+  // prongs
+  for (const sd of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(sd * 84, -786); ctx.quadraticCurveTo(sd * 116, -850, sd * 72, -915);
+    ctx.quadraticCurveTo(sd * 84, -852, sd * 56, -800); ctx.closePath(); fillStroke(GOLD, 6);
+  }
+  ctx.beginPath(); ctx.moveTo(-17, -800); ctx.lineTo(-17, -870); ctx.lineTo(0, -952); ctx.lineTo(17, -870); ctx.lineTo(17, -800); ctx.closePath(); fillStroke(GOLD, 6);
+  rr(-94, -806, 188, 28, 13); fillStroke(GOLD, 6);
+  // saffron cloth tied below the crossbar, stirring gently
+  const fl = Math.sin(lt * 1.6) * 8;
+  ctx.beginPath(); ctx.moveTo(-12, -770); ctx.quadraticCurveTo(-60, -740 + fl, -70, -690 + fl); ctx.lineTo(-50, -688 + fl); ctx.quadraticCurveTo(-36, -730, -8, -748); ctx.closePath(); fillStroke(SAFF, 5);
+  rr(-16, -776, 32, 22, 6); fillStroke(SAFF, 5);
+  // damaru hanging on a cord
+  const sw = Math.sin(lt * 1.2) * 0.06;
+  ctx.save(); ctx.translate(12, -752); ctx.rotate(sw);
+  ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(34, 22); ctx.stroke();
+  ctx.translate(40, 70);
+  ctx.beginPath(); ctx.moveTo(-30, -44); ctx.lineTo(30, -44); ctx.lineTo(5, 0); ctx.lineTo(30, 44); ctx.lineTo(-30, 44); ctx.lineTo(-5, 0); ctx.closePath(); fillStroke(VERM, 5);
+  for (const yy of [-44, 44]) { ctx.beginPath(); ctx.ellipse(0, yy, 30, 8, 0, 0, 7); fillStroke(ASH, 4); }
+  rr(-9, -5, 18, 10, 4); fillStroke(GOLD, 4);
+  for (const sd of [-1, 1]) {                    // the two beads on their strings
+    const a = sd * (0.9 + 0.25 * Math.sin(lt * 1.5 + sd));
+    const bx = Math.sin(a) * 34, by = Math.cos(a) * 34 * 0.5;
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.beginPath(); ctx.arc(bx, by, 7, 0, 7); fillStroke(GOLD, 3);
+  }
+  ctx.restore();
+  // rudraksha mala looped over the crossbar
+  for (let k = 0; k <= 12; k++) {
+    const u = k / 12, bx = -70 + u * 140, by = -778 + Math.sin(u * Math.PI) * 70;
+    ctx.beginPath(); ctx.arc(bx, by, 8, 0, 7); fillStroke('#8a4a24', 3);
+  }
+  ctx.restore();
+}
+// Moon with phase. f = lit fraction 0..1, side = 'right' (waxing) or 'left' (waning). No face, just faint maria.
+function moonPath(x, y, R, f, side) {
+  const rx = R * Math.abs(1 - 2 * f), right = side === 'right';
+  ctx.beginPath(); ctx.arc(x, y, R, -Math.PI / 2, Math.PI / 2, !right);
+  const bulgeRight = right ? f < 0.5 : f > 0.5;
+  ctx.ellipse(x, y, Math.max(rx, 0.01), R, 0, Math.PI / 2, -Math.PI / 2, bulgeRight);
+  ctx.closePath();
+}
+function moon(x, y, R, f = 1, side = 'right', o = {}) {
+  const { bright = 1, glow = 1, disc = 0.5, lw = 7 } = o;
+  if (glow > 0) {
+    const gr = ctx.createRadialGradient(x, y, R * 0.6, x, y, R * 2.6);
+    gr.addColorStop(0, `rgba(244,239,230,${0.38 * glow * bright * (0.25 + 0.75 * f)})`); gr.addColorStop(1, 'rgba(244,239,230,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, R * 2.6, 0, 7); ctx.fill();
+  }
+  if (disc > 0) {
+    ctx.save(); ctx.globalAlpha = disc; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fillStyle = '#251d52'; ctx.fill();
+    ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.stroke(); ctx.restore();
+  }
+  if (f <= 0.005) return;
+  ctx.save();
+  moonPath(x, y, R, f, side);
+  ctx.fillStyle = mix('#8f86a8', ASH, bright); ctx.fill();
+  ctx.clip();
+  ctx.fillStyle = `rgba(190,178,160,${0.24 * bright})`;
+  for (const [dx, dy, r] of [[-0.42, -0.08, 0.2], [0.25, 0.26, 0.26], [0.05, -0.46, 0.12], [-0.22, 0.47, 0.1]]) { ctx.beginPath(); ctx.arc(x + dx * R, y + dy * R, r * R, 0, 7); ctx.fill(); }
+  ctx.restore();
+  moonPath(x, y, R, f, side); ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
+}
+// Shiva's crescent: a bowl-shaped crescent (horns up), tilted slightly.
+function crescent(x, y, R, rot = -0.3, o = {}) {
+  const { glow = 1, alpha = 1 } = o;
+  ctx.save(); ctx.globalAlpha = alpha;
+  if (glow > 0) {
+    const gr = ctx.createRadialGradient(x, y, R * 0.3, x, y, R * 2.4);
+    gr.addColorStop(0, `rgba(244,239,230,${0.42 * glow})`); gr.addColorStop(1, 'rgba(244,239,230,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, R * 2.4, 0, 7); ctx.fill();
+  }
+  ctx.translate(x, y); ctx.rotate(Math.PI / 2 + rot);
+  moonPath(0, 0, R, 0.24, 'right'); ctx.fillStyle = ASH; ctx.fill();
+  ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.restore();
+}
+// Clay diya with a flickering flame. x, y = bottom centre.
+function diya(x, y, s, lt, seed = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const fk = 1 + 0.12 * Math.sin(lt * 11 + seed) + 0.07 * Math.sin(lt * 17.3 + seed * 2), sway = Math.sin(lt * 4.3 + seed) * 0.08;
+  const gl = ctx.createRadialGradient(0, -70, 4, 0, -70, 120 * fk);
+  gl.addColorStop(0, 'rgba(255,179,71,0.55)'); gl.addColorStop(1, 'rgba(255,179,71,0)');
+  ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, -70, 120 * fk, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(0, -34); ctx.rotate(sway); ctx.scale(1, fk);
+  ctx.beginPath(); ctx.moveTo(0, -62); ctx.bezierCurveTo(16, -36, 18, -10, 0, 0); ctx.bezierCurveTo(-18, -10, -16, -36, 0, -62); fillStroke(DIYA, 5);
+  ctx.fillStyle = '#FFF4D6'; ctx.beginPath(); ctx.ellipse(0, -14, 6, 12, 0, 0, 7); ctx.fill();
+  ctx.restore();
+  ctx.beginPath(); ctx.moveTo(-58, -34); ctx.quadraticCurveTo(-50, 4, 0, 4); ctx.quadraticCurveTo(50, 4, 58, -34); ctx.quadraticCurveTo(64, -40, 70, -44); ctx.lineTo(40, -34); ctx.closePath(); fillStroke(SAFF, 6);
+  ctx.restore();
+}
+// Daksha: a regal silhouette with a crown outline. No face. x, y = feet; arm 0 = lowered, 1 = raised.
+function daksha(x, y, s, arm, lt) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const rim = (lw = 5) => { ctx.lineWidth = lw; ctx.strokeStyle = GOLD; ctx.stroke(); };
+  // raised (or lowered) right arm, behind the body
+  const sx = 70, sy = -400, hx = lerp(92, 205, arm), hy = lerp(-262, -575, arm), ex = lerp(96, 175, arm), ey = lerp(-330, -440, arm);
+  // sleeve from the shoulder to the wrist
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(ex + 20, ey, hx, hy);
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 46; ctx.stroke(); ctx.strokeStyle = SIL; ctx.lineWidth = 36; ctx.stroke();
+  // open palm raised toward the moon (a solemn gesture of pronouncing): four fingers and a thumb, gold rim lines
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(0.12 + 0.18 * arm);
+  const palm = () => { ctx.beginPath(); ctx.roundRect(-23, -50, 46, 52, 14); };
+  palm(); rim(5);
+  ctx.beginPath(); ctx.ellipse(-27, -22, 9, 19, -0.55, 0, 7); rim(5); ctx.fillStyle = SIL; ctx.fill();       // thumb
+  [20, 27, 25, 18].forEach((len, i) => {
+    ctx.beginPath(); ctx.roundRect(-19.5 + i * 10.6, -48 - len, 10, len + 10, 5); rim(5); ctx.fillStyle = SIL; ctx.fill();
+  });
+  palm(); ctx.fillStyle = SIL; ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-25, -6, 50, 12, 5); ctx.fillStyle = GOLD; ctx.fill();                    // gold cuff at the wrist
+  ctx.restore();
+  // robe
+  ctx.beginPath(); ctx.moveTo(-70, -430); ctx.quadraticCurveTo(-120, -420, -118, -360); ctx.lineTo(-165, 0); ctx.lineTo(165, 0);
+  ctx.lineTo(118, -360); ctx.quadraticCurveTo(120, -420, 70, -430); ctx.closePath(); ctx.fillStyle = SIL; ctx.fill(); rim();
+  ctx.strokeStyle = 'rgba(245,197,66,0.6)'; ctx.lineWidth = 6;           // shawl and hem
+  ctx.beginPath(); ctx.moveTo(-100, -380); ctx.quadraticCurveTo(0, -240, 110, -380); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-150, -40); ctx.lineTo(150, -40); ctx.stroke();
+  ctx.fillStyle = GOLD; for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.arc(k * 22, -335 + Math.abs(k) * -9, 6, 0, 7); ctx.fill(); }
+  // head and crown
+  ctx.beginPath(); ctx.arc(0, -480, 54, 0, 7); ctx.fillStyle = SIL; ctx.fill(); rim();
+  ctx.beginPath(); ctx.moveTo(-52, -515); ctx.lineTo(-46, -585); ctx.lineTo(-24, -560); ctx.lineTo(0, -640); ctx.lineTo(24, -560); ctx.lineTo(46, -585); ctx.lineTo(52, -515); ctx.closePath();
+  ctx.fillStyle = SIL; ctx.fill(); rim(6);
+  ctx.fillStyle = VERM; ctx.beginPath(); ctx.arc(0, -560, 8, 0, 7); ctx.fill();
+  ctx.fillStyle = GOLD; ctx.beginPath(); ctx.arc(0, -646, 7, 0, 7); ctx.fill();
+  ctx.restore();
+}
+// Somnath temple silhouette with a fluttering flag. x, y = base centre of the main tower.
+function somnath(x, y, s, lt) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round';
+  const out = () => { ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(245,197,66,0.7)'; ctx.stroke(); };
+  ctx.fillStyle = SIL;
+  rr(-400, 0, 560, 44, 8); ctx.fill(); out();
+  // mandapa (hall) with a stepped pyramidal roof
+  rr(-360, -170, 230, 170, 4); ctx.fillStyle = SIL; ctx.fill(); out();
+  for (let k = 0; k < 3; k++) {                    // three receding roof tiers (phamsana), not a plain gable
+    const wb = 270 - k * 72, wt = wb - 64, y0 = -170 - k * 40;
+    ctx.fillStyle = SIL; ctx.beginPath(); ctx.moveTo(-245 - wb / 2, y0); ctx.lineTo(-245 - wt / 2, y0 - 40); ctx.lineTo(-245 + wt / 2, y0 - 40); ctx.lineTo(-245 + wb / 2, y0); ctx.closePath(); ctx.fill(); out();
+  }
+  ctx.fillStyle = SIL; ctx.beginPath(); ctx.ellipse(-245, -292, 34, 10, 0, 0, 7); ctx.fill(); out();
+  ctx.fillStyle = GOLD; ctx.beginPath(); ctx.moveTo(-253, -300); ctx.quadraticCurveTo(-260, -318, -245, -334); ctx.quadraticCurveTo(-230, -318, -237, -300); ctx.closePath(); ctx.fill();
+  for (let k = 0; k < 4; k++) { ctx.fillStyle = 'rgba(255,179,71,0.85)'; rr(-340 + k * 54, -120, 22, 70, 11); ctx.fill(); }
+  // main shikhara
+  ctx.fillStyle = SIL;
+  ctx.beginPath(); ctx.moveTo(-120, 0); ctx.lineTo(-120, -150);
+  ctx.bezierCurveTo(-120, -300, -60, -420, -24, -470); ctx.lineTo(24, -470); ctx.bezierCurveTo(60, -420, 120, -300, 120, -150); ctx.lineTo(120, 0); ctx.closePath(); ctx.fill(); out();
+  ctx.strokeStyle = 'rgba(245,197,66,0.35)'; ctx.lineWidth = 4;
+  for (let k = 1; k < 6; k++) { const yy = -150 - k * 52, hw = 120 - Math.pow(k / 6, 2) * 90; ctx.beginPath(); ctx.moveTo(-hw, yy); ctx.lineTo(hw, yy); ctx.stroke(); }
+  ctx.fillStyle = SIL; ctx.beginPath(); ctx.ellipse(0, -478, 44, 14, 0, 0, 7); ctx.fill(); out();
+  ctx.fillStyle = GOLD; ctx.beginPath(); ctx.moveTo(-12, -490); ctx.quadraticCurveTo(-22, -515, 0, -540); ctx.quadraticCurveTo(22, -515, 12, -490); ctx.closePath(); ctx.fill();
+  // doorway with lamp light
+  ctx.fillStyle = 'rgba(255,179,71,0.95)'; ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(-34, -70); ctx.quadraticCurveTo(0, -112, 34, -70); ctx.lineTo(34, 0); ctx.closePath(); ctx.fill();
+  // flag pole and saffron flag
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, -540); ctx.lineTo(0, -640); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(2, -638);
+  for (let k = 0; k <= 10; k++) { const u = k / 10; ctx.lineTo(2 + u * 92, -638 + u * 22 + Math.sin(lt * 3 - u * 4) * 7 * u); }
+  for (let k = 10; k >= 0; k--) { const u = k / 10; ctx.lineTo(2 + u * 92, -588 - u * 28 + 22 * u + Math.sin(lt * 3 - u * 4) * 7 * u); }
+  ctx.closePath(); fillStroke(SAFF, 4);
+  ctx.restore();
+}
+function goldPill(text, y, lt, t0, o = {}) {
+  const e = soft(lt, t0, 0.55); if (e <= 0) return;
+  ctx.save(); ctx.globalAlpha = e;
+  pill(text, o.x || 540, y + (1 - e) * 24, Object.assign({ bg: GOLD, size: 60, maxW: 900, scale: 0.9 + 0.1 * e }, o));
+  ctx.restore();
+}
+function note(text, x, y, lt, t0, size = 46) {        // small ash-white line with outline
+  const e = soft(lt, t0, 0.7); if (e <= 0) return;
+  ctx.save(); ctx.globalAlpha = e; bigText(text, x, y + (1 - e) * 16, { size, fill: ASH, lw: 12, shadow: 6 }); ctx.restore();
+}
+
+/* ---------- the shared shrine set (hook, crest, cta) ---------- */
+const LX = 540, LY = 1425, LS = 0.9;               // Shivling base and scale
+const CROWN_Y = LY - 470 * LS - 62;                 // crescent centre when it rests on top of the linga
+// The hook and the cta draw the shrine background at the same clock: the cta's last frame (lt = 3.1) shows exactly the
+// stars, embers, rays and flames of the hook's first frame, so the reel loops without a jump (only the caption differs).
+const LOOP_T = 20, CTA_LEN = 3.1;
+function shrine(lt, o = {}) {
+  bgNight(lt, { gx: LX, gy: 960, gr: 560, glow: o.glow || 1 });
+  trishul(172, 1440, 0.78, lt);
+  shivling(LX, LY, LS, lt, { mark: o.mark === undefined ? 1 : o.mark });
+  diya(330, 1458, 0.8, lt, 1); diya(790, 1458, 0.8, lt, 4);
+}
+
+/* ---------- scenes (lt = seconds since the scene started) ---------- */
+// hook 0-3.1: "Why does Shiva wear a crescent moon on his head?"
+function sHook(lt) {
+  const u = eInOut(prog(lt, 0.15, 2.7));
+  shrine(lt + LOOP_T, { glow: 1 + 0.15 * Math.sin(lt * 2) });
+  crescent(LX, lerp(CROWN_Y, 760, u) + Math.sin(lt * 1.4) * 4, lerp(62, 90, u), -0.3, { glow: 1 });
+  const q = soft(lt, 1.0, 0.8);
+  if (q > 0) {
+    ctx.save(); ctx.globalAlpha = q; ctx.shadowColor = 'rgba(245,197,66,0.9)'; ctx.shadowBlur = 30;
+    bigText('?', 815, 760 + Math.sin(lt * 1.6) * 8, { size: 190, fill: GOLD, lw: 16, shadow: 8, scale: 0.85 + 0.15 * q });
+    ctx.restore();
+  }
+  caption('Why does Shiva wear\na crescent moon?', lt, -0.15);
+  vignette(0.35);
+}
+// wives 3.1-10.8 and rohini 10.8-15.4 share one sky: the full moon ringed by the 27 nakshatras
+const MX = 540, MY = 920, RING_X = 385, RING_Y = 300, ROHINI = 3;   // ROHINI = index of the star that turns warm
+function starPos(k, lt) {
+  const a = -Math.PI / 2 + k * 2 * Math.PI / 27 + lt * 0.012;
+  return [MX + Math.cos(a) * RING_X, MY + Math.sin(a) * RING_Y];
+}
+function nakshatras(lt, show, rohini = 0, dim = 0) {
+  for (let k = 0; k < 27; k++) {
+    const e = soft(show, 0.5 + k * 0.1, 0.5); if (e <= 0) continue;
+    let [x, y] = starPos(k, lt);
+    const tw = 0.75 + 0.25 * Math.sin(lt * 2 + k * 1.3);
+    let r = 16 * tw * e, col = GOLD, al = e;
+    if (k === ROHINI) {
+      const c = eInOut(rohini), a = Math.atan2(y - MY, x - MX);
+      x = lerp(x, MX + Math.cos(a) * 205, c); y = lerp(y, MY + Math.sin(a) * 205, c);
+      r = lerp(r, 40 * tw, c); col = mix(GOLD, VERM, 0.7 * c);
+      if (c > 0) { const g = ctx.createRadialGradient(x, y, 2, x, y, 140); g.addColorStop(0, `rgba(255,153,51,${0.7 * c})`); g.addColorStop(1, 'rgba(255,153,51,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 140, 0, 7); ctx.fill(); }
+    } else al *= 1 - 0.72 * dim;
+    const g = ctx.createRadialGradient(x, y, 1, x, y, r * 2.6); g.addColorStop(0, `rgba(245,197,66,${0.5 * al})`); g.addColorStop(1, 'rgba(245,197,66,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2.6, 0, 7); ctx.fill();
+    star4(x, y, r, lt * 0.2 + k, col, al);
+    ctx.globalAlpha = al; ctx.fillStyle = '#FFF8E6'; ctx.beginPath(); ctx.arc(x, y, r * 0.22, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+  }
+}
+function sWives(lt) {
+  bgNight(lt + 3.1, { gx: MX, gy: MY, gr: 520, glow: 0.7, rays: 0.4 });
+  moon(MX, MY + Math.sin(lt * 0.9) * 5, 150, 1, 'right', { disc: 0, glow: 1.2 });
+  nakshatras(lt + 3.1, lt);
+  caption("Chandra married Daksha's\n27 daughters", lt, 0.5);
+  goldPill('27 nakshatras', 1310, lt, 4.9);
+  note('the lunar mansions', 540, 1408, lt, 6.0);
+  vignette(0.35);
+}
+function sRohini(lt) {
+  const L = lt + 7.7;                                // continue the wives sky's motion
+  bgNight(L + 3.1, { gx: MX, gy: MY, gr: 520, glow: 0.7, rays: 0.4 });
+  moon(MX, MY + Math.sin(L * 0.9) * 5, 150, 1, 'right', { disc: 0, glow: 1.2 });
+  nakshatras(L + 3.1, 99, prog(lt, 1.6, 3.0), eInOut(prog(lt, 2.8, 3.8)));
+  caption('He loved only one of them', lt, 0.5);
+  goldPill('Rohini', 1310, lt, 1.95);
+  note('and neglected the rest', 540, 1408, lt, 2.9);
+  vignette(0.35);
+}
+// curse 15.4-21.9: Daksha raises a hand, a cold wind, the moon wanes and dims
+function sCurse(lt) {
+  const fade = eInOut(prog(lt, 4.3, 6.2));
+  bgNight(lt, { gx: 720, gy: 880, gr: 480, glow: 0.55 * (1 - 0.6 * fade), rays: 0.25 });
+  const f = lerp(1, 0.16, fade);
+  moon(720, 880, 150, f, 'left', { bright: 1 - 0.45 * fade, glow: 1.1 * (1 - 0.5 * fade), disc: 0.55 });
+  // cold wind from the raised hand toward the moon
+  const wind = prog(lt, 1.9, 2.6) * (1 - prog(lt, 5.8, 6.5));
+  if (wind > 0) {
+    ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = ASH; ctx.lineWidth = 5;
+    for (let i = 0; i < 8; i++) {
+      const p = (lt * 0.45 + i / 8) % 1, x0 = lerp(330, 820, p), y0 = 820 + (i % 4) * 60 + Math.sin(p * 6 + i) * 30;
+      ctx.globalAlpha = 0.5 * wind * Math.sin(p * Math.PI);
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.bezierCurveTo(x0 + 50, y0 - 24, x0 + 90, y0 + 18, x0 + 150, y0 - 6); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  daksha(255, 1440, 1.0, eInOut(prog(lt, 1.8, 2.5)), lt);
+  caption('After repeated warnings,\nDaksha cursed Chandra', lt, 0.5);
+  goldPill('a wasting illness', 655, lt, 3.2);
+  note('his light began to fade', 720, 1130, lt, 4.5, 44);
+  vignette(0.4 + 0.1 * fade);
+}
+// prayer 21.9-27.6: a thin pale crescent over the sea at Prabhas; the Somnath temple on the shore
+function sPrayer(lt) {
+  bgNight(lt, { gx: 760, gy: 760, gr: 420, glow: 0.45, rays: 0.2, temples: false, floor: false, embers: 0.6 });
+  // sea
+  const HZ = 1090;
+  const sg = ctx.createLinearGradient(0, HZ, 0, H); sg.addColorStop(0, '#2a2160'); sg.addColorStop(1, '#100c28');
+  ctx.fillStyle = sg; ctx.fillRect(0, HZ, W, H - HZ);
+  ctx.strokeStyle = 'rgba(244,239,230,0.12)'; ctx.lineWidth = 3;
+  for (let i = 0; i < 12; i++) {
+    const yy = HZ + 20 + i * i * 4.2 + i * 14, ph = lt * 0.6 + i;
+    ctx.beginPath(); for (let x = 0; x <= W; x += 30) ctx.lineTo(x, yy + Math.sin(x * 0.012 + ph) * (2 + i * 0.6)); ctx.stroke();
+  }
+  // moonlight reflection
+  for (let i = 0; i < 14; i++) {
+    const yy = HZ + 18 + i * 26, wd = 70 - i * 3 + Math.sin(lt * 2 + i) * 18;
+    ctx.globalAlpha = 0.45 - i * 0.025; ctx.fillStyle = ASH; rr(760 - wd / 2 + Math.sin(lt * 1.3 + i * 0.8) * 10, yy, wd, 5, 3); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  moon(760, 760, 95, 0.1, 'left', { bright: 0.75, glow: 0.9, disc: 0.35, lw: 6 });
+  // shore
+  ctx.fillStyle = '#16113a'; ctx.beginPath(); ctx.moveTo(0, 1150); ctx.lineTo(640, 1150); ctx.quadraticCurveTo(700, 1170, 720, 1210); ctx.quadraticCurveTo(690, 1262, 560, 1268); ctx.quadraticCurveTo(250, 1278, 0, 1300); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(245,197,66,0.25)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 1151); ctx.lineTo(640, 1151); ctx.quadraticCurveTo(700, 1171, 720, 1211); ctx.stroke();
+  somnath(400, 1152, 0.88, lt);
+  diya(620, 1212, 0.62, lt, 2);
+  caption('Chandra prayed to Shiva\nat Prabhas', lt, 0.5);
+  goldPill('Somnath', 1330, lt, 3.5);
+  vignette(0.35);
+}
+// boon 27.6-32.5: wane, then grow full again
+const PH_X0 = 150, PH_DX = 97.5, PH_Y = 1160;
+function phaseAt(i) {                       // i: 0 (full) .. 4 (new) .. 8 (full)
+  if (i <= 4) return [(1 + Math.cos(Math.PI * i / 4)) / 2, 'left'];
+  return [(1 - Math.cos(Math.PI * (i - 4) / 4)) / 2, 'right'];
+}
+function sBoon(lt) {
+  const u = lt < 2.0 ? 0 : lt < 3.3 ? 4 * eInOut(prog(lt, 2.0, 3.3)) : 4 + 4 * eInOut(prog(lt, 3.3, 4.6));
+  const [f, side] = phaseAt(u);
+  bgNight(lt, { gx: 540, gy: 860, gr: 520, glow: 0.35 + 0.45 * f, rays: 0.4 });
+  moon(540, 860, 165, f, side, { glow: 1.1, disc: 0.55 });
+  // phase strip
+  for (let k = 0; k <= 8; k++) {
+    const [fk, sk] = phaseAt(k), x = PH_X0 + k * PH_DX, e = soft(lt, 0.5 + k * 0.06, 0.5);
+    if (e <= 0) continue;
+    const near = Math.max(0, 1 - Math.abs(u - k) * 1.6) * (lt >= 2.0 ? 1 : 0);
+    ctx.save(); ctx.globalAlpha = e * (0.55 + 0.45 * Math.max(near, u >= k ? 1 : 0));
+    moon(x, PH_Y, 36, fk, sk, { glow: 0.5 + near, disc: 0.8, lw: 5 });
+    if (near > 0) { ctx.globalAlpha = near; ctx.strokeStyle = GOLD; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, PH_Y, 47, 0, 7); ctx.stroke(); }
+    ctx.restore();
+  }
+  caption('Shiva softened the curse', lt, 0.5);
+  goldPill('Wane, then grow again', 1320, lt, 2.2);
+  vignette(0.35);
+}
+// crest 32.5-39.8: the crescent floats down and settles on the linga; "Chandrashekhar"
+function sCrest(lt) {
+  const u = eInOut(prog(lt, 0.4, 3.0)), settle = soft(lt, 2.9, 0.9) * (1 - 0.6 * prog(lt, 3.8, 5.0));
+  shrine(lt + LOOP_T - CTA_LEN - 7.3, { glow: 1 + 0.5 * settle });   // same shrine clock as the cta, so the fade between them has no doubled rays
+  const y = lerp(640, CROWN_Y, u) + Math.sin(lt * 1.4) * 4 * u;
+  crescent(LX + Math.sin(lt * 0.8) * 16 * (1 - u), y, lerp(80, 62, u), -0.3 + 0.25 * (1 - u) * Math.sin(lt * 0.9), { glow: 1 + 0.8 * settle });
+  if (settle > 0) for (let k = 0; k < 8; k++) {
+    const a = k * Math.PI / 4 + lt * 0.3, rr2 = 95 + 50 * soft(lt, 2.9, 1.2);
+    star4(LX + Math.cos(a) * rr2, CROWN_Y + Math.sin(a) * rr2 * 0.7, 10 * settle, 0, GOLD, settle);
+  }
+  caption('Shiva kept the crescent\nin his hair', lt, 0.5);
+  goldPill('Chandrashekhar', 680, lt, 4.4, { size: 64 });
+  note('the one who wears the moon', 560, 785, lt, 5.6, 42);
+  vignette(0.35);
+}
+// cta 39.8-42.9: calm shrine with the crescent resting on top; loops into the hook's opening look
+function sCta(lt) {
+  shrine(lt - CTA_LEN + LOOP_T);
+  crescent(LX, CROWN_Y + Math.sin((lt - CTA_LEN) * 1.4) * 4, 62, -0.3, { glow: 1 });
+  caption('Follow for more stories\nfrom our temples', lt, 0.5, { bg: GOLD });
+  vignette(0.35);
+}
+
+const SC = [
+  { a: 0,    b: 3.1,  f: sHook },
+  { a: 3.1,  b: 10.8, f: sWives,  tr: 'fade', td: 0.6 },
+  { a: 10.8, b: 15.4, f: sRohini, tr: 'fade', td: 0.5 },
+  { a: 15.4, b: 21.9, f: sCurse,  tr: 'fade', td: 0.6 },
+  { a: 21.9, b: 27.6, f: sPrayer, tr: 'fade', td: 0.6 },
+  { a: 27.6, b: 32.5, f: sBoon,   tr: 'fade', td: 0.6 },
+  { a: 32.5, b: 39.8, f: sCrest,  tr: 'fade', td: 0.6 },
+  { a: 39.8, b: 42.9, f: sCta,    tr: 'fade', td: 0.6 },
+];
+startReel(SC, 42.9);
+</script>
+</body>
+</html>

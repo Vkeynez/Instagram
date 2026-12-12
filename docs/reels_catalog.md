@@ -237,3 +237,34 @@ Every reel has one file in `output/`: `<name>_reel.mp4`, with its music, sound e
 - **Checked:** scenes contiguous to 36 s; only the Cori ASMR voice; one audio output; speech windows measured with silencedetect sit inside their scenes with quiet gaps; contact sheets with both fonts; no text in the covered bands; no flashing; no health claims in text or narration; final frame looked at after the last fix.
 - **Not verified:** nobody has heard it or watched the motion. Whether Cori at slow speed sounds soothing or odd, and whether the breathing circle matches the spoken words by feel, are unknown. The loop is close, not identical: the first frame has the blob sitting up, the last has it asleep. The breathing scene has four captions and the tuck scene two.
 
+
+
+## Temple traditions series (added 2026-12-12, Linux session)
+
+A new, separate look for respectful devotional explainers, inspired by the format of a popular Hindu-traditions reel the owner shared (question hook, short explanation of a custom, illustrated art, voiceover, "follow for more"). Topics, wording and art are original. Series rules: no comedy, no blob mascot, **no face drawn for Shiva** (only the Shivling with tripundra and red dot, trishul with damaru, crescent moon), night-indigo and temple-gold palette, synthesized tanpura-style drone with temple bells, voice en-US-AndrewNeural at -5%. Built on Linux (first canvas reels made there). Each reel's narration was fact-checked against sources before production, then built by one agent and reviewed by a fresh one.
+
+### Why does Nandi face Shiva?
+
+**Devotional explainer** | 34.4 s | folder `canvas/reels/nandi-faces-shiva/` | rebuild: `node reels/nandi-faces-shiva/audio.js && node render.js reels/nandi-faces-shiva` (run in `canvas/`)
+
+![Storyboard](img/nandi_faces_shiva_storyboard.png)
+
+- **Scenes:** hook 0 (night temple, glowing Shivling in the doorway, Nandi from behind) | temple 3.9 (side view, golden line of sight from Nandi to the linga) | who 10.1 (Nandi with garland and bell, Mount Kailash) | gaze 16.8 (close on Nandi's calm eye, "Calm. Patient. Focused.") | whisper 24.2 (faceless devotee at Nandi's ear, lights travel to the Shivling) | cta 30.1 (hook composition, "Follow for more temple traditions").
+- **Narration (fact-checked):** "Ever noticed that Nandi almost always sits facing Shiva?" / "In most Shiva temples, the bull Nandi rests outside the sanctum, gazing toward the Shivling." / "Nandi is Shiva's vahana, his mount, and is revered as the guardian of his home on Mount Kailash." / "His steady gaze is said to show the ideal devotee: calm, patient, and always focused on the divine." / "Many devotees also whisper their wishes into Nandi's ear, trusting he will carry them to Shiva." / "Did you know this? Follow for more temple traditions."
+- **Fact-check changes:** "always" to "almost always" and "most temples" (some Nandis sit in separate pavilions or off-axis); "revered as" guardian; removed an unsupported "that is why" link between the gaze and the whispering custom; which ear is left out (sources disagree). Sources: Wikipedia (Nandi; Iconography of Shiva temples in Tamil Nadu), EBSCO Research Starters, Google Arts & Culture (Kailasanatha Nandi Mandapa), Daily Jagran.
+- **Checked:** about 50 frames before and 48 after fixes, several full-size frames, frames from the mp4; scenes contiguous, DUR 34.4 in both files; voice about 6.5-7 dB above the music-only gaps; mean -17.5 dB, max -1.5 dB. Fixed in review: muddy pill fades (now drawn on a layer), ghosted double captions at scene changes, temple ornament poking under the caption, trishul/Shivling/diya edges past the safe area, wish lights still flying at the scene end.
+- **Not verified:** nobody has heard it (pronunciation of vahana, Shivling, Kailash; how the drone and bells sound) or watched it at speed.
+- **Known issues:** the damaru may read as a bow tie at phone size; the devotee's joined hands blend with the robe; diya flames lean slightly.
+
+### Why does Shiva wear the crescent moon?
+
+**Devotional explainer (legend)** | 42.9 s | folder `canvas/reels/shiva-crescent-moon/` | rebuild: `node reels/shiva-crescent-moon/audio.js && node render.js reels/shiva-crescent-moon` (run in `canvas/`)
+
+![Storyboard](img/shiva_crescent_moon_storyboard.png)
+
+- **Scenes:** hook 0 | wives 3.1 (27 nakshatra stars around the full moon) | rohini 10.8 (one star turns warm and bright) | curse 15.4 (crowned silhouette of Daksha raises a palm, the moon dims) | prayer 21.9 (pale crescent over the sea, Somnath silhouette) | boon 27.6 (phase strip wanes then grows) | crest 32.5 (crescent settles above the Shivling, "Chandrashekhar") | cta 39.8. The last frame matches the first (shared clock).
+- **Narration (fact-checked):** "Why does Shiva wear a crescent moon on his head?" / "One famous legend says the moon god Chandra married twenty seven daughters of Daksha, the nakshatras, or lunar mansions." / "But he loved only one of them, Rohini, and neglected the rest." / "After repeated warnings, Daksha cursed Chandra with a wasting illness, and his light began to fade." / "Chandra is said to have prayed to Shiva at Prabhas, where the Somnath temple stands today." / "Shiva softened the curse: the moon would wane, and then grow full again." / "In this telling, Shiva kept the crescent in his hair, and devotees call him Chandra Shekhar, the one who wears the moon." / "Follow for more stories from our temples."
+- **Fact-check changes:** "stars of the sky" to "the nakshatras"; Daksha warns first and the curse is a wasting illness (Shiva Purana, Mahabharata); "is said to have prayed"; "In this telling" because the Shiva Purana Somnath chapter does not itself say Shiva put the moon on his head, and the name Chandrashekhar has more than one explanation. Versions differ (in Mahabharata Shalya Parva 35 Daksha softens the curse and Shiva has no role). Sources: Wikipedia (Chandra, Shiva, Somnath, Daksha), Shiva Purana Kotirudra Samhita translation (greenmesg.org), ISKCON Educational Services, Drik Panchang.
+- **Checked:** 49+ timestamps before fixes, full-size frames, a frame-diff of the loop seam (PSNR 46 dB below the caption); voice about 7 dB above music-only gaps; mean -17.5 dB, max -1.5 dB. Fixed in review: Daksha's raised hand (now a proper palm), the Somnath roof (now tiered with a kalash), the loop seam.
+- **Not verified:** nobody has heard it (pronunciation of Daksha, nakshatras, Prabhas, Somnath, "Chandra Shekhar") or watched it at speed.
+- **Known issues:** 42.9 s, above the 25-35 s target, because the hedged, accurate narration is long. A shorter cut would need tighter lines and new clips; owner's call.

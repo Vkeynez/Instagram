@@ -207,3 +207,31 @@ Built `canvas/reels/asmr-rainy-night/` (36 s) by one builder agent and one revie
 - Built `docs/youtube_upload_pack.md` from `docs/youtube_metadata.md` (not edited): per video, the exact title, description, tags, category, audience and schedule, with extra hashtags appended so each description has exactly 15 unique hashtags (checked by script). Dates match the schedule in the metadata file.
 - Not verified: that the extra hashtags suit YouTube search; whether Studio counts the title's `#Shorts` towards the 15 (the pack keeps the unique total at 15 either way).
 - Open: someone with browser access (the Mac session, or the owner by hand) uploads and schedules; then confirm in Studio, Content, Shorts that all six show as Scheduled on the right dates.
+
+---
+
+# Session notes: canvas on Linux and two temple-tradition reels (2026-12-12 evening, Linux session)
+
+## Request
+The owner shared a popular Hindu-traditions reel and asked for a couple of videos like it. Made two original reels in that format (not copies): "Why does Nandi face Shiva?" and "Why does Shiva wear the crescent moon?".
+
+## What was built
+- `canvas/reels/nandi-faces-shiva/` and `canvas/reels/shiva-crescent-moon/` (voice.js, audio.js, reel.html, vo-cache/), `output/nandi_faces_shiva_reel.mp4` (34.4 s), `output/shiva_crescent_moon_reel.mp4` (42.9 s), storyboards in `docs/img/`.
+- Captions and YouTube metadata appended to `instagram_captions.md` and `youtube_metadata.md`; catalog entries, ideas board rows 13-15 and a discussion entry.
+- `canvas/render.js`: adds `--no-sandbox` only when running as root. Needed for Chrome in Linux containers; no effect on macOS.
+
+## How
+A small workflow, one pipeline per reel: fact-check agent (web sources, hedged wording) -> build agent -> fresh review agent (dense frame sheets, fixes, re-render, ffmpeg checks). Six agents, none failed. I then looked at both storyboards myself and checked the mp4s with ffprobe.
+
+## Verified
+- Both mp4s: 1080x1920, 30 fps, H.264 + AAC, 34.4 s and 42.9 s; mean -17.5 dB, max -1.5 dB; voice about 6.5-7 dB above music-only gaps.
+- Storyboards viewed: reverent tone, no face on Shiva, text inside the safe area, captions match the fact-checked narration.
+- YouTube descriptions: exactly 15 unique hashtags each (script).
+
+## Not verified
+- Nobody has heard either reel (Sanskrit-name pronunciation by an English voice is the main risk) or watched them at speed.
+- The fact-check used web sources (Wikipedia, EBSCO, a Shiva Purana translation, temple and devotional sites); Britannica was blocked. A person familiar with the tradition should approve before posting.
+
+## Open
+- Owner: watch and listen to both; decide whether the 42.9 s moon reel needs a shorter cut; decide on a separate devotional account.
+- Next temple topics are in the backlog (row 15).

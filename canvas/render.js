@@ -39,7 +39,7 @@ function findChrome() {
   const OUT = path.join(reelDir, 'out');
   fs.mkdirSync(OUT, { recursive: true });
 
-  const browser = await puppeteer.launch({ executablePath: findChrome(), headless: true, args: ['--allow-file-access-from-files', '--hide-scrollbars'] });
+  const browser = await puppeteer.launch({ executablePath: findChrome(), headless: true, args: ['--allow-file-access-from-files', '--hide-scrollbars'].concat(process.getuid && process.getuid() === 0 ? ['--no-sandbox'] : []) });   // Chrome refuses to run as root (Linux containers) without --no-sandbox
   const page = await browser.newPage();
   let pageFailed = false;
   page.on('pageerror', e => { pageFailed = true; console.error('PAGE ERROR:', e.message); });

@@ -140,3 +140,34 @@ A rainy night, a warm blanket and nowhere to be. Breathe in with me 🤍 Headpho
 Tags: asmr, rain sounds, relaxing, cozy, sleep, breathing, rainy night, animation
 
 Category: Entertainment
+
+
+## Temple traditions series (added 2026-12-12, Linux session)
+
+Not scheduled yet; dates are the owner's choice. Settings: Audience "No, it's not made for kids"; Altered content "No" (illustrated animation, nothing realistic); Category Education; Language English; comments on; license Standard YouTube; no paid promotion. Each description has exactly 15 unique hashtags (checked by script).
+
+### nandi_faces_shiva_reel.mp4
+Title: Why does Nandi face Shiva? 🐂🙏 #Shorts
+
+Description:
+In most Shiva temples, Nandi rests outside the sanctum, gazing toward the Shivling. Revered as Shiva's vahana and the guardian of Kailash, his steady gaze is said to show the ideal devotee 🙏
+Have you ever whispered a wish in Nandi's ear? Tell us in the comments 👇
+
+#Shorts #Nandi #Shiva #HarHarMahadev #SanatanDharma #Mahadev #ShivTemple #Hinduism #templetraditions #Shivling #BholeNath #Kailash #hindutemple #spirituality #devotional
+
+Tags: Nandi, Shiva, Nandi facing Shiva, Shiv temple, Shivling, Har Har Mahadev, Sanatan Dharma, Hindu temple traditions, Kailash, animation
+
+Category: Education
+
+### shiva_crescent_moon_reel.mp4
+Title: Why does Shiva wear the crescent moon? 🌙 #Shorts
+
+Description:
+One famous legend: Chandra married Daksha's 27 daughters, the nakshatras, but loved only Rohini. Cursed to fade, he prayed to Shiva at Prabhas, where Somnath stands today. Shiva softened the curse: the moon wanes, then grows full again 🌙🙏
+It is one of several stories behind the name Chandrashekhar.
+
+#Shorts #Shiva #Chandrashekhar #Somnath #HarHarMahadev #SanatanDharma #Mahadev #crescentmoon #Hinduism #Jyotirlinga #ShivPurana #BholeNath #hindustories #devotional #spirituality
+
+Tags: Shiva, crescent moon, Chandrashekhar, Somnath, Chandra, Daksha, Rohini, nakshatra, Shiv Purana, Har Har Mahadev, animation
+
+Category: Education
