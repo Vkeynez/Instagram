@@ -19,3 +19,7 @@ voice-samples/.venv/
 voice-samples/mp3/
 voice-samples/index.html
 __pycache__/
+canvas/.venv-piper/
+canvas/piper-voices/
+voice-samples/piper-mp3/
+voice-samples/piper.html
