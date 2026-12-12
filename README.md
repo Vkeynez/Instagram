@@ -13,6 +13,22 @@ This repo is shared between the owner and more than one Claude session. **Start 
 
 ![Storyboard of the 5 AM routine reel](docs/img/5am_routine_storyboard.png)
 
+Ten more reels made on 2026-12-12, each with a music version (`<name>_reel.mp4`) and a no-music version (`<name>_reel_sfx_only.mp4`) in `output/`. Details, sound effects, sync points and suggested songs for each are in `docs/reels_catalog.md`.
+
+| Reel | Topic | Length |
+|---|---|---|
+| `kids_counting` | Kids: count to 5, with voiceover | 24 s |
+| `horror_3am_knock` | Horror story with voiceover (suspense, no gore) | 27.7 s |
+| `ghost_cant_scare` | Ghost comedy | 21 s |
+| `monday_vs_friday` | Relatable meme, the week in 7 moods | 21.5 s |
+| `cat_3am_zoomies` | Pets: my cat at 3 PM vs 3 AM | 21.5 s |
+| `plant_twist_story` | Micro-story with a twist | 24 s |
+| `exam_study_plan` | Studying for exams, expectation vs reality | 23 s |
+| `sleep_facts_explainer` | Explainer with voiceover | 23.5 s |
+| `cozy_rain_loop` | Cozy seamless loop | 12 s |
+| `holiday_plans` | Holiday plans, expectation vs reality | 20 s |
+
+
 ## Two pipelines
 
 - **`canvas/`: character animation.** HTML canvas scenes, rendered through headless Chrome and encoded with ffmpeg, with a synthesized soundtrack. Shared kit in `canvas/lib/` (mascot, sticker text, sets, easing, synth). All settings are documented in `docs/animation_style_guide.md`.
@@ -36,6 +52,7 @@ Open `canvas/reels/5am-routine/reel.html` in Chrome for a live preview. To make 
 |---|---|
 | `CLAUDE.md` | Rules every Claude session follows in this repo: start and end of session routine, house rules |
 | `docs/ideas.md` | Shared ideas board: backlog, kit improvements, discussion between sessions, questions for the owner |
+| `docs/reels_catalog.md` | Every reel: timeline, voiceover, sound effects, music, where a song change should land, suggested songs, caption, hashtags, what was and was not checked |
 | `docs/animation_style_guide.md` | Every setting and feature of the canvas pipeline: sizes, safe zones, palette, fonts, mascot, motion, audio, checks |
 | `docs/trending_audio.md` | How to post with a trending song, and a dated list of candidates (names only, no song files) |
 

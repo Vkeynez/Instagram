@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>My cat at 3 PM vs my cat at 3 AM</title>
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; height: 100vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/font-fallback.js"></script>
+<script src="../../lib/kit.js"></script>
+<script>
+'use strict';
+// Reel: "My cat at 3 PM / My cat at 3 AM" (21.5 s, the sunrise ending loops back into the afternoon hook).
+// Open in Chrome for a live preview; render with: node render.js reels/cat-3am-zoomies
+// Every sound in audio.js is timed to the scene times in SC at the bottom of this file.
+
+/* ---------- the cat (original design: round orange tabby, lime eyes, cream muzzle) ---------- */
+const CAT = { fur: '#FFB15C', dark: '#E8873A', cream: '#FFF1DC', pink: '#FF8FB1', eye: '#D6F56A' };
+
+// Head drawn around (0,0); about 260 wide and 200 tall plus ears.
+function catHead(o = {}) {
+  const { eyes = 'open', lookX = 0, lookY = 0, pupil = 0.4, mouth = 'w', earL = 0, earR = 0, glow = 0 } = o;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  for (const sd of [-1, 1]) {
+    ctx.save(); ctx.translate(sd * 80, -64); ctx.rotate(sd * 0.3 + (sd < 0 ? earL : earR));
+    ctx.beginPath(); ctx.moveTo(-46, 26); ctx.lineTo(0, -80); ctx.lineTo(46, 26); ctx.closePath(); fillStroke(CAT.fur, 8);
+    ctx.beginPath(); ctx.moveTo(-22, 16); ctx.lineTo(0, -44); ctx.lineTo(22, 16); ctx.closePath(); ctx.fillStyle = CAT.pink; ctx.fill();
+    ctx.restore();
+  }
+  const head = () => {
+    ctx.beginPath(); ctx.moveTo(-130, 10);
+    ctx.bezierCurveTo(-130, -70, -72, -100, 0, -100); ctx.bezierCurveTo(72, -100, 130, -70, 130, 10);
+    ctx.bezierCurveTo(130, 72, 62, 98, 0, 98); ctx.bezierCurveTo(-62, 98, -130, 72, -130, 10); ctx.closePath();
+  };
+  head(); ctx.fillStyle = CAT.fur; ctx.fill();
+  ctx.save(); head(); ctx.clip();
+  ctx.strokeStyle = CAT.dark; ctx.lineWidth = 13;
+  ctx.beginPath();
+  ctx.moveTo(-28, -104); ctx.lineTo(-24, -66); ctx.moveTo(0, -108); ctx.lineTo(0, -58); ctx.moveTo(28, -104); ctx.lineTo(24, -66);
+  for (const sd of [-1, 1]) { ctx.moveTo(sd * 134, -8); ctx.lineTo(sd * 100, -4); ctx.moveTo(sd * 130, 24); ctx.lineTo(sd * 102, 20); }
+  ctx.stroke();
+  ctx.fillStyle = CAT.cream; ctx.beginPath(); ctx.ellipse(0, 46, 58, 40, 0, 0, 7); ctx.fill();
+  ctx.restore();
+  head(); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.stroke();
+  // eyes
+  for (const sd of [-1, 1]) {
+    const ex = sd * 58, ey = -10;
+    if (eyes === 'closed') { ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(ex - 24, ey + 2); ctx.quadraticCurveTo(ex, ey + 24, ex + 24, ey + 2); ctx.stroke(); }
+    else if (eyes === 'happy') { ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(ex - 24, ey + 12); ctx.quadraticCurveTo(ex, ey - 20, ex + 24, ey + 12); ctx.stroke(); }
+    else {
+      if (glow > 0) {
+        const g = ctx.createRadialGradient(ex, ey, 10, ex, ey, 110); g.addColorStop(0, `rgba(214,245,106,${0.75 * glow})`); g.addColorStop(1, 'rgba(214,245,106,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, 110, 0, 7); ctx.fill();
+      }
+      ctx.beginPath(); ctx.ellipse(ex, ey, 33, 36, 0, 0, 7); fillStroke(CAT.eye, 7);
+      ctx.save(); ctx.beginPath(); ctx.ellipse(ex, ey, 30, 33, 0, 0, 7); ctx.clip();
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(ex + lookX, ey + lookY, lerp(5, 27, pupil), lerp(27, 29, pupil), 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex + lookX - 9, ey + lookY - 12, 7 + pupil * 2, 0, 7); ctx.fill();
+      if (eyes === 'half') { ctx.fillStyle = CAT.fur; ctx.fillRect(ex - 40, ey - 40, 80, 36); }
+      ctx.restore();
+      if (eyes === 'half') { ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(ex - 33, ey - 4); ctx.lineTo(ex + 33, ey - 4); ctx.stroke(); }
+    }
+  }
+  // whiskers, nose, mouth
+  ctx.strokeStyle = INK; ctx.lineWidth = 4;
+  ctx.beginPath();
+  for (const sd of [-1, 1]) { ctx.moveTo(sd * 66, 40); ctx.lineTo(sd * 156, 26); ctx.moveTo(sd * 66, 52); ctx.lineTo(sd * 154, 62); }
+  ctx.stroke();
+  if (mouth === 'open') {
+    ctx.beginPath(); ctx.ellipse(0, 60, 17, 20, 0, 0, 7); fillStroke('#5a1f3a', 5);
+    ctx.fillStyle = '#FF7A93'; ctx.beginPath(); ctx.ellipse(0, 70, 10, 8, 0, 0, 7); ctx.fill();
+  } else {
+    ctx.strokeStyle = INK; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(-22, 46); ctx.quadraticCurveTo(-11, 60, 0, 44); ctx.quadraticCurveTo(11, 60, 22, 46); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(-12, 28); ctx.lineTo(12, 28); ctx.lineTo(0, 43); ctx.closePath(); fillStroke(CAT.pink, 5);
+}
+
+// Curled-up loaf. (x, y) = bottom centre. headUp 0..1 lifts the head (awake).
+function catLoaf(o) {
+  const { x, y, s = 1, lt = 0, flip = 1, headUp = 0, head = {}, hop = 0 } = o;
+  const br = 1 + Math.sin(lt * 2.6) * 0.025 * (1 - headUp);
+  ctx.save(); ctx.translate(x, y - hop); ctx.scale(s * flip, s);
+  ctx.save(); ctx.scale(1, br);
+  const body = () => { ctx.beginPath(); ctx.moveTo(-150, 0); ctx.bezierCurveTo(-205, -60, -150, -190, 30, -190); ctx.bezierCurveTo(185, -190, 232, -70, 190, 0); ctx.quadraticCurveTo(20, 14, -150, 0); ctx.closePath(); };
+  body(); fillStroke(CAT.fur, 8);
+  ctx.save(); body(); ctx.clip(); ctx.strokeStyle = CAT.dark; ctx.lineWidth = 15; ctx.lineCap = 'round';
+  ctx.beginPath(); for (const [sx0, sy0] of [[60, -196], [112, -186], [160, -160]]) { ctx.moveTo(sx0, sy0); ctx.lineTo(sx0 - 8, sy0 + 62); } ctx.stroke(); ctx.restore();
+  ctx.restore();
+  limb(196, -46, 10, -22, 30, CAT.fur, 150, 26);                          // tail wrapped round the front
+  ctx.save(); ctx.translate(lerp(-100, -92, headUp), lerp(-76, -168, headUp) + (br - 1) * -60); ctx.rotate(lerp(-0.16, 0, headUp) * 1); ctx.scale(0.82, 0.82);
+  catHead(Object.assign({ eyes: 'closed' }, head));
+  ctx.restore();
+  ctx.restore();
+}
+
+// Sitting, front view. (x, y) = bottom centre. pawTo = [localX, localY] stretches the right paw out to that point.
+function catSit(o) {
+  const { x, y, s = 1, lt = 0, head = {}, headRot = 0, pawTo = null, knead = 0, tail = 1, sy = 1 } = o;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s * sy);
+  if (tail) limb(-70, -34, -178 + Math.sin(lt * 4) * 26, -150 + Math.cos(lt * 4) * 14, 30, CAT.fur, -200, -30);
+  const body = () => { ctx.beginPath(); ctx.moveTo(-98, 0); ctx.bezierCurveTo(-130, -80, -84, -205, 0, -205); ctx.bezierCurveTo(84, -205, 130, -80, 98, 0); ctx.quadraticCurveTo(0, 16, -98, 0); ctx.closePath(); };
+  body(); fillStroke(CAT.fur, 8);
+  ctx.save(); body(); ctx.clip();
+  ctx.fillStyle = CAT.cream; ctx.beginPath(); ctx.ellipse(0, -96, 54, 66, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = CAT.dark; ctx.lineWidth = 14; ctx.beginPath();
+  for (const sd of [-1, 1]) { ctx.moveTo(sd * 124, -70); ctx.lineTo(sd * 84, -66); ctx.moveTo(sd * 122, -106); ctx.lineTo(sd * 88, -100); }
+  ctx.stroke(); ctx.restore();
+  const k = Math.sin(lt * 9);
+  ctx.beginPath(); ctx.ellipse(-40, -8 - Math.max(0, k) * 20 * knead, 34, 20, 0, 0, 7); fillStroke(CAT.cream, 7);
+  if (!pawTo) { ctx.beginPath(); ctx.ellipse(40, -8 - Math.max(0, -k) * 20 * knead, 34, 20, 0, 0, 7); fillStroke(CAT.cream, 7); }
+  else {
+    limb(66, -118, pawTo[0], pawTo[1], 34, CAT.fur, (66 + pawTo[0]) / 2, Math.min(-118, pawTo[1]) - 34);
+    ctx.beginPath(); ctx.arc(pawTo[0], pawTo[1], 25, 0, 7); fillStroke(CAT.cream, 7);
+  }
+  ctx.save(); ctx.translate(0, -262); ctx.rotate(headRot); catHead(head); ctx.restore();
+  ctx.restore();
+}
+
+// Galloping, side view. (x, y) = ground point under the belly. dir = 1 faces right. ph = gallop phase.
+function catRun(o) {
+  const { x, y, s = 1, ph = 0, dir = 1, rot = 0, alpha = 1, head = {} } = o;
+  const st = Math.sin(ph), lift = Math.max(0, st) * 26;
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y - lift * s); ctx.rotate(rot); ctx.scale(s * dir, s);
+  limb(-128, -146, -262, -196 + Math.sin(ph * 1.3) * 24, 28, CAT.fur, -214, -120);
+  limb(96, -92, 126 + st * 86, -18 - Math.abs(st) * 12, 28, CAT.dark);
+  limb(-96, -92, -126 - st * 86, -18 - Math.abs(st) * 12, 28, CAT.dark);
+  ctx.save(); ctx.scale(1 + st * 0.08, 1 - st * 0.05);
+  const body = () => { ctx.beginPath(); ctx.ellipse(0, -132, 152, 66, 0, 0, 7); };
+  body(); fillStroke(CAT.fur, 8);
+  ctx.save(); body(); ctx.clip();
+  ctx.fillStyle = CAT.cream; ctx.beginPath(); ctx.ellipse(10, -66, 104, 24, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = CAT.dark; ctx.lineWidth = 15; ctx.beginPath();
+  for (const bx of [-78, -30, 18]) { ctx.moveTo(bx, -204); ctx.lineTo(bx - 8, -148); }
+  ctx.stroke(); ctx.restore();
+  ctx.restore();
+  limb(74, -90, 96 + st * 92, -10, 30, CAT.fur);
+  limb(-74, -90, -96 - st * 92, -10, 30, CAT.fur);
+  ctx.save(); ctx.translate(142, -192 - st * 6); ctx.rotate(0.1); ctx.scale(0.8, 0.8);
+  catHead(Object.assign({ eyes: 'open', pupil: 1, mouth: 'open', earL: -0.35, earR: 0.25 }, head));
+  ctx.restore();
+  ctx.restore();
+}
+
+// Motion-trail ghost: the cat is drawn opaque on the kit's offscreen canvas and blitted once with alpha,
+// so overlapping body parts do not show seams.
+function ghostRun(o) {
+  if (ctx === offCtx) { catRun(o); return; }
+  const main = ctx, m = main.getTransform();
+  ctx = offCtx; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H); ctx.setTransform(m);
+  catRun(Object.assign({}, o, { alpha: 1 }));
+  ctx.restore(); ctx = main;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha *= o.alpha; ctx.drawImage(off, 0, 0); ctx.restore();
+}
+
+/* ---------- props ---------- */
+function cup(x, y, rot = 0, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.translate(0, -40); ctx.rotate(rot); ctx.translate(0, 40);
+  ctx.strokeStyle = INK; ctx.lineWidth = 22; ctx.beginPath(); ctx.arc(36, -42, 20, -1.3, 1.3); ctx.stroke();
+  ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(36, -42, 20, -1.3, 1.3); ctx.stroke();
+  rr(-36, -84, 72, 84, [6, 6, 20, 20]); fillStroke('#FFD23F', 7);
+  ctx.fillStyle = '#fff'; ctx.fillRect(-32, -60, 64, 14);
+  ctx.fillStyle = '#FF4D5E'; ctx.beginPath(); ctx.arc(0, -30, 9, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function plant(x, y, sway = 0) {
+  ctx.save(); ctx.translate(x, y);
+  for (const [a, l] of [[-0.6, 58], [0, 74], [0.6, 58]]) {
+    ctx.save(); ctx.translate(0, -44); ctx.rotate(a + sway); ctx.beginPath(); ctx.ellipse(0, -l / 2, 15, l / 2, 0, 0, 7); fillStroke('#5AD06E', 6); ctx.restore();
+  }
+  ctx.beginPath(); ctx.moveTo(-32, -48); ctx.lineTo(32, -48); ctx.lineTo(24, 0); ctx.lineTo(-24, 0); ctx.closePath(); fillStroke('#FF8FB1', 6);
+  ctx.restore();
+}
+function shards(x, y, n, spread, seed) {
+  for (let i = 0; i < n; i++) {
+    ctx.save(); ctx.translate(x + (rnd(seed + i) - 0.5) * spread, y - rnd(seed + i * 3 + 1) * 16); ctx.rotate(rnd(seed + i * 7) * 6);
+    const r = 12 + rnd(seed + i * 5) * 14;
+    ctx.beginPath(); ctx.moveTo(-r, r * 0.5); ctx.lineTo(0, -r); ctx.lineTo(r, r * 0.6); ctx.closePath(); fillStroke(i % 3 === 2 ? '#fff' : '#FFD23F', 5);
+    ctx.restore();
+  }
+}
+function clockSticker(txt, ampm, x, y, sc, col = '#8CFFB5', rot = -0.05) {
+  if (sc <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc);
+  ctx.fillStyle = INK; rr(-158, -62 + 10, 316, 124, 30); ctx.fill();
+  rr(-158, -62, 316, 124, 30); fillStroke('#2f2a52', 7);
+  setFont(80); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(txt, -36, 4);
+  setFont(34); ctx.fillText(ampm, 102, 20);
+  ctx.restore();
+}
+function zzz(x, y, lt, dir = -1, sz = 1) {
+  for (let i = 0; i < 3; i++) {
+    const p = (lt * 0.55 + i / 3) % 1;
+    ctx.save(); ctx.globalAlpha = Math.sin(p * Math.PI);
+    bigText('z', x + dir * p * 80 + Math.sin(p * 9) * 12, y - p * 190, { size: (44 + p * 44) * sz, fill: '#fff', lw: 12, shadow: 6, rot: -0.2 });
+    ctx.restore();
+  }
+}
+function heart(x, y, r, alpha = 1) {
+  if (r <= 0 || alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.scale(r / 30, r / 30);
+  ctx.beginPath(); ctx.moveTo(0, 26); ctx.bezierCurveTo(-44, -6, -24, -40, 0, -16); ctx.bezierCurveTo(24, -40, 44, -6, 0, 26); ctx.closePath(); fillStroke('#FF4D5E', 6);
+  ctx.restore();
+}
+// The bedroom with the window moved left (the cat's sill) and a wall shelf on the right.
+const SILL = [290, 998], SHELF_Y = 832;
+function room(mode, lt, o = {}) {
+  bgRoom(mode, Object.assign({ t: lt, winX: 150 }, o.bg || {}));
+  const P = ROOM[mode];
+  for (const bx of [700, 940]) { ctx.beginPath(); ctx.moveTo(bx, SHELF_Y + 20); ctx.lineTo(bx, SHELF_Y + 62); ctx.lineTo(bx - 34, SHELF_Y + 20); ctx.closePath(); fillStroke(P.wood, 6); }
+  rr(640, SHELF_Y, 350, 26, 10); fillStroke(P.wood, 7);
+  plant(920, SHELF_Y, o.sway || 0);   // plant on the right so the cat sitting on the sleeper never gets leaf 'hair'
+  if (o.cup) cup(760, SHELF_Y, 0, 1);
+}
+const shakeAmp = (lt, t0, d, amp) => (lt >= t0 && lt < t0 + d) ? amp * (1 - (lt - t0) / d) : 0;
+function fmtClock(mins) { const h = Math.floor(mins / 60) % 12 || 12; return `${h}:${String(Math.floor(mins % 60)).padStart(2, '0')}`; }
+
+/* ---------- scene 1: the hook, 3 PM ---------- */
+function sHook(lt) {
+  room('morning', lt, { cup: true, bg: { rise: 1 } });
+  bedBack('morning');
+  drawBlob({ x: BX + 480, y: BY - 28, s: 1.05, sy: 1 + Math.sin(lt * 5) * 0.012, legs: false, eyes: 'sparkle', mouth: 'smile', lookX: -8,
+    armL: 0.5 + Math.sin(lt * 6) * 0.12, armR: -0.9, sprout: Math.sin(lt * 3) * 0.2 });
+  bedFront('morning', 0);
+  catLoaf({ x: SILL[0], y: SILL[1], s: 0.85, lt, head: { earR: Math.max(0, Math.sin(lt * 5 - 2)) > 0.96 ? 0.3 : 0 } });
+  zzz(250, 800, lt, -1);
+  for (let i = 0; i < 4; i++) { const p = ((lt - 0.5) * 0.7 + i / 4) % 1; if (lt > 0.5) heart(470 - p * 110 + Math.sin(p * 8 + i) * 22, 950 - p * 150, 16 + p * 16, Math.sin(p * Math.PI)); }
+  clockSticker('3:00', 'PM', 800, 648, pop(lt, 0.25, 0.3) * 0.92, '#FFE27A', 0.05);
+  pill('so peaceful 🥰', 835, 945, { size: 44, bg: '#FFD23F', rot: 0.05, scale: pop(lt, 0.9, 0.3) * (1 + Math.sin(lt * 6) * 0.015), padX: 26, padY: 18 });
+  caption('My cat at 3 PM:', lt, 0.05, { size: 62 });
+}
+
+/* ---------- scene 2: time-lapse, the cat does not move ---------- */
+function sLapse(lt) {
+  const p = eInOut(prog(lt, 0.25, 2.0));
+  room('morning', lt, { cup: true, bg: { rise: 1 - p * 1.6 } });
+  bedBack('morning');
+  const inBed = prog(lt, 1.95, 2.2);
+  if (inBed > 0) drawBlob({ x: BX + 520, y: BY - 168, s: 0.85, rot: -Math.PI / 2, arms: false, legs: false, eyes: 'calm', mouth: 'smile', sprout: 0.4 });
+  bedFront('morning', eOut(inBed));
+  // the mascot does a whole day of chores in 2 seconds
+  const SPOTS = [[300, '🧹'], [800, '🧺'], [480, '🍝'], [760, '📱']];
+  const k = Math.floor((lt - 0.2) / 0.42);
+  if (lt > 0.2 && k < SPOTS.length) {
+    const u = ((lt - 0.2) % 0.42) / 0.42, [mx, em] = SPOTS[k], hopY = 4 * u * (1 - u) * 46;
+    shadowBlob(mx, 1486, 120 - hopY * 0.6, 0.18);
+    drawBlob({ x: mx, y: 1474 - hopY, s: 0.78, eyes: 'happy', mouth: 'open', armL: 0.9 + Math.sin(lt * 30) * 0.3, armR: 0.9 - Math.sin(lt * 30) * 0.3, legPhase: lt * 30, sprout: Math.sin(lt * 20) * 0.3, sy: 1 + u * 0.04 });
+    emoji(em, mx + 160, 1240 - hopY - Math.sin(u * Math.PI) * 24, 130 * pop(u, 0, 0.18), Math.sin(lt * 14) * 0.2);
+  }
+  const flipT = 1.15, fu = prog(lt, flipT, flipT + 0.3);
+  catLoaf({ x: SILL[0] + (lt > flipT + 0.15 ? 12 : 0), y: SILL[1], s: 0.85, lt, flip: lt > flipT + 0.15 ? -1 : 1, hop: 4 * fu * (1 - fu) * 44 });
+  ctx.fillStyle = `rgba(29,24,72,${p * 0.6})`; ctx.fillRect(0, 0, W, H);
+  zzz(lt > flipT + 0.15 ? 340 : 250, 800, lt, lt > flipT + 0.15 ? 1 : -1);
+  const mins = 15 * 60 + p * 8 * 60;
+  clockSticker(fmtClock(mins), 'PM', 800, 648, 0.92 * (1 + 0.04 * Math.abs(Math.sin(lt * 20)) * (p > 0 && p < 1 ? 1 : 0)), mix('#FFE27A', '#8CFFB5', p), 0.05);
+  const hrs = Math.round(lerp(8, 16, p));
+  pill(`Asleep: ${hrs} hours`, 815, 960, { size: 46, bg: '#fff', rot: -0.04, scale: pop(lt, 0.2, 0.3) * (hrs >= 16 ? 1 + 0.05 * Math.abs(Math.sin(lt * 9)) : 1), padX: 26, padY: 18 });
+  caption('Does not move. All day. 😴', lt);
+}
+
+/* ---------- scene 3: 2:59... 3:00 AM, the eyes snap open ---------- */
+const SNAP = 0.85;
+function sSnap(lt) {
+  const zp = eInOut(prog(lt, 1.05, 1.5)), z = lerp(1, 2.0, zp);
+  const awake = lt >= SNAP, fx = 250, fy = 900;
+  const sh = shakeAmp(lt, SNAP, 0.3, 14);
+  ctx.save();
+  ctx.translate(lerp(fx, 500, zp) + Math.sin(lt * 90) * sh, lerp(fy, 960, zp) + Math.cos(lt * 70) * sh); ctx.scale(z * (1 + sh / 150), z * (1 + sh / 150)); ctx.translate(-fx, -fy);
+  room('night', lt, { cup: true });
+  bedBack('night');
+  drawBlob({ x: BX + 520, y: BY - 168, s: 0.85, rot: -Math.PI / 2, arms: false, legs: false, eyes: 'calm', mouth: Math.sin(lt * 3) > 0 ? 'o' : 'smile', sprout: 0.5 + Math.sin(lt * 2) * 0.05 });
+  bedFront('night', 1);
+  if (zp < 0.5) zzz(500, 1000, lt, 1, 0.8);
+  clockSticker(awake ? '3:00' : '2:59', 'AM', 800, 648, 0.92 * (awake ? 1 + 0.25 * (1 - prog(lt, SNAP, SNAP + 0.2)) : 1 + 0.03 * Math.sin(lt * 12)), awake ? '#FF6B7D' : '#8CFFB5', 0.05);
+  ctx.fillStyle = `rgba(8,6,30,${0.25 + zp * 0.4})`; ctx.fillRect(-W, -H, W * 3, H * 3);
+  const up = eBack(prog(lt, SNAP, SNAP + 0.14));
+  const dil = eOut(prog(lt, 1.7, 2.15));
+  catLoaf({ x: SILL[0], y: SILL[1], s: 0.85, lt, headUp: awake ? up : 0,
+    head: awake ? { eyes: 'open', pupil: lerp(0.05, 1, dil) + (dil >= 1 ? Math.sin(lt * 30) * 0.03 : 0), glow: 1, earL: -0.15, earR: 0.15, mouth: lt > 2.25 ? 'open' : 'w' } : { earR: 0 } });
+  if (!awake) zzz(250, 800, lt, -1, 0.8);
+  ctx.restore();
+  if (awake && lt < SNAP + 0.09) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - (lt - SNAP) / 0.09)})`; ctx.fillRect(0, 0, W, H); }
+  vignette(0.35 + zp * 0.3);
+  if (awake) bigText('!', 250 + zp * 560, 760 - zp * 40, { size: 170, fill: '#FF4D5E', stroke: '#fff', lw: 18, scale: pop(lt, SNAP, 0.18) * (1 - prog(lt, 1.6, 1.75)), rot: 0.15 });
+  clockSticker('3:00', 'AM', 540, 1385, pop(lt, 1.6, 0.3) * 1.25 * (1 + 0.03 * Math.sin(lt * 18)), '#FF6B7D', -0.04);
+  if (lt < SNAP) caption('That night, 2:59 AM…', lt, 0.05);
+  else caption('My cat at 3 AM:', lt, SNAP, { size: 62, bg: '#FF4D5E', fg: '#fff' });
+}
+
+/* ---------- scene 4: zoomies ---------- */
+function speedLines(x, y, dir, lt, n, len, seed, h = 150) {
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const off = 170 + rnd(seed + i) * 260 + ((lt * 900 + i * 70) % 120), yy = y - 30 - rnd(seed + i * 3) * h;
+    ctx.beginPath(); ctx.moveTo(x - dir * off, yy); ctx.lineTo(x - dir * (off + len * (0.5 + rnd(seed + i * 9))), yy); ctx.stroke();
+  }
+}
+function dust(x, y, dir, lt, seed) {
+  for (let i = 0; i < 5; i++) {
+    const p = (lt * 4 + i / 5 + rnd(seed)) % 1;
+    ctx.fillStyle = `rgba(255,255,255,${(1 - p) * 0.75})`; ctx.beginPath(); ctx.arc(x - dir * (150 + p * 260), y - 10 - p * 50, 14 + p * 30, 0, 7); ctx.fill();
+  }
+}
+// One pass of the cat: pos(u) -> [x, y, rot]. Draws ghosts first, then the cat.
+function runPass(lt, t0, t1, pos, o) {
+  if (lt < t0 || lt > t1) return;
+  const u = (lt - t0) / (t1 - t0), [x, y, rot = 0] = pos(u);
+  if (o.lines !== false) speedLines(x, y, o.dir, lt, 6, 190 * o.s, o.seed, 170 * o.s);
+  if (o.dust) dust(x, y, o.dir, lt, o.seed);
+  for (let g = 3; g >= 1; g--) {
+    const ug = u - g * 0.045; if (ug < 0) continue;
+    const [gx, gy, gr = 0] = pos(ug);
+    ghostRun({ x: gx, y: gy, s: o.s, dir: o.dir, rot: gr, ph: (lt - g * 0.03) * 34, alpha: 0.3 - g * 0.08 });
+  }
+  catRun({ x, y, s: o.s, dir: o.dir, rot, ph: lt * 34, head: o.head });
+}
+function sZoom(lt) {
+  const thump = 0.93;                                       // the cat crosses the blanket hump
+  const sh = shakeAmp(lt, thump, 0.3, 16) + shakeAmp(lt, 1.85, 0.5, 10);
+  ctx.save(); ctx.translate(Math.sin(lt * 80) * sh, Math.cos(lt * 65) * sh); ctx.translate(W / 2, H / 2); ctx.scale(1 + sh / 380, 1 + sh / 380); ctx.translate(-W / 2, -H / 2);
+  room('night', lt, { cup: true, sway: Math.sin(lt * 30) * 0.12 * (lt > 1.4 && lt < 2.2 ? 1 : 0) });
+  // pass 3 runs along the WALL, behind the bed
+  runPass(lt, 1.25, 1.95, u => [lerp(-260, 1340, u), lerp(1040, 720, u), -0.2], { s: 0.7, dir: 1, seed: 31 });
+  bedBack('night');
+  const hit = lt > thump, sq = Math.max(0, 1 - Math.abs(lt - thump - 0.05) / 0.12);
+  drawBlob({ x: BX + 520, y: BY - 168 + sq * 10, s: 0.85, rot: -Math.PI / 2, arms: false, legs: false, eyes: hit ? 'wide' : 'calm', mouth: hit ? 'o' : 'smile',
+    lookX: hit ? Math.sin(lt * 9) * 12 : 0, lookY: hit ? Math.cos(lt * 9) * 8 : 0, sprout: 0.5 + (hit ? Math.sin(lt * 26) * 0.3 : 0) });
+  bedFront('night', 1);
+  // pass 1: along the floor
+  runPass(lt, 0, 0.75, u => [lerp(-280, 1360, u), 1492], { s: 0.8, dir: 1, seed: 3, dust: true });
+  // pass 2: across the bed, hopping on the hump (and the sleeper)
+  runPass(lt, 0.6, 1.3, u => { const x = lerp(1360, -280, u); return [x, 1206 - 200 * Math.exp(-Math.pow((x - 700) / 170, 2)), 0]; }, { s: 0.72, dir: -1, seed: 17 });
+  if (hit && lt < thump + 0.3) for (let i = 0; i < 6; i++) { const a = i * 1.05, p = prog(lt, thump, thump + 0.3); star4(700 + Math.cos(a) * (60 + p * 150), 990 + Math.sin(a) * (40 + p * 110), 30 * (1 - p), a, '#FFE27A'); }
+  if (hit) bigText('!?', 530, 925, { size: 130, fill: '#FF4D5E', stroke: '#fff', lw: 18, scale: pop(lt, thump + 0.05, 0.18), rot: -0.15 + Math.sin(lt * 20) * 0.04 });
+  ctx.fillStyle = 'rgba(8,6,30,0.12)'; ctx.fillRect(-50, -50, W + 100, H + 100);
+  // pass 4: huge, right past the camera
+  runPass(lt, 1.85, 2.6, u => [lerp(1500, -260, u), 1590], { s: 1.55, dir: -1, seed: 43, dust: true, head: { mouth: 'open' } });
+  ctx.restore();
+  bigText('NYOOM', 700, 1120, { size: 120, fill: '#FFD23F', lw: 22, scale: pop(lt, 0.12, 0.2) * (1 - prog(lt, 0.62, 0.72)), rot: -0.1 + Math.sin(lt * 40) * 0.02 });
+  bigText('ZOOM', 740, 1110, { size: 110, fill: '#fff', lw: 22, scale: pop(lt, 1.4, 0.2) * (1 - prog(lt, 1.85, 1.95)), rot: 0.12 + Math.sin(lt * 40) * 0.02 });
+  vignette(0.3);
+  caption('ZOOMIES. For no reason. 💨', lt, 0.05);
+}
+
+/* ---------- scene 5: the cup ---------- */
+const PUSH = [0.6, 1.2, 2.4], CRASH = 2.95;
+function sCup(lt) {
+  const sh = shakeAmp(lt, CRASH, 0.45, 26);
+  ctx.save(); ctx.translate(Math.sin(lt * 85) * sh, Math.cos(lt * 70) * sh);
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1d1848'); g.addColorStop(1, '#3d2f7d');
+  ctx.fillStyle = g; ctx.fillRect(-60, -60, W + 120, H + 120);
+  ctx.fillStyle = 'rgba(255,255,255,0.04)'; for (let x = 0; x < W; x += 120) ctx.fillRect(x, 0, 60, H);
+  ctx.fillStyle = 'rgba(190,200,255,0.10)'; ctx.beginPath(); ctx.moveTo(380, 0); ctx.lineTo(820, 0); ctx.lineTo(420, H); ctx.lineTo(-240, H); ctx.closePath(); ctx.fill();
+  for (let i = 0; i < 8; i++) star4(90 + rnd(i + 2) * 900, 620 + rnd(i + 12) * 850, 9 + 7 * Math.abs(Math.sin(lt * 3 + i * 1.9)), i, '#cfc8ff', 0.35);
+  // framed fish picture, swings after the crash
+  const sw = lt > CRASH ? Math.sin((lt - CRASH) * 14) * 0.25 * Math.exp(-(lt - CRASH) * 3) : Math.sin(lt * 1.5) * 0.01;
+  ctx.save(); ctx.translate(850, 690); ctx.rotate(sw + 0.04);
+  limb(0, 0, 0, 34, 6, '#6c5cc0'); rr(-95, 30, 190, 150, 14); fillStroke('#6c5cc0', 7); rr(-74, 50, 148, 110, 8); fillStroke('#cfc8ff', 5);
+  emoji('🐟', 0, 108, 84);
+  ctx.restore();
+  // shelf
+  const SY = 1200, EDGE = 850;
+  ctx.beginPath(); ctx.moveTo(250, SY + 36); ctx.lineTo(250, SY + 120); ctx.lineTo(170, SY + 36); ctx.closePath(); fillStroke('#5a48aa', 7);
+  ctx.beginPath(); ctx.moveTo(700, SY + 36); ctx.lineTo(700, SY + 120); ctx.lineTo(620, SY + 36); ctx.closePath(); fillStroke('#5a48aa', 7);
+  ctx.fillStyle = INK; rr(-40, SY + 10, EDGE + 40, 40, 14); ctx.fill();
+  rr(-40, SY, EDGE + 40, 40, 14); fillStroke('#6c5cc0', 8);
+  // cup: three shoves, then gravity
+  const X0 = 560, STEP = [95, 95, 120];
+  let cx = X0; PUSH.forEach((t, i) => { cx += STEP[i] * eOut(prog(lt, t, t + 0.16)); });
+  const fall = Math.max(0, lt - (PUSH[2] + 0.14)), cy = SY + 2600 * fall * fall, crot = fall > 0 ? fall * 7 : 0;
+  cx += fall * 260;
+  const nudge = PUSH.reduce((m, t) => Math.max(m, 1 - Math.abs(lt - t - 0.04) / 0.1), 0);
+  if (lt < CRASH) cup(cx, cy, crot + (fall > 0 ? 0 : Math.max(0, nudge) * 0.12), 1.6);
+  // the cat: paw creeps out and stays on the cup, eyes never leave the camera
+  const CX = 310, CS = 1.3;
+  const reach = eOut(prog(lt, 0.3, 0.55)) * (1 - eInOut(prog(lt, 2.62, 2.9)));
+  const tapping = lt > 1.5 && lt < 2.3 ? Math.max(0, Math.sin(lt * 16)) * 12 : 0;
+  const tx = lerp(CX + 60 * CS, Math.min(cx, X0 + 310) - 92 + Math.max(0, nudge) * 14, reach), ty = lerp(SY - 20, SY - 78 - tapping, reach);
+  const blink = lt > 1.85 && lt < 2.02;
+  const smug = lt > CRASH + 0.12;
+  catSit({ x: CX, y: SY + 2, s: CS, lt, pawTo: reach > 0.02 ? [(tx - CX) / CS, (ty - SY - 2) / CS] : null,
+    headRot: smug ? 0.14 : Math.sin(lt * 1.2) * 0.02,
+    head: { eyes: smug ? 'happy' : (blink ? 'closed' : (lt > 1.45 && lt < 2.4 ? 'half' : 'open')), pupil: 0.3, earL: Math.sin(lt * 7) > 0.95 ? -0.25 : 0 } });
+  // falling streaks + crash
+  if (fall > 0 && lt < CRASH) { ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 8; ctx.lineCap = 'round'; for (const dx of [-40, 0, 40]) { ctx.beginPath(); ctx.moveTo(cx + dx - 20, cy - 150); ctx.lineTo(cx + dx - 46, cy - 150 - 90 - Math.abs(dx)); ctx.stroke(); } }
+  if (lt >= CRASH) {
+    const c = lt - CRASH;
+    for (let i = 0; i < 12; i++) {
+      const vx = (rnd(i + 70) - 0.5) * 900, vy = -900 - rnd(i + 90) * 700;
+      ctx.save(); ctx.translate(780 + vx * c, 1540 + vy * c + 1900 * c * c); ctx.rotate(c * (6 + i) + i);
+      const r = 20 + rnd(i + 5) * 20; ctx.beginPath(); ctx.moveTo(-r, r * 0.5); ctx.lineTo(0, -r); ctx.lineTo(r, r * 0.6); ctx.closePath(); fillStroke(i % 3 === 2 ? '#fff' : '#FFD23F', 6);
+      ctx.restore();
+    }
+    ctx.save(); ctx.translate(700, 1390); ctx.rotate(0.2); const bs = eOut(prog(c, 0, 0.14)); ctx.scale(bs, bs);
+    ctx.beginPath(); for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, rad = i % 2 ? 170 : 290; ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad * 0.62); } ctx.closePath();
+    ctx.globalAlpha = 1 - prog(c, 0.3, 0.6) * 0.0; fillStroke('#FF4D5E', 8); ctx.restore();
+  }
+  ctx.restore();
+  if (lt >= CRASH) bigText('CRASH!', 700, 1386, { size: 130, fill: '#fff', lw: 24, scale: lerp(2.4, 1, eOut(prog(lt, CRASH, CRASH + 0.12))), rot: -0.1 + Math.sin(lt * 30) * 0.02 });
+  if (lt >= CRASH && lt < CRASH + 0.07) { ctx.fillStyle = `rgba(255,255,255,${1 - (lt - CRASH) / 0.07})`; ctx.fillRect(0, 0, W, H); }
+  // the owner, from under the frame
+  const WT = [1.5, 1.8, 2.1], shown = WT.filter(t => lt >= t).length;
+  if (lt < CRASH) bubble('Don’t. You. DARE.', shown, 70, 1440, 580, { size: 54, tail: [200, 1520], scale: pop(lt, 1.4, 0.22) });
+  vignette(0.3);
+  caption(lt < 1.45 ? 'Stares into my soul… 👀' : (lt < CRASH ? 'Maintains eye contact. 👁️👁️' : 'No regrets. Zero.'), lt, lt < 1.45 ? 0.05 : (lt < CRASH ? 1.45 : CRASH + 0.05));
+}
+
+/* ---------- scene 6: lands on the sleeper ---------- */
+const LAND = 0.6;
+function sLand(lt) {
+  const sh = shakeAmp(lt, LAND, 0.35, 20);
+  ctx.save(); ctx.translate(Math.sin(lt * 85) * sh, Math.cos(lt * 70) * sh); ctx.translate(W / 2, H / 2); ctx.scale(1 + sh / 380, 1 + sh / 380); ctx.translate(-W / 2, -H / 2);
+  room('night', lt, { cup: false, sway: lt < 0.5 ? Math.sin(lt * 30) * 0.2 * (1 - lt * 2) : 0 });
+  bedBack('night');
+  const hit = lt >= LAND, sq = Math.max(0, 1 - Math.abs(lt - LAND - 0.06) / 0.14);
+  const grump = lt > 1.5;
+  drawBlob({ x: BX + 520 - sq * 26, y: BY - 168, s: 0.85, sx: 1 + sq * 0.1, rot: -Math.PI / 2, arms: false, legs: false,
+    eyes: !hit ? 'calm' : (grump ? 'tired' : 'wide'), mouth: !hit ? 'smile' : (grump ? 'flat' : 'o'), lookX: 0, lookY: grump ? 0 : 0,
+    sprout: 0.5 + (hit && !grump ? Math.sin(lt * 30) * 0.4 * (1 - prog(lt, LAND, 1.5)) : 0) });
+  ctx.save(); ctx.translate(0, BY); ctx.scale(1, 1 - sq * 0.06); ctx.translate(0, -BY); bedFront('night', 1); ctx.restore();
+  const HX = 700, HY = 990;
+  if (!hit) {
+    const u = lt / LAND, x = lerp(1080, HX, u), y = lerp(900, HY, u) - 4 * u * (1 - u) * 150;
+    for (let g = 2; g >= 1; g--) { const ug = Math.max(0, u - g * 0.07); ghostRun({ x: lerp(1080, HX, ug), y: lerp(900, HY, ug) - 4 * ug * (1 - ug) * 150 + 60, s: 0.78, dir: -1, rot: lerp(0.5, -0.6, ug), ph: 1.57, alpha: 0.3 - g * 0.09 }); }
+    catRun({ x, y: y + 60, s: 0.78, dir: -1, rot: lerp(0.5, -0.6, u), ph: 1.57, head: { mouth: 'open' } });
+  } else {
+    const settle = eOut(prog(lt, LAND, LAND + 0.2));
+    catSit({ x: HX, y: HY + 8 + sq * 22, s: 0.8, sy: 1 - sq * 0.2, lt, knead: prog(lt, 1.1, 1.3), headRot: Math.sin(lt * 4.5) * 0.05 * settle,
+      head: { eyes: lt > 1.05 ? 'happy' : 'open', pupil: 0.9, earL: 0, earR: 0 } });
+    for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.3, p = prog(lt, LAND, LAND + 0.4); star4(HX + Math.cos(a) * (120 + p * 200), HY - 60 + Math.sin(a) * (70 + p * 130), 34 * (1 - p), a + lt, i % 2 ? '#fff' : '#FFE27A'); }
+    bigText('OOF!', 300, 880, { size: 140, fill: '#FFD23F', lw: 24, scale: lerp(2.2, 1, eOut(prog(lt, LAND, LAND + 0.12))) * (1 - prog(lt, 1.35, 1.5)), rot: -0.12 + Math.sin(lt * 30) * 0.02 });
+    if (lt > 1.3) for (let i = 0; i < 3; i++) {
+      const p = ((lt - 1.3) * 0.9 + i / 3) % 1;
+      ctx.save(); ctx.globalAlpha = Math.sin(p * Math.PI);
+      pill('purr', 585 - p * 45 + Math.sin(lt * 30 + i) * 4, 735 - p * 90, { size: 44, bg: '#FFD23F', rot: 0.1 + Math.sin(lt * 34) * 0.03, padX: 20, padY: 12, shadow: 6, lw: 6 });
+      ctx.restore();
+    }
+    if (grump) pill('…really?', 300, 1010, { size: 48, rot: -0.05, scale: pop(lt, 1.5, 0.25), padX: 26, padY: 16 });
+  }
+  ctx.restore();
+  vignette(0.32);
+  caption(lt < 1.3 ? 'Emergency landing: my stomach.' : 'Then makes biscuits. On me. 🍪', lt, lt < 1.3 ? 0.05 : 1.3);
+}
+
+/* ---------- scene 7: it does not stop ---------- */
+function sChaos(lt) {
+  const p = eInOut(prog(lt, 0.15, 1.9));
+  const sh = 4;
+  ctx.save(); ctx.translate(Math.sin(lt * 80) * sh, Math.cos(lt * 65) * sh); ctx.translate(W / 2, H / 2); ctx.scale(1 + sh / 380, 1 + sh / 380); ctx.translate(-W / 2, -H / 2);
+  room('night', lt, { cup: false, sway: Math.sin(lt * 24) * 0.15 });
+  const pos = tt => { const th = tt * 9 + 0.6; return { x: 540 + 430 * Math.cos(th), y: 1175 + 300 * Math.sin(th), front: Math.sin(th) > 0, dir: Math.sin(th) > 0 ? -1 : 1 }; };
+  const drawCats = front => {
+    for (let g = 3; g >= 0; g--) {
+      const q = pos(lt - g * 0.045); if (q.front !== front) continue;
+      const s = q.front ? lerp(0.7, 1.0, (q.y - 1175) / 300) : lerp(0.66, 0.5, (1175 - q.y) / 300);
+      if (g === 0) speedLines(q.x, q.y, q.dir, lt, 5, 170 * s, 7, 150 * s);
+      (g ? ghostRun : catRun)({ x: q.x, y: q.y, s, dir: q.dir, ph: (lt - g * 0.03) * 34, alpha: g ? 0.3 - g * 0.08 : 1, rot: q.dir * -0.06 });
+    }
+  };
+  drawCats(false);
+  bedBack('night');
+  const c = pos(lt);
+  drawBlob({ x: BX + 450, y: BY - 28, s: 1.05, legs: false, eyes: 'tired', mouth: 'wavy', lookX: clamp((c.x - 570) / 40, -10, 10), lookY: clamp((c.y - 1100) / 60, -4, 6),
+    armL: -1.0, armR: -1.0, sprout: 0.9 + Math.sin(lt * 6) * 0.1, blush: 0.3, sy: 1 + Math.sin(lt * 5) * 0.012 });
+  bedFront('night', 0);
+  ctx.fillStyle = `rgba(255,170,120,${p * 0.16})`; ctx.fillRect(-20, -20, W + 40, H + 40);
+  drawCats(true);
+  ctx.restore();
+  const mins = 180 + p * 167;
+  clockSticker(fmtClock(mins), 'AM', 800, 648, 0.92 * pop(lt, 0.1, 0.25) * (1 + 0.04 * Math.abs(Math.sin(lt * 20)) * (p < 1 ? 1 : 0.6)), mix('#FF6B7D', '#FFE27A', p), 0.05);
+  vignette(0.3);
+  caption('Repeat until 5:47 AM. ⏰', lt, 0.05);
+}
+
+/* ---------- scene 8: sunrise, the innocent one ---------- */
+function sEnd(lt) {
+  room('morning', lt, { cup: false, bg: { rise: eOut(prog(lt, 0, 2.2)) } });
+  bedBack('morning');
+  const sip = Math.max(0, Math.sin((lt - 1.0) * 2.6));
+  const bx = BX + 500, by = BY - 28;
+  drawBlob({ x: bx, y: by, s: 1.05, sy: 1 + Math.sin(lt * 3) * 0.012, legs: false, eyes: 'tired', mouth: 'wavy', lookX: -9, lookY: 2,
+    armL: -1.0, armR: 0.25 + sip * 0.35, armLen: 80, sprout: 1.1 + Math.sin(lt * 2) * 0.06, blush: 0.25 });
+  // coffee mug in the raised hand
+  const hx = bx + (134 + Math.cos(0.25 + sip * 0.35) * 80) * 1.05, hy = by - (150 + Math.sin(0.25 + sip * 0.35) * 80) * 1.05;
+  for (let i = 0; i < 3; i++) { const p = (lt * 0.6 + i / 3) % 1; ctx.strokeStyle = `rgba(255,255,255,${Math.sin(p * Math.PI) * 0.85})`; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); const sx0 = hx - 16 + i * 18, sy0 = hy - 84 - p * 80; ctx.moveTo(sx0, sy0); ctx.quadraticCurveTo(sx0 + 16, sy0 - 20, sx0, sy0 - 40); ctx.stroke(); }
+  ctx.save(); ctx.translate(hx + 4, hy + 24); ctx.rotate(-0.08);
+  ctx.strokeStyle = INK; ctx.lineWidth = 20; ctx.beginPath(); ctx.arc(34, -38, 18, -1.3, 1.3); ctx.stroke();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(34, -38, 18, -1.3, 1.3); ctx.stroke();
+  rr(-34, -78, 68, 78, [6, 6, 18, 18]); fillStroke('#fff', 7); ctx.fillStyle = '#9CB8FF'; ctx.fillRect(-30, -52, 60, 12);
+  ctx.restore();
+  bedFront('morning', 0);
+  shards(930, 1440, 6, 150, 11);
+  catLoaf({ x: SILL[0], y: SILL[1], s: 0.85, lt, head: { earR: Math.sin(lt * 5 - 2) > 0.96 ? 0.3 : 0 } });
+  // halo
+  const hb = Math.sin(lt * 3) * 6, hs = pop(lt, 0.6, 0.3);
+  if (hs > 0.01) { ctx.save(); ctx.translate(205, 806 + hb); ctx.scale(hs, hs); ctx.strokeStyle = INK; ctx.lineWidth = 22; ctx.beginPath(); ctx.ellipse(0, 0, 70, 20, -0.1, 0, 7); ctx.stroke(); ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 10; ctx.beginPath(); ctx.ellipse(0, 0, 70, 20, -0.1, 0, 7); ctx.stroke(); ctx.restore(); }
+  for (let i = 0; i < 5; i++) star4(205 + Math.cos(i * 1.3 + lt) * 130, 800 + Math.sin(i * 1.3 + lt) * 50, hs * (10 + 10 * Math.abs(Math.sin(lt * 4 + i))), lt + i, '#fff');
+  zzz(330, 830, lt, 1, 0.8);
+  clockSticker('7:00', 'AM', 800, 648, pop(lt, 0.25, 0.3) * 0.92, '#FFE27A', 0.05);
+  pill('“who, me?”', 600, 775, { size: 46, bg: '#fff', rot: -0.04, scale: pop(lt, 0.9, 0.3) * (1 + Math.sin(lt * 6) * 0.015), padX: 26, padY: 18 });
+  caption('My cat at sunrise: 😇', lt, 0.05, { size: 62 });
+  pill('Send this to a cat person 😹', W / 2, 1506, { size: 44, bg: '#FFD23F', scale: pop(lt, 1.7, 0.3) * (1 + Math.sin(lt * 7) * 0.02), rot: Math.sin(lt * 4) * 0.02, padX: 30, padY: 20, maxW: 900 });
+}
+
+/* ---------- timeline (audio.js copies these times) ---------- */
+const SC = [
+  { a: 0, b: 2.4, f: sHook },
+  { a: 2.4, b: 4.8, f: sLapse, tr: 'push' },
+  { a: 4.8, b: 7.4, f: sSnap, tr: 'fade', td: 0.3 },
+  { a: 7.4, b: 10.0, f: sZoom },
+  { a: 10.0, b: 13.6, f: sCup, tr: 'push' },
+  { a: 13.6, b: 16.2, f: sLand, tr: 'push' },
+  { a: 16.2, b: 18.4, f: sChaos, tr: 'push' },
+  { a: 18.4, b: 21.5, f: sEnd, tr: 'fade', td: 0.4 },
+];
+startReel(SC, 21.5);
+</script>
+</body>
+</html>
