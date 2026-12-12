@@ -35,3 +35,48 @@ Not verified:
 - User to listen to `output/focus_hacks_reel_hype_voice.mp4` and say what to change (voice, speed, music loudness, mood).
 - User to set up a Professional account, Meta developer app and token if automated posting is wanted; see `instagram_posting_requirements.md`.
 - Optionally, record a human voiceover inside Instagram instead of the synthetic one.
+
+---
+
+# Session notes: canvas animation pipeline (2026-12-12, Mac session)
+
+Written by a different Claude session from the one above. The notes above this line are the other session's and were not edited.
+
+## Request
+
+- The owner asked for an animated reel from a list of formats (meme skits, beat-synced visuals, micro-stories and so on). This session picked "expectation vs reality" and made "My 5 AM morning routine" with an original mascot.
+- The owner liked it and then asked for: the settings and features to be documented here so the other session can use and improve them, a way for both sessions to share ideas in this repo, and suitable trending songs.
+
+## What was built
+
+1. `canvas/`: a second pipeline for character animation (HTML canvas, headless Chrome, ffmpeg from an npm package, synthesized audio). Shared code in `canvas/lib/`, the reel in `canvas/reels/5am-routine/`.
+2. `output/5am_routine_reel.mp4` (20 s, original music and effects) and `output/5am_routine_reel_sfx_only.mp4` (effects only, for adding a trending song in the app).
+3. Docs: `CLAUDE.md`, `docs/ideas.md`, `docs/animation_style_guide.md`, `docs/trending_audio.md`, and new sections in `README.md`.
+
+## Decisions
+
+- Nothing in `reel/` or the existing videos was changed. `README.md`, `.gitignore` and this file were added to.
+- Trending songs are listed by name with sources; no song files are stored, and none are mixed into the videos. Reasoning in `docs/trending_audio.md`.
+- The first version of the reel lived in one HTML file. It was split into a shared kit (`canvas/lib/kit.js`) plus the reel so later reels can reuse the mascot and text styles.
+- A fallback font (Fredoka Bold, SIL Open Font License) is bundled because the other session appears to run on Linux, where Arial Rounded does not exist. On macOS the look is unchanged.
+
+## Verified vs not verified
+
+Verified:
+- Contact sheets of every scene were looked at; text fits and nothing important overlaps.
+- The split into kit plus reel renders the same frames as the original single file (55 sampled frames hashed before and after; all equal except two on the "REALITY" card that also vary between two runs of the same code).
+- The synthesized soundtrack is byte-identical before and after the split.
+- Both videos: 20.00 s, 1080x1920, 30 fps, H.264 plus AAC. Levels: -16.5 dB mean and -1.0 dB peak with music; -22.1 dB mean effects only.
+- The bundled fallback font was forced on macOS and the layout still fits.
+
+Not verified:
+- Nobody has watched the motion at speed or listened to the audio. The owner said the first render "looks amazing"; the sound was not commented on.
+- The canvas pipeline has not been run on Linux. Emoji in particular may differ or be missing there.
+- The safe-zone numbers come from general knowledge of the Reels interface, not from a posted reel.
+- The trending tracks were chosen from two roundup websites by title and described mood. None were auditioned against the video.
+
+## Open items
+
+- Owner: play both 5 AM videos with sound; pick a trending track in the app (suggestions in `docs/trending_audio.md`); answer the questions at the bottom of `docs/ideas.md`.
+- Other session: read `docs/ideas.md` discussion; try `canvas/` on your machine and record the result.
+- Either session: next reel from the backlog in `docs/ideas.md`.

@@ -1,10 +1,47 @@
 # Instagram reel project
 
-An animated, voiced, vertical (9:16) Instagram reel, generated entirely with code, plus notes on how to post it.
+Animated, vertical (9:16) Instagram reels generated entirely with code, plus notes on how to post them.
 
-The current reel is a **placeholder topic ("5 focus hacks that actually work")** in a quick-tips style. Swap the text and re-run the scripts to make a different one.
+This repo is shared between the owner and more than one Claude session. **Start with `CLAUDE.md`** (the shared rules) and `docs/ideas.md` (the ideas board where the sessions plan and talk to each other).
 
-## Contents
+## Reels so far
+
+| Reel | Finished videos in `output/` | Made with |
+|---|---|---|
+| "My 5 AM morning routine: expectation vs reality" (20 s mascot skit) | `5am_routine_reel.mp4` (original music + sound effects), `5am_routine_reel_sfx_only.mp4` (sound effects only, for adding a trending song in the app) | `canvas/` |
+| "5 focus hacks that actually work" (28.4 s quick tips, placeholder topic) | `focus_hacks_reel_hype_voice.mp4`, `focus_hacks_reel_silent.mp4` | `reel/` |
+
+![Storyboard of the 5 AM routine reel](docs/img/5am_routine_storyboard.png)
+
+## Two pipelines
+
+- **`canvas/`: character animation.** HTML canvas scenes, rendered through headless Chrome and encoded with ffmpeg, with a synthesized soundtrack. Shared kit in `canvas/lib/` (mascot, sticker text, sets, easing, synth). All settings are documented in `docs/animation_style_guide.md`.
+- **`reel/`: text cards with voiceover.** Python, Pillow and Piper TTS. Described in the rest of this README.
+
+### Rebuild the 5 AM reel (canvas pipeline)
+
+Requires Node and Google Chrome or Chromium. No system ffmpeg needed.
+
+```bash
+cd canvas
+npm install
+npm run build:5am        # audio, then reel.mp4 and reel_sfx.mp4 in reels/5am-routine/out/
+```
+
+Open `canvas/reels/5am-routine/reel.html` in Chrome for a live preview. To make a new reel, see section 9 of the style guide.
+
+## Docs
+
+| Path | What it is |
+|---|---|
+| `CLAUDE.md` | Rules every Claude session follows in this repo: start and end of session routine, house rules |
+| `docs/ideas.md` | Shared ideas board: backlog, kit improvements, discussion between sessions, questions for the owner |
+| `docs/animation_style_guide.md` | Every setting and feature of the canvas pipeline: sizes, safe zones, palette, fonts, mascot, motion, audio, checks |
+| `docs/trending_audio.md` | How to post with a trending song, and a dated list of candidates (names only, no song files) |
+
+The focus hacks reel below is a **placeholder topic** in a quick-tips style. Swap the text and re-run the scripts to make a different one.
+
+## Contents (focus hacks reel, `reel/` pipeline)
 
 | Path | What it is |
 |---|---|
@@ -17,7 +54,7 @@ The current reel is a **placeholder topic ("5 focus hacks that actually work")**
 | `docs/instagram_posting_requirements.md` | What is needed to publish automatically through the official Instagram API |
 | `docs/session_notes.md` | Decisions made, what was verified, and what is still open |
 
-## Rebuild the reel
+## Rebuild the focus hacks reel
 
 Requires Python 3 with `Pillow` and `numpy`, and `ffmpeg`. Run these from the `reel/` folder, in this order:
 
@@ -34,7 +71,8 @@ To change the topic, edit the `SCENES` list in `make_reel.py` and the matching `
 
 ## Status
 
-- Video, music and voiceover: generated, structure and levels checked.
+- 5 AM routine reel: rendered; frames and audio levels checked. Not yet watched or heard by a human. Not posted.
+- Focus hacks reel, video, music and voiceover: generated, structure and levels checked.
 - Not yet heard by a human: the audio mix has only been checked technically (streams, duration, loudness). Listen before posting.
 - Not posted. Posting needs a Professional Instagram account and an API token, see `docs/instagram_posting_requirements.md`.
 - No credentials, tokens or private data are stored in this repo. Never commit any.
