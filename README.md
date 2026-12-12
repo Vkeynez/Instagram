@@ -8,12 +8,12 @@ This repo is shared between the owner and more than one Claude session. **Start 
 
 | Reel | Finished videos in `output/` | Made with |
 |---|---|---|
-| "My 5 AM morning routine: expectation vs reality" (20 s mascot skit) | `5am_routine_reel.mp4` (original music + sound effects), `5am_routine_reel_sfx_only.mp4` (sound effects only, for adding a trending song in the app) | `canvas/` |
+| "My 5 AM morning routine: expectation vs reality" (20 s mascot skit) | `5am_routine_reel.mp4` (original music + sound effects) | `canvas/` |
 | "5 focus hacks that actually work" (28.4 s quick tips, placeholder topic) | `focus_hacks_reel_hype_voice.mp4`, `focus_hacks_reel_silent.mp4` | `reel/` |
 
 ![Storyboard of the 5 AM routine reel](docs/img/5am_routine_storyboard.png)
 
-Ten more reels made on 2026-12-12, each with a music version (`<name>_reel.mp4`) and a no-music version (`<name>_reel_sfx_only.mp4`) in `output/`. Details, sound effects, sync points and suggested songs for each are in `docs/reels_catalog.md`.
+Ten more reels made on 2026-12-12, each as `<name>_reel.mp4` in `output/` (music, sound effects and any voiceover in the audio track). Details, sound effects, sync points and suggested songs for each are in `docs/reels_catalog.md`.
 
 | Reel | Topic | Length |
 |---|---|---|

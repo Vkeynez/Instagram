@@ -189,3 +189,7 @@ The owner said the new voices still lacked clarity. Causes found by measuring th
 Changes: voice polish and per-clip level matching in `canvas/lib/voice.js`; voice kept out of the soft clipper in `synth.write` (voice reels only, so the 5 AM reel audio is byte-identical); deeper music duck (horror 0.22, explainer 0.3, kids 0.3); more headroom on horror (`peak: 0.7`) because its knocks overshot in AAC. Three reels re-rendered and republished.
 
 Measured after: voice windows about 7 to 11 dB above the music-only gaps (mean levels -14.8 to -15.6 dB vs -21.9 to -26.7 dB), final mp4 peaks between -1.5 and -2.4 dB, clip lengths changed by 0.1 s at most and each clip still ends inside its scene. Not verified: nobody listened, so whether clarity is now good enough is unknown. The source quality limit remains: next options are a paid voice service or local Piper voices.
+
+## Follow-up: no more sfx_only exports (2026-12-12, Mac session)
+
+The owner does not want the no-music `_sfx_only` videos any more. All 11 were deleted from `output/`, and the rule in `CLAUDE.md` that required a no-music version was replaced. `docs/trending_audio.md` now explains adding a song by lowering the original audio inside Instagram. The `--sfx-only` and `--sfx` switches still exist in the code but are unused; earlier notes above that mention sfx_only files are history.

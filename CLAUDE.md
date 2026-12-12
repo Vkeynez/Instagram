@@ -32,7 +32,7 @@ The settings for the canvas pipeline (sizes, safe zones, palette, fonts, the mas
 - **No secrets, ever.** No tokens, passwords, account names, emails or private data in the repo. Nothing from the owner's employer.
 - **No copyrighted audio files.** Music in the repo is generated in code. Trending songs are added inside the Instagram app; `docs/trending_audio.md` explains how and lists current candidates by name only.
 - **Do not copy an existing show, game or character.** The mascot and art are original. Keep them that way.
-- **Finished videos go in `output/`**, named `topic_reel_variant.mp4` in snake_case. Keep a version without music for every reel so a trending sound can be added.
+- **Finished videos go in `output/`**, named `topic_reel.mp4` in snake_case, one file per reel with its music and sound effects in the audio track. Do not make separate no-music (`sfx_only`) versions: the owner does not want them. To add a trending song, see `docs/trending_audio.md`.
 - **One reel per folder** under `canvas/reels/<name>/`. Shared code goes in `canvas/lib/`; if you improve the shared kit, re-render the existing reels and check they still look right.
 - **Respect the other session's work.** Improve it freely, but say what you changed and why in `docs/session_notes.md`. Do not delete or rewrite the other session's notes; append.
 - **Say what you verified.** A Claude session can look at rendered frames and measure audio levels. It cannot listen to sound or watch motion at speed. Write down which checks were done and that a human still needs to play the video.

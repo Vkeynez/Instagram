@@ -11,12 +11,14 @@ So the workflow is: export a version without our music, upload it, add the song 
 
 ## How to post with a trending song
 
-1. Upload the version without music:
-   - 5 AM routine: `output/5am_routine_reel_sfx_only.mp4` (keeps the alarm, bonks and pops, no music)
-   - Focus hacks: `output/focus_hacks_reel_silent.mp4`
+Our music and sound effects are part of each video's audio track. To use a trending song:
+
+1. Upload the finished reel from `output/` (for example `output/5am_routine_reel.mp4`).
 2. In the Reels editor tap the music icon, search for the track, and choose the part of the song to use.
-3. Open the volume controls. Keep "Original audio" (our sound effects) around 60 to 100% and the song around 30 to 50%, then adjust by ear so the effects still land.
-4. For the 5 AM reel, try to place the song so a drop or a change falls at **9.2 to 9.4 s**, where "REALITY" slams in. The upbeat half runs from 3.2 s at 120 BPM with a scene change every 2 s, so songs near 120 BPM (or half that, 60) will feel most in step.
+3. Open the volume controls. Either set "Original audio" low (0 to 30%) so the song carries the reel (you then lose most of our sound effects and our music), or keep "Original audio" around 100% and the song at 10 to 25% so it sits underneath our effects. Adjust by ear.
+4. For the 5 AM reel, try to place the song so a drop or a change falls at **9.2 to 9.4 s**, where "REALITY" slams in.
+
+Reels with a voiceover (kids counting, horror, sleep explainer): keep "Original audio" at 100% so the narration stays, and add the song very quietly (10 to 20%).
 
 Account type matters: Creator and personal accounts get the full licensed music library; Business accounts are usually limited to a royalty-free library and will not find most of the tracks below. Check in the app.
 

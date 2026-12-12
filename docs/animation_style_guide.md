@@ -26,9 +26,7 @@ npm run build:5am                                  # audio + both videos for the
 
 # or step by step
 node reels/5am-routine/audio.js                    # music + sound effects -> out/audio.wav
-node reels/5am-routine/audio.js --sfx-only         # sound effects only    -> out/audio-sfx.wav
 node render.js reels/5am-routine                   # -> out/reel.mp4
-node render.js reels/5am-routine --sfx             # -> out/reel_sfx.mp4 (for adding a trending song)
 node render.js reels/5am-routine --silent          # -> out/reel_silent.mp4
 
 # inspection while building
@@ -193,7 +191,7 @@ What reel 01 uses:
 | Reality | Lazy oom-pah at about 92 BPM in C minor, each note sagging in pitch |
 | Effects | Alarm beeps between snoozes, a "bonk" on each slap, pops for emoji, slide whistle for the melt, a chime for the stamp |
 
-Music and effects are separate in the script: `--sfx-only` leaves out the music so a trending song can replace it. Sync is by construction: the times in `audio.js` are copied from the scene timeline, so when you retime a scene, retime its sounds.
+Music, sound effects and voice are separate parts of each reel's `audio.js`, mixed into one track. Sync is by construction: the times in `audio.js` are copied from the scene timeline, so when you retime a scene, retime its sounds. The owner does not want separate no-music exports any more; one finished mp4 per reel goes in `output/`.
 
 ### Voiceover
 
@@ -209,7 +207,7 @@ Music and effects are separate in the script: `--sfx-only` leaves out the music 
 - **Why voice can sound unclear, and what the kit does about it.** (1) The free service only returns 24 kHz, 48 kbps mono mp3, which is thin and dull: `voice.js` adds a high-pass at 90 Hz, a presence boost at 3 kHz and a little air above 6.5 kHz, evens out the level with a compressor, then measures each clip and applies the exact gain that brings its average to -17 dB RMS (limiter at 0.85). (2) Putting the voice through the same soft clipper as music and effects distorted loud syllables: in voice reels `synth.write` now soft-clips only the music and effects, ducks them, adds the clean voice, and limits the sum. (3) Music competing with speech: the default duck is 0.3 (about -10 dB under speech); pass `{ duck: 0.22 }` for a deeper dip. (4) Very sharp sounds (the horror knocks) can overshoot when encoded to AAC, so pass `{ peak: 0.7 }` to `write` for extra headroom and check the mp4's `max_volume` is below -1 dB. The remaining ceiling is the service's source quality: for clearer voices use a paid service (key kept out of the repo) or local Piper voices.
 - No one can listen from inside a Claude session: write that a human still has to play it.
 
-Measured levels of reel 01: mean -16.5 dB, peak -1.0 dB (with music); mean -22.1 dB (effects only).
+Measured levels of reel 01: mean -16.5 dB, peak -1.0 dB (with music).
 
 ## 11. Checking your work
 

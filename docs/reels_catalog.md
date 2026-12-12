@@ -2,7 +2,7 @@
 
 The ten reels made on 2026-12-12 with the canvas pipeline, plus the 5 AM routine reel. For each: what it is, how to rebuild it, the sound effects, the music, where a song change should land, and suggested songs.
 
-Every reel has two files in `output/`: `<name>_reel.mp4` (original music, sound effects and any voiceover) and `<name>_reel_sfx_only.mp4` (no music, so a trending song can be added in Instagram, see `trending_audio.md`).
+Every reel has one file in `output/`: `<name>_reel.mp4`, with its music, sound effects and any voiceover in the audio track. (Separate no-music `_sfx_only` versions were made at first and removed on the owner's request; mentions of an "sfx-only" or "effects-only" version below are history.) To add a trending song see `trending_audio.md`.
 
 **How to read the song lists.** "[trending]" means the track is in the 12 December 2026 snapshot in `trending_audio.md`. Other tracks are well-known songs chosen by title and reputation; they are **not** claimed to be trending. Nobody has heard any of these against the video, so audition in the app. Instagram may not offer every track to every account or region.
 
@@ -10,7 +10,7 @@ Every reel has two files in `output/`: `<name>_reel.mp4` (original music, sound 
 
 ## Count to 5 with the blob
 
-**Kids** | 24 s | folder `canvas/reels/kids-counting/` | rebuild: `node reels/kids-counting/audio.js && node reels/kids-counting/audio.js --sfx-only && node render.js reels/kids-counting && node render.js reels/kids-counting --sfx` (run in `canvas/`)
+**Kids** | 24 s | folder `canvas/reels/kids-counting/` | rebuild: `node reels/kids-counting/audio.js && node render.js reels/kids-counting` (run in `canvas/`)
 
 ![Storyboard](img/kids_counting_storyboard.png)
 
@@ -32,7 +32,7 @@ Every reel has two files in `output/`: `<name>_reel.mp4` (original music, sound 
 
 ## The 3 AM Knock (a horror story: "I live alone. But every night at 3 AM... something knocks.")
 
-**Horror story with voiceover** | 32.1 s | folder `canvas/reels/horror-3am-knock/` | rebuild: `node reels/horror-3am-knock/audio.js && node reels/horror-3am-knock/audio.js --sfx-only && node render.js reels/horror-3am-knock && node render.js reels/horror-3am-knock --sfx` (run in `canvas/`)
+**Horror story with voiceover** | 32.1 s | folder `canvas/reels/horror-3am-knock/` | rebuild: `node reels/horror-3am-knock/audio.js && node render.js reels/horror-3am-knock` (run in `canvas/`)
 
 ![Storyboard](img/horror_3am_knock_storyboard.png)
 
@@ -54,7 +54,7 @@ Every reel has two files in `output/`: `<name>_reel.mp4` (original music, sound 
 
 ## Baby ghost's first night shift (Being a ghost is hard)
 
-**Ghost (comedy)** | 21 s | folder `canvas/reels/ghost-cant-scare/` | rebuild: `node reels/ghost-cant-scare/audio.js && node reels/ghost-cant-scare/audio.js --sfx-only && node render.js reels/ghost-cant-scare && node render.js reels/ghost-cant-scare --sfx` (run in `canvas/`)
+**Ghost (comedy)** | 21 s | folder `canvas/reels/ghost-cant-scare/` | rebuild: `node reels/ghost-cant-scare/audio.js && node render.js reels/ghost-cant-scare` (run in `canvas/`)
 
 ![Storyboard](img/ghost_cant_scare_storyboard.png)
 
@@ -75,7 +75,7 @@ Every reel has two files in `output/`: `<name>_reel.mp4` (original music, sound 
 
 ## MY WEEK in 7 moods (Me on Monday vs me on Friday)
 
-**Relatable meme** | 21.5 s | folder `canvas/reels/monday-vs-friday/` | rebuild: `node reels/monday-vs-friday/audio.js && node reels/monday-vs-friday/audio.js --sfx-only && node render.js reels/monday-vs-friday && node render.js reels/monday-vs-friday --sfx` (run in `canvas/`)
+**Relatable meme** | 21.5 s | folder `canvas/reels/monday-vs-friday/` | rebuild: `node reels/monday-vs-friday/audio.js && node render.js reels/monday-vs-friday` (run in `canvas/`)
 
 ![Storyboard](img/monday_vs_friday_storyboard.png)
 
@@ -96,7 +96,7 @@ Every reel has two files in `output/`: `<name>_reel.mp4` (original music, sound 
 
 ## My cat at 3 PM vs. my cat at 3 AM
 
-**Pets** | 21.5 s | folder `canvas/reels/cat-3am-zoomies/` | rebuild: `node reels/cat-3am-zoomies/audio.js && node reels/cat-3am-zoomies/audio.js --sfx-only && node render.js reels/cat-3am-zoomies && node render.js reels/cat-3am-zoomies --sfx` (run in `canvas/`)
+**Pets** | 21.5 s | folder `canvas/reels/cat-3am-zoomies/` | rebuild: `node reels/cat-3am-zoomies/audio.js && node render.js reels/cat-3am-zoomies` (run in `canvas/`)
 
 ![Storyboard](img/cat_3am_zoomies_storyboard.png)
 
@@ -117,7 +117,7 @@ Every reel has two files in `output/`: `<name>_reel.mp4` (original music, sound 
 
 ## Be kind to small things 🌱
 
-**Micro-story with a twist** | 24 s | folder `canvas/reels/plant-twist-story/` | rebuild: `node reels/plant-twist-story/audio.js && node reels/plant-twist-story/audio.js --sfx-only && node render.js reels/plant-twist-story && node render.js reels/plant-twist-story --sfx` (run in `canvas/`)
+**Micro-story with a twist** | 24 s | folder `canvas/reels/plant-twist-story/` | rebuild: `node reels/plant-twist-story/audio.js && node render.js reels/plant-twist-story` (run in `canvas/`)
 
 ![Storyboard](img/plant_twist_story_storyboard.png)
 
@@ -138,7 +138,7 @@ Every reel has two files in `output/`: `<name>_reel.mp4` (original music, sound 
 
 ## Studying for exams: expectation vs reality
 
-**Student life, expectation vs reality** | 23 s | folder `canvas/reels/exam-study-plan/` | rebuild: `node reels/exam-study-plan/audio.js && node reels/exam-study-plan/audio.js --sfx-only && node render.js reels/exam-study-plan && node render.js reels/exam-study-plan --sfx` (run in `canvas/`)
+**Student life, expectation vs reality** | 23 s | folder `canvas/reels/exam-study-plan/` | rebuild: `node reels/exam-study-plan/audio.js && node render.js reels/exam-study-plan` (run in `canvas/`)
 
 ![Storyboard](img/exam_study_plan_storyboard.png)
 
@@ -159,7 +159,7 @@ Every reel has two files in `output/`: `<name>_reel.mp4` (original music, sound 
 
 ## Why do you feel WORSE after hitting snooze?
 
-**Explainer with voiceover** | 25.7 s | folder `canvas/reels/sleep-facts-explainer/` | rebuild: `node reels/sleep-facts-explainer/audio.js && node reels/sleep-facts-explainer/audio.js --sfx-only && node render.js reels/sleep-facts-explainer && node render.js reels/sleep-facts-explainer --sfx` (run in `canvas/`)
+**Explainer with voiceover** | 25.7 s | folder `canvas/reels/sleep-facts-explainer/` | rebuild: `node reels/sleep-facts-explainer/audio.js && node render.js reels/sleep-facts-explainer` (run in `canvas/`)
 
 ![Storyboard](img/sleep_facts_explainer_storyboard.png)
 
@@ -181,7 +181,7 @@ Every reel has two files in `output/`: `<name>_reel.mp4` (original music, sound 
 
 ## POV: it is raining and you have nowhere to be
 
-**Cozy loop** | 12 s | folder `canvas/reels/cozy-rain-loop/` | rebuild: `node reels/cozy-rain-loop/audio.js && node reels/cozy-rain-loop/audio.js --sfx-only && node render.js reels/cozy-rain-loop && node render.js reels/cozy-rain-loop --sfx` (run in `canvas/`)
+**Cozy loop** | 12 s | folder `canvas/reels/cozy-rain-loop/` | rebuild: `node reels/cozy-rain-loop/audio.js && node render.js reels/cozy-rain-loop` (run in `canvas/`)
 
 ![Storyboard](img/cozy_rain_loop_storyboard.png)
 
@@ -202,7 +202,7 @@ Every reel has two files in `output/`: `<name>_reel.mp4` (original music, sound 
 
 ## My holiday plans: expectation vs reality
 
-**Seasonal, expectation vs reality** | 20 s | folder `canvas/reels/holiday-plans/` | rebuild: `node reels/holiday-plans/audio.js && node reels/holiday-plans/audio.js --sfx-only && node render.js reels/holiday-plans && node render.js reels/holiday-plans --sfx` (run in `canvas/`)
+**Seasonal, expectation vs reality** | 20 s | folder `canvas/reels/holiday-plans/` | rebuild: `node reels/holiday-plans/audio.js && node render.js reels/holiday-plans` (run in `canvas/`)
 
 ![Storyboard](img/holiday_plans_storyboard.png)
 
