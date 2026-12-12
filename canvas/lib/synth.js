@@ -67,8 +67,44 @@ module.exports = function createSynth(DUR, SR = 44100) {
   const popSfx = (t, v = 0.16) => tone(t, 0.09, 420, { f1: 980, vol: v, decay: 22 });                    // sticker / caption pop
   const whoosh = (t, v = 0.12) => noise(t - 0.04, 0.26, { vol: v, decay: 8, lp: 0.08, lp1: 0.8, hp: 0.3 }); // scene transition
 
+  // Voiceover: mixWav(file, startSec, { vol, pan }) places a 16-bit PCM WAV (mono or stereo, 44.1 kHz; see lib/voice.js)
+  // on a separate voice track. In write(), everything else is turned down to `duck` (default 0.4) while a voice plays.
+  const VL = new Float32Array(N), VR = new Float32Array(N);
+  let hasVoice = false;
+  function mixWav(file, t0, o = {}) {
+    const { vol = 1, pan = 0 } = o;
+    const b = fs.readFileSync(file);
+    let off = 12, ch = 1, data = null;
+    while (off + 8 <= b.length) {
+      const id = b.toString('ascii', off, off + 4), size = b.readUInt32LE(off + 4);
+      if (id === 'fmt ') ch = b.readUInt16LE(off + 10);
+      if (id === 'data') { data = b.subarray(off + 8, Math.min(b.length, off + 8 + size)); break; }
+      off += 8 + size + (size & 1);
+    }
+    if (!data) throw new Error('mixWav: no data chunk in ' + file);
+    const frames = Math.floor(data.length / (2 * ch)), i0 = Math.floor(t0 * SR);
+    for (let i = 0; i < frames; i++) {
+      const k = i0 + i; if (k < 0 || k >= N) continue;
+      let v = 0; for (let c = 0; c < ch; c++) v += data.readInt16LE((i * ch + c) * 2) / 32768;
+      v = v / ch * vol; VL[k] += v * (1 - pan * 0.5); VR[k] += v * (1 + pan * 0.5);
+    }
+    hasVoice = true;
+    return frames / SR;   // clip length in seconds
+  }
+
   // master: soft clip, 20 ms fade in, 300 ms fade out (so loops do not click), peak-normalise, write 16-bit stereo WAV
-  function write(file) {
+  function write(file, o = {}) {
+    if (hasVoice) {
+      const duck = o.duck === undefined ? 0.4 : o.duck, win = Math.floor(SR * 0.12);
+      let env = 0;
+      for (let i = 0; i < N; i++) {
+        const look = Math.min(N - 1, i + win);                       // look ahead so the music dips just before speech
+        const lvl = Math.max(Math.abs(VL[i]), Math.abs(VL[look])) > 0.01 ? 1 : 0;
+        env += (lvl - env) * (lvl > env ? 0.002 : 0.00012);
+        const g = 1 - (1 - duck) * env;
+        L[i] = L[i] * g + VL[i]; R[i] = R[i] * g + VR[i];
+      }
+    }
     let peak = 0;
     for (let i = 0; i < N; i++) {
       const t = i / SR, fade = Math.min(1, t / 0.02, (DUR - t) / 0.3);
@@ -85,5 +121,5 @@ module.exports = function createSynth(DUR, SR = 44100) {
     fs.writeFileSync(file, buf);
     console.log(`wrote ${file} (${DUR}s, peak before normalise ${peak.toFixed(2)})`);
   }
-  return { SR, DUR, midi, n, tone, noise, kick, snare, hat, pluck, chime, blip, popSfx, whoosh, write };
+  return { SR, DUR, midi, n, tone, noise, kick, snare, hat, pluck, chime, blip, popSfx, whoosh, mixWav, write };
 };

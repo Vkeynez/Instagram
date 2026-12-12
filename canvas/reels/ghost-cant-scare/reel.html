@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>The ghost who can't scare anyone</title>
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; height: 100vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/font-fallback.js"></script>
+<script src="../../lib/kit.js"></script>
+<script>
+'use strict';
+// Reel: "Baby ghost's first night shift" (21 s, loops back into the hook).
+// A little ghost tries three bigger and bigger BOOs on the mascot, who never notices. Then the mascot sneezes in its sleep
+// and the ghost is the one that faints. Live preview: open in Chrome. Render: node render.js reels/ghost-cant-scare
+//
+// Timeline (seconds)           audio.js copies these times
+//   0.0 - 2.5   sHook    outside the house, "Watch this. I am SO scary."
+//   2.5 - 5.5   sA1      headphones: "boo!" at +1.2
+//   5.5 - 9.0   sA2      phone: upside-down "BOO!" at +1.0, "lol" at +1.9, "HELLO??" at +2.5
+//   9.0 - 13.0  sA3      asleep: inhale +0.2, "BOOOO!!!" at +1.0, deflate +2.0, "5 more minutes" +2.5
+//   13.0 - 17.0 sTwist   "I quit." +0.3, ah +0.9, ahh +1.3, ACHOO +1.8, faint +2.35, lands +2.9, soul +3.1
+//   17.0 - 21.0 sEnd     "Being a ghost is hard"
+
+/* ---------- the ghost (original character for this reel) ---------- */
+const GW = 120, GTOP = -170, GBOT = 150;
+function ghostPath(ph) {
+  ctx.beginPath();
+  ctx.moveTo(-GW, GBOT - 8);
+  ctx.lineTo(-GW, GTOP + GW);
+  ctx.arc(0, GTOP + GW, GW, Math.PI, 0);
+  ctx.lineTo(GW, GBOT - 8);
+  const n = 4, seg = 2 * GW / n;
+  for (let i = 0; i < n; i++) {
+    const x0 = GW - i * seg, x1 = x0 - seg;
+    const cy = i < n - 1 ? GBOT - 8 + Math.sin(ph + i * 2.1) * 7 : GBOT - 8;
+    ctx.quadraticCurveTo((x0 + x1) / 2 + Math.sin(ph + i * 1.3) * 12, GBOT + 78 + Math.sin(ph * 1.3 + i * 1.7) * 14, x1, cy);
+  }
+  ctx.closePath();
+}
+function gEye(ex, ey, type, lx, ly) {
+  ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 8;
+  if (type === 'open' || type === 'sad') {
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(ex + lx, ey + ly, 17, 23, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex + lx - 5, ey + ly - 8, 6.5, 0, 7); ctx.fill();
+  } else if (type === 'happy') {
+    ctx.beginPath(); ctx.moveTo(ex - 20, ey + 8); ctx.quadraticCurveTo(ex, ey - 24, ex + 20, ey + 8); ctx.stroke();
+  } else if (type === 'wide') {
+    ctx.beginPath(); ctx.arc(ex, ey, 29, 0, 7); fillStroke('#fff', 6);
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(ex + lx, ey + ly, 8, 0, 7); ctx.fill();
+  } else if (type === 'x') {
+    ctx.beginPath(); ctx.moveTo(ex - 16, ey - 16); ctx.lineTo(ex + 16, ey + 16); ctx.moveTo(ex + 16, ey - 16); ctx.lineTo(ex - 16, ey + 16); ctx.stroke();
+  } else if (type === 'squeeze') {
+    const d = ex < 0 ? 1 : -1;
+    ctx.beginPath(); ctx.moveTo(ex - 16 * d, ey - 16); ctx.lineTo(ex + 14 * d, ey); ctx.lineTo(ex - 16 * d, ey + 16); ctx.stroke();
+  } else if (type === 'flat') {
+    ctx.beginPath(); ctx.moveTo(ex - 20, ey); ctx.lineTo(ex + 20, ey); ctx.stroke();
+  }
+}
+function gMouth(type) {
+  ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 8;
+  const y = -6;
+  if (type === 'smile') { ctx.beginPath(); ctx.moveTo(-18, y - 6); ctx.quadraticCurveTo(0, y + 16, 18, y - 6); ctx.stroke(); }
+  else if (type === 'grin') {
+    ctx.beginPath(); ctx.moveTo(-26, y - 8); ctx.quadraticCurveTo(0, y - 2, 26, y - 8); ctx.bezierCurveTo(24, y + 34, -24, y + 34, -26, y - 8); ctx.closePath(); fillStroke('#5a1f3a', 6);
+    ctx.save(); ctx.clip(); ctx.fillStyle = '#FF7A93'; ctx.beginPath(); ctx.ellipse(0, y + 28, 15, 10, 0, 0, 7); ctx.fill(); ctx.restore();
+  }
+  else if (type === 'boo') {
+    ctx.beginPath(); ctx.ellipse(0, y + 14, 30, 40, 0, 0, 7); fillStroke('#5a1f3a', 6);
+    ctx.save(); ctx.clip(); ctx.fillStyle = '#FF7A93'; ctx.beginPath(); ctx.ellipse(0, y + 48, 20, 16, 0, 0, 7); ctx.fill(); ctx.restore();
+  }
+  else if (type === 'o') { ctx.fillStyle = '#5a1f3a'; ctx.beginPath(); ctx.ellipse(0, y + 4, 11, 14, 0, 0, 7); ctx.fill(); }
+  else if (type === 'flat') { ctx.beginPath(); ctx.moveTo(-15, y + 2); ctx.lineTo(15, y + 2); ctx.stroke(); }
+  else if (type === 'frown') { ctx.beginPath(); ctx.moveTo(-18, y + 10); ctx.quadraticCurveTo(0, y - 10, 18, y + 10); ctx.stroke(); }
+  else if (type === 'wavy') { ctx.beginPath(); ctx.moveTo(-24, y + 4); ctx.bezierCurveTo(-15, y - 8, -8, y + 16, 0, y + 4); ctx.bezierCurveTo(8, y - 8, 15, y + 16, 24, y + 4); ctx.stroke(); }
+}
+// x, y = centre of the body. About 240 px wide and 380 px tall at s = 1 (top y - 170, hem down to about y + 195).
+function drawGhost(o) {
+  const { x, y, s = 1, sx = 1, sy = 1, rot = 0, eyes = 'open', mouth = 'smile', lookX = 0, lookY = 0, brows = null,
+    armL = -0.5, armR = -0.5, ph = 0, blush = 0.6, color = '#F8F4FF', shade = '#D3C8F5', glow = 0.3, arms = true } = o;
+  if (glow > 0) {
+    const r = 330 * s, g = ctx.createRadialGradient(x, y, 40 * s, x, y, r);
+    g.addColorStop(0, `rgba(215,205,255,${glow})`); g.addColorStop(1, 'rgba(215,205,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  }
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s * sx, s * sy);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (arms) {
+    limb(-104, 24, -104 - Math.cos(armL) * 60, 24 - Math.sin(armL) * 60, 30, color);
+    limb(104, 24, 104 + Math.cos(armR) * 60, 24 - Math.sin(armR) * 60, 30, color);
+  }
+  ghostPath(ph); ctx.fillStyle = shade; ctx.fill();
+  ctx.save(); ghostPath(ph); ctx.clip();
+  ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(-16, -10, 122, 215, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.ellipse(-64, -126, 24, 12, -0.7, 0, 7); ctx.fill();
+  ctx.restore();
+  ghostPath(ph); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.stroke();
+  if (blush > 0) {
+    ctx.fillStyle = `rgba(255,120,165,${blush})`;
+    ctx.beginPath(); ctx.ellipse(-80, -28, 22, 13, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(80, -28, 22, 13, 0, 0, 7); ctx.fill();
+  }
+  gEye(-44, -68, eyes, lookX, lookY); gEye(44, -68, eyes, lookX, lookY);
+  if (brows) {
+    const k = brows === 'evil' ? 1 : -1;
+    ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath();
+    ctx.moveTo(-70, -108 - 8 * k); ctx.lineTo(-26, -108 + 8 * k); ctx.moveTo(70, -108 - 8 * k); ctx.lineTo(26, -108 + 8 * k); ctx.stroke();
+  }
+  gMouth(mouth);
+  ctx.restore();
+}
+
+/* ---------- props ---------- */
+function drop(x, y, s = 1, rot = 0) {   // sweat drop
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  ctx.beginPath(); ctx.moveTo(0, -26); ctx.bezierCurveTo(18, -2, 18, 20, 0, 20); ctx.bezierCurveTo(-18, 20, -18, -2, 0, -26); ctx.closePath();
+  fillStroke('#9CD8FF', 5); ctx.restore();
+}
+function note(x, y, s, rot, alpha, col = '#FFE27A') {   // outlined music note that reads on the dark wall
+  if (alpha <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const [lw, c] of [[15, INK], [7, col]]) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(11, -46); ctx.quadraticCurveTo(30, -42, 32, -24); ctx.stroke(); }
+  ctx.beginPath(); ctx.ellipse(0, 2, 14, 11, -0.4, 0, 7); fillStroke(col, 4.5);
+  ctx.restore();
+}
+function bat(x, y, s, flap) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#17103a';
+  ctx.beginPath(); ctx.ellipse(0, 0, 13, 17, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-9, -12); ctx.lineTo(-13, -28); ctx.lineTo(-2, -16); ctx.lineTo(2, -16); ctx.lineTo(13, -28); ctx.lineTo(9, -12); ctx.fill();
+  for (const d of [-1, 1]) {
+    const wy = Math.sin(flap) * 26;
+    ctx.beginPath(); ctx.moveTo(d * 8, -6); ctx.quadraticCurveTo(d * 40, -30 - wy, d * 74, -8 - wy);
+    ctx.quadraticCurveTo(d * 60, 0 - wy * 0.5, d * 52, 10 - wy * 0.4); ctx.quadraticCurveTo(d * 40, 0, d * 30, 12); ctx.quadraticCurveTo(d * 20, 2, d * 8, 8); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+function burst(x, y, r, rot, fill, alpha = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = alpha;
+  ctx.beginPath(); for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, rad = i % 2 ? r * 0.62 : r; ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); } ctx.closePath();
+  fillStroke(fill, 7); ctx.restore();
+}
+function badge(text, scale = 1, bg = '#B79CFF', fg = INK) {
+  pill(text, W / 2, 305, { size: 44, bg, fg, scale, padX: 32, padY: 18, radius: 44, shadow: 7, lw: 6 });
+}
+function shakeOn(lt, t0, dur, amp) {   // returns true if a transform was pushed (caller must ctx.restore())
+  const k = lt >= t0 ? Math.max(0, 1 - (lt - t0) / dur) : 0;
+  ctx.save();
+  if (k > 0) {
+    const fr = Math.floor(lt * 30);
+    ctx.translate(W / 2 + (rnd(fr + 3) - 0.5) * amp * k, H / 2 + (rnd(fr + 17) - 0.5) * amp * k); ctx.scale(1 + 0.05 * k, 1 + 0.05 * k); ctx.translate(-W / 2, -H / 2);
+  }
+}
+function fairyLights(lt) {
+  ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath();
+  for (let i = 0; i < 3; i++) { ctx.moveTo(i * 360, 572); ctx.quadraticCurveTo(i * 360 + 180, 640, i * 360 + 360, 572); }
+  ctx.stroke();
+  const cols = ['#FFD23F', '#FF8FB1', '#8CFFB5', '#9CB8FF'];
+  for (let i = 0; i < 12; i++) {
+    const u = (i % 4 + 0.5) / 4, x = Math.floor(i / 4) * 360 + u * 360, y = 572 + 4 * u * (1 - u) * 34 + 16;
+    const on = 0.55 + 0.45 * Math.sin(lt * 4 + i * 1.9);
+    ctx.fillStyle = `rgba(255,240,180,${0.18 * on})`; ctx.beginPath(); ctx.arc(x, y, 34, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x, y, 11, 15, 0, 0, 7); fillStroke(mix('#5a4a8a', cols[i % 4], on), 5);
+  }
+}
+function wallFrame(x, y, rot) {   // little framed picture of a pumpkin
+  ctx.save(); ctx.translate(x, y - 70); ctx.rotate(rot); ctx.translate(0, 70);
+  ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-40, -52); ctx.lineTo(0, -70); ctx.lineTo(40, -52); ctx.stroke();
+  rr(-72, -56, 144, 116, 12); fillStroke('#FFD23F', 7);
+  rr(-54, -40, 108, 84, 6); fillStroke('#3d2f7d', 5);
+  ctx.beginPath(); ctx.ellipse(0, 8, 30, 24, 0, 0, 7); fillStroke('#FF9A3D', 5);
+  ctx.strokeStyle = '#5AD06E'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(4, -28); ctx.stroke();
+  ctx.restore();
+}
+function room(lt, o = {}) {
+  bgRoom('night', { t: lt, winX: o.winX ?? 110, rug: o.rug });
+  fairyLights(lt);
+  if (o.frame !== false) wallFrame(o.frameX ?? 610, 800, o.frameRot || 0);
+}
+function headphones(x, y, s, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.lineCap = 'round';
+  for (const [lw, col] of [[30, INK], [16, '#FF5A6E']]) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(0, -170, 176, Math.PI + 0.22, -0.22); ctx.stroke(); }
+  for (const d of [-1, 1]) {
+    rr(d * 172 - 30, -196, 60, 108, 26); fillStroke('#FF5A6E', 7);
+    rr(d * 172 - (d > 0 ? 30 : -10), -176, 20, 68, 10); fillStroke('#2f2a52', 5);
+  }
+  ctx.restore();
+}
+function phone(px, py, lt, speed) {
+  const pw = 150, phh = 262;
+  const glow = ctx.createRadialGradient(px - 30, py, 30, px - 30, py, 480); glow.addColorStop(0, 'rgba(150,205,255,0.5)'); glow.addColorStop(1, 'rgba(150,205,255,0)');
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(px - 30, py, 480, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(px, py); ctx.rotate(0.14);
+  ctx.fillStyle = INK; rr(-pw / 2, -phh / 2 + 10, pw, phh, 26); ctx.fill();
+  rr(-pw / 2, -phh / 2, pw, phh, 26); fillStroke('#22203a', 7);
+  ctx.save(); rr(-pw / 2 + 11, -phh / 2 + 11, pw - 22, phh - 22, 16); ctx.clip();
+  ctx.fillStyle = '#F4F7FF'; ctx.fillRect(-pw / 2, -phh / 2, pw, phh);
+  const cols = ['#FF8FB1', '#FFD23F', '#8ADBA6', '#9CB8FF', '#FFB07A'], sc = lt * speed;
+  for (let i = -1; i < 4; i++) {
+    const y = -phh / 2 + 16 + i * 95 - sc % 95, ci = ((i + Math.floor(sc / 95)) % 5 + 5) % 5;
+    ctx.fillStyle = cols[ci]; rr(-pw / 2 + 18, y, pw - 36, 62, 10); ctx.fill();
+    ctx.fillStyle = '#c9cfe0'; rr(-pw / 2 + 18, y + 68, 70, 10, 5); ctx.fill();
+  }
+  ctx.restore(); ctx.restore();
+}
+function zzz(lt, x0, y0) {
+  for (let i = 0; i < 3; i++) {
+    const p = (lt * 0.55 + i / 3) % 1;
+    ctx.save(); ctx.globalAlpha = Math.sin(p * Math.PI);
+    bigText('z', x0 - p * 90 + Math.sin(p * 9) * 14, y0 - p * 230, { size: 50 + p * 50, fill: '#fff', lw: 12, shadow: 6, rot: -0.2 });
+    ctx.restore();
+  }
+}
+
+/* ---------- outside the house (hook + end card) ---------- */
+function darkCloud(x, y, s, col) {
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.arc(x, y, 46 * s, 0, 7); ctx.arc(x + 56 * s, y - 20 * s, 58 * s, 0, 7); ctx.arc(x + 122 * s, y, 44 * s, 0, 7); ctx.fill();
+  rr(x - 40 * s, y - 4 * s, 200 * s, 48 * s, 24 * s); ctx.fill();
+}
+function bgNight(lt) {
+  const g = ctx.createLinearGradient(0, 0, 0, 1420); g.addColorStop(0, '#15103c'); g.addColorStop(0.55, '#3b2a82'); g.addColorStop(1, '#7c51b5');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, 1420);
+  for (let i = 0; i < 30; i++) star4(40 + rnd(i + 2) * 1000, 120 + rnd(i + 31) * 980, 6 + rnd(i + 60) * 11, i, '#fff', 0.35 + 0.65 * Math.abs(Math.sin(lt * 2.2 + i * 1.7)));
+  // moon
+  const mx = 850, my = 760;
+  const mg = ctx.createRadialGradient(mx, my, 100, mx, my, 420); mg.addColorStop(0, 'rgba(255,240,190,0.42)'); mg.addColorStop(1, 'rgba(255,240,190,0)');
+  ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, 420, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(mx, my, 138, 0, 7); fillStroke('#FFF1B8', 7);
+  ctx.fillStyle = '#F0DB92';
+  for (const [cx, cy, r] of [[-50, -40, 26], [40, 30, 34], [56, -60, 16], [-30, 62, 18], [-80, 20, 12]]) { ctx.beginPath(); ctx.arc(mx + cx, my + cy, r, 0, 7); ctx.fill(); }
+  for (let i = 0; i < 3; i++) darkCloud(((i * 520 + 200 + lt * 40) % 1500 + 1500) % 1500 - 250, 640 + i * 150, 0.9 + i * 0.2, 'rgba(30,20,80,0.55)');
+  for (let i = 0; i < 3; i++) {
+    const x = ((i * 430 + 100 + lt * (130 + i * 30)) % 1400) - 150;
+    bat(x, 650 + i * 70 + Math.sin(lt * 3 + i * 2) * 26, 0.8 + i * 0.15, lt * 16 + i * 2);
+  }
+  // hills
+  ctx.fillStyle = '#2c1f66'; ctx.beginPath(); ctx.moveTo(0, 1420);
+  for (let x = 0; x <= W; x += 20) ctx.lineTo(x, 1230 + Math.sin(x / 170 + 1) * 46 + Math.sin(x / 61) * 12);
+  ctx.lineTo(W, 1420); ctx.closePath(); ctx.fill();
+  // ground
+  ctx.fillStyle = '#211850'; ctx.fillRect(0, 1400, W, H - 1400);
+  ctx.fillStyle = INK; ctx.fillRect(0, 1397, W, 6);
+  ctx.fillStyle = '#3a2c7c'; ctx.beginPath(); ctx.moveTo(760, 1403); ctx.lineTo(900, 1403); ctx.lineTo(760, H); ctx.lineTo(340, H); ctx.closePath(); ctx.fill();
+  // crooked tree (left)
+  limb(120, 1410, 150, 1040, 44, '#3a2c7c', 90, 1220);
+  limb(146, 1130, 40, 960, 20, '#3a2c7c', 120, 1010);
+  limb(150, 1060, 250, 930, 18, '#3a2c7c', 170, 960);
+  limb(142, 1200, 236, 1120, 14, '#3a2c7c');
+  // little house (right)
+  const hx = 830, hy = 1400, sway = Math.sin(lt * 4 * Math.PI) * 0.012;
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(-0.03 + sway);
+  rr(54, -372, 44, 110, 8); fillStroke('#5a48aa', 7);
+  rr(-130, -250, 260, 250, 14); fillStroke('#6c5cc0', 8);
+  ctx.beginPath(); ctx.moveTo(-170, -240); ctx.lineTo(0, -390); ctx.lineTo(170, -240); ctx.closePath(); fillStroke('#2f2668', 8);
+  rr(30, -110, 70, 110, 12); fillStroke('#E66BA5', 7);
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(86, -52, 6, 0, 7); ctx.fill();
+  // lit window with the mascot bopping inside
+  rr(-104, -200, 112, 112, 12); fillStroke('#FFD23F', 7);
+  ctx.save(); rr(-100, -196, 104, 104, 8); ctx.clip();
+  const bob = Math.abs(Math.sin(lt * 2 * Math.PI)) * 10;
+  ctx.beginPath(); ctx.ellipse(-48, -92 - bob, 38, 52, 0, 0, 7); fillStroke('#7FE0C3', 6);
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(-60, -112 - bob, 5, 0, 7); ctx.arc(-36, -112 - bob, 5, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#FF5A6E'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(-48, -106 - bob, 42, Math.PI + 0.2, -0.2); ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-48, -200); ctx.lineTo(-48, -88); ctx.moveTo(-104, -144); ctx.lineTo(8, -144); ctx.stroke();
+  ctx.restore();
+  const wg = ctx.createRadialGradient(hx - 48, hy - 144, 20, hx - 48, hy - 144, 230); wg.addColorStop(0, 'rgba(255,220,110,0.35)'); wg.addColorStop(1, 'rgba(255,220,110,0)');
+  ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(hx - 48, hy - 144, 230, 0, 7); ctx.fill();
+  // chimney smoke + music notes leaking out
+  for (let i = 0; i < 3; i++) { const p = (lt * 0.4 + i / 3) % 1; ctx.fillStyle = `rgba(220,210,255,${(1 - p) * 0.5})`; ctx.beginPath(); ctx.arc(hx + 80 + Math.sin(p * 6 + i) * 18, hy - 390 - p * 150, 14 + p * 22, 0, 7); ctx.fill(); }
+  for (let i = 0; i < 2; i++) { const p = (lt * 0.6 + i / 2) % 1; note(hx - 170 - p * 60 + Math.sin(p * 7) * 14, hy - 220 - p * 150, 1.05, Math.sin(p * 6) * 0.3, Math.sin(p * Math.PI), i ? '#FF9CC8' : '#FFE27A'); }
+  // fence + grass
+  for (let i = 0; i < 4; i++) { const x = 250 + i * 86; rr(x, 1326, 26, 80, 8); fillStroke('#4a3c96', 6); }
+  rr(236, 1350, 312, 18, 8); fillStroke('#4a3c96', 6);
+  vignette(0.38);
+}
+function sOutside(lt, v) {
+  const T = lt + (v.off || 0);                       // idle clock: hook starts where the end card stops, so the loop joins up
+  const q = v.end ? eInOut(prog(lt, 3.45, 3.92)) : 0;   // end card: settle back into the hook's first pose
+  bgNight(T);
+  const t0 = v.t0, shown = clamp(Math.floor((lt - t0) / v.step) + 1, 0, v.words);
+  const talking = lt > t0 && shown < v.words, pumpT = t0 + v.words * v.step + 0.05;
+  const up = eBack(prog(lt, pumpT, pumpT + 0.25)), pump = lt > pumpT + 0.25 ? Math.sin((lt - pumpT - 0.25) * 12) * 0.25 : 0;
+  const gx = 390, gy = 1090 + Math.sin(T * 2.6) * 16;
+  const droop = v.end ? 1 - eOut(prog(lt, pumpT, pumpT + 0.3)) : 0;
+  shadowBlob(gx, 1420, 120, 0.25);
+  drawGhost({
+    x: gx, y: gy, s: 1.25, sy: 1 - droop * 0.08 + Math.sin(T * 5) * 0.012, rot: Math.sin(T * 2.1) * 0.05 + droop * 0.08, ph: T * 5,
+    eyes: v.end ? (lt > pumpT ? 'open' : 'sad') : (lt > pumpT ? 'happy' : 'open'), brows: v.end ? (lt > pumpT ? 'evil' : 'sad') : 'evil',
+    lookY: droop * 8, lookX: v.end ? 5 * q : 5,
+    mouth: talking ? (Math.sin(lt * 26) > 0 ? 'grin' : 'smile') : (lt > pumpT && q < 0.5 ? 'grin' : (v.end && q < 0.5 ? 'wavy' : 'smile')),
+    armL: v.end ? lerp(lerp(-1.1, -0.5, 1 - droop), -0.3 + Math.sin(T * 9) * 0.25, q) : -0.3 + Math.sin(T * 9) * 0.25, armR: lerp(lerp(v.end ? -1.1 : -0.3, 0.75, up) + pump, -0.3, q),
+  });
+  if (v.end && lt < pumpT) { const p = (lt * 0.9) % 1; drop(gx + 150, gy - 190 + p * 70, 1.1 - p * 0.3); }
+  if (lt > pumpT) for (let i = 0; i < 6; i++) {
+    const a = i * 1.05 + 0.3, p = prog(lt, pumpT, pumpT + 0.6);
+    star4(gx + Math.cos(a) * (210 + p * 80), gy - 40 + Math.sin(a) * (230 + p * 60), (26 * Math.sin(Math.min(1, p * 1.2) * Math.PI) + 8 * Math.abs(Math.sin(lt * 6 + i))) * (1 - q), lt * 2 + i, '#FFE27A');
+  }
+  if (v.title) {
+    bigText('Being a ghost', W / 2, 402, { size: 104, fitW: 880, scale: pop(lt, 0.1, 0.3), rot: -0.03, fill: '#fff', lw: 22, shadow: 12 });
+    bigText('is hard', W / 2 - 60, 526, { size: 118, scale: pop(lt, 0.3, 0.3), rot: -0.03, fill: '#FFD23F', lw: 22, shadow: 12 });
+    emoji('👻', W / 2 + 230, 520, 120 * pop(lt, 0.45, 0.3), 0.15 + Math.sin(lt * 5) * 0.12);
+  } else caption(v.cap, lt, 0.05);
+  bubble(v.text, shown, 80, 806, v.bw, { size: 50, tail: [430, 868], scale: pop(lt, v.t0 - 0.2, 0.25) });
+  if (v.cta) pill(v.cta, W / 2, 1448, { size: 44, bg: '#FFD23F', scale: pop(lt, 1.9, 0.3) * (1 + Math.sin(lt * 7) * 0.02), rot: Math.sin(lt * 4) * 0.02, padX: 30, padY: 20, maxW: 900 });
+}
+const sHook = lt => sOutside(lt, { cap: 'Baby ghost’s first night shift 👻', text: 'Watch this. I am SO scary. 😈', words: 7, step: 0.12, t0: 0.5, bw: 580, off: 4 });
+const sEnd = lt => sOutside(lt, { title: true, end: true, text: 'Okay… tomorrow. SO scary.', words: 4, step: 0.16, t0: 0.9, bw: 580, cta: 'Send to a friend who scares easily 😱' });
+
+/* ---------- attempt 1: headphones ---------- */
+function sA1(lt) {
+  const BOO = 1.2;
+  room(lt, { frameX: 560 });
+  // mascot dancing, headphones on (bounces on the beat: 120 bpm)
+  const beat = lt * 2 * Math.PI, bob = Math.abs(Math.sin(beat)) * 28, bx = 770 + Math.sin(beat) * 26, by = 1430 - bob, brot = Math.sin(beat) * 0.08;
+  shadowBlob(770, 1452, 150 - bob, 0.22);
+  drawBlob({ x: bx, y: by, rot: brot, eyes: 'happy', mouth: Math.sin(lt * 13) > 0 ? 'open' : 'smile', armL: 0.4 + Math.sin(beat) * 0.8, armR: 0.4 - Math.sin(beat) * 0.8, legPhase: beat, sprout: Math.sin(beat * 2) * 0.25, sy: 1 + Math.sin(beat * 2) * 0.03 });
+  headphones(bx, by, 1, brot);
+  ['🎵', '🎶', '🎵'].forEach((ch, i) => { const p = (lt * 0.7 + i / 3) % 1; note(930 + Math.sin(p * 7 + i) * 40 - i * 60, 1060 - p * 300, 1.25 + p * 0.3, Math.sin(p * 6 + i) * 0.3, Math.sin(p * Math.PI), ['#FFE27A', '#FF9CC8', '#8CFFB5'][i]); });
+  pill('🔊 VOL: MAX', 810, 740, { size: 46, bg: '#2f2a52', fg: '#8CFFB5', rot: 0.05, scale: pop(lt, 0.35, 0.3) * (1 + 0.04 * Math.abs(Math.sin(beat))), padX: 26, padY: 18 });
+  // ghost sneaks in through the wall
+  const inP = eOut(prog(lt, 0.15, 0.9)), lunge = lt >= BOO ? Math.max(0, 1 - (lt - BOO) / 0.7) : 0, after = prog(lt, 1.9, 2.2);
+  const gx = lerp(-200, 250, inP) + eOut(prog(lt, BOO, BOO + 0.12)) * 50 * (1 - after * 0.6), gy = 1060 + Math.sin(lt * 3) * 14;
+  const booing = lt >= BOO && lt < 1.9;
+  drawGhost({
+    x: gx, y: gy, s: 1 + lunge * 0.12, rot: booing ? 0.12 : lerp(0.06, -0.14, after) * (lt > 0.9 ? 1 : 0.4), ph: lt * 5,
+    eyes: booing ? 'open' : (lt < BOO ? 'open' : 'open'), brows: lt < 1.9 ? 'evil' : null, lookX: lt < 1.9 ? 7 : 9, lookY: lt > 1.9 ? 4 : 0,
+    mouth: booing ? 'boo' : (lt < BOO ? 'grin' : 'o'),
+    armL: booing ? 1.1 : (lt < BOO ? -0.2 + Math.sin(lt * 14) * 0.2 : -0.6), armR: booing ? 1.1 : (lt < BOO ? -0.2 - Math.sin(lt * 14) * 0.2 : lerp(-0.6, 0.5, after)),
+  });
+  if (lt < BOO && lt > 0.3) pill('tiptoe…', lerp(140, 300, inP), 1330, { size: 44, bg: '#B79CFF', rot: -0.05, scale: pop(lt, 0.3, 0.25) * (1 - prog(lt, 1.05, 1.18)), padX: 24, padY: 16 });
+  if (booing) {
+    const k = lt - BOO;
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    for (let i = 0; i < 2; i++) { const r = 150 + i * 46 + k * 110; ctx.globalAlpha = Math.max(0, 1 - k / 0.6); ctx.beginPath(); ctx.arc(gx, gy - 10, r, -0.5, 0.35); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    bigText('boo!', 500, 830, { size: 96, fill: '#fff', lw: 18, shadow: 9, rot: -0.1 + Math.sin(lt * 30) * 0.02, scale: pop(lt, BOO, 0.2) * (1 - prog(lt, 1.75, 1.9)) });
+  }
+  if (lt > 2.0) {
+    bigText('?', gx + 20, gy - 250, { size: 130, fill: '#FFD23F', lw: 18, shadow: 9, rot: 0.15 + Math.sin(lt * 6) * 0.08, scale: pop(lt, 2.0, 0.2) });
+    if (lt > 2.4) drop(gx + 130, gy - 150 + prog(lt, 2.4, 3) * 60, 1);
+  }
+  vignette(0.3);
+  badge('ATTEMPT #1', pop(lt, 0, 0.25));
+  caption('Him: headphones on 🎧', lt);
+}
+
+/* ---------- attempt 2: phone ---------- */
+function sA2(lt) {
+  const BOO = 1.0, LOL = 1.9;
+  shakeOn(lt, BOO, 0.35, 26);
+  room(lt, { frameX: 640, frameRot: lt >= BOO ? Math.sin((lt - BOO) * 20) * 0.12 * Math.max(0, 1 - (lt - BOO) / 0.8) : 0 });
+  // beanbag + mascot scrolling
+  const bx = 690, by = 1392;
+  ctx.beginPath(); ctx.ellipse(bx, 1400, 262, 118, 0, 0, 7); fillStroke('#E66BA5', 8);
+  ctx.strokeStyle = '#FF9CC8'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(bx - 60, 1420, 150, Math.PI + 0.5, Math.PI + 1.3); ctx.stroke();
+  const lol = lt >= LOL && lt < 2.7, lb = lol ? Math.abs(Math.sin((lt - LOL) * 22)) * 10 : 0;
+  drawBlob({ x: bx, y: by - lb, s: 1.05, legs: false, sit: true, eyes: lol ? 'happy' : 'tired', mouth: lol ? 'open' : 'flat', lookX: 9, lookY: 3 + Math.sin(lt * 9) * 3, armL: -1.1, armR: 0.55, armLen: 86, sprout: 0.3 + Math.sin(lt * 2) * 0.08, blush: 0.35 });
+  const px = bx + 236, py = by - 232 - lb;
+  phone(px, py, lt, 420);
+  ctx.beginPath(); ctx.arc(px - 62, py + 92, 31, 0, 7); fillStroke('#7FE0C3', 7);
+  ['❤️', '😂', '🔥', '❤️'].forEach((ch, i) => {
+    const a = (lt - 0.3 - i * 0.8); if (a < 0 || a > 1.1) return; const u = a / 1.1;
+    emoji(ch, px + 20 + Math.sin(u * 5 + i) * 30, py - 150 - u * 200, 56 + u * 14, Math.sin(u * 6 + i) * 0.25, Math.sin(Math.min(1, u * 1.15) * Math.PI));
+  });
+  if (lt >= LOL) pill('lol 😂', 860, 930, { size: 54, bg: '#fff', rot: 0.07, scale: pop(lt, LOL, 0.22) * (1 - prog(lt, 2.75, 2.9)), padX: 26, padY: 18 });
+  // ghost drops in upside down
+  const dropP = eBack(prog(lt, 0.25, 0.75)), lunge = lt >= BOO ? Math.max(0, 1 - (lt - BOO) / 0.8) : 0;
+  const gx = 300 + Math.sin(lt * 2.2) * 14, gy = lerp(250, 900, dropP) + lunge * 40;
+  const booing = lt >= BOO && lt < 1.75, wave = lt > 2.3;
+  drawGhost({
+    x: gx, y: gy, s: 1.12 + lunge * 0.14, rot: Math.PI + Math.sin(lt * 2.5) * 0.07 + (wave ? Math.sin(lt * 20) * 0.04 : 0), ph: lt * 6,
+    eyes: booing ? 'open' : (lt < BOO ? 'happy' : (wave ? 'sad' : 'wide')), brows: booing ? 'evil' : (wave ? 'sad' : null), lookX: -6, lookY: -4,
+    mouth: booing ? 'boo' : (lt < BOO ? 'grin' : (wave ? (Math.sin(lt * 24) > 0 ? 'boo' : 'o') : 'o')),
+    armL: booing ? 1.1 : (wave ? 0.5 + Math.sin(lt * 26) * 0.7 : -0.4), armR: booing ? 1.1 : (wave ? 0.5 - Math.sin(lt * 26) * 0.7 : -0.4),
+  });
+  if (booing) {
+    const k = lt - BOO;
+    burst(690, 800, 250 * pop(lt, BOO, 0.2), k * 0.6, '#B79CFF', 1 - prog(lt, 1.6, 1.75));
+    bigText('BOO!', 690, 800, { size: 170, fill: '#fff', lw: 24, shadow: 14, rot: 0.08 + Math.sin(lt * 34) * 0.03, scale: pop(lt, BOO, 0.2) * (1 - prog(lt, 1.6, 1.75)) });
+  }
+  if (lt > 1.75 && lt < 2.3) { drop(gx + 150, gy + 60 + prog(lt, 1.75, 2.3) * 50, 1); }
+  if (lt >= 2.5) pill('HELLO??', 300, 1250, { size: 52, bg: '#FFD23F', rot: -0.06 + Math.sin(lt * 18) * 0.03, scale: pop(lt, 2.5, 0.22), padX: 26, padY: 18 });
+  vignette(0.3);
+  ctx.restore();
+  badge('ATTEMPT #2', pop(lt, 0, 0.25));
+  caption('Him: scrolling 📱', lt);
+}
+
+/* ---------- attempt 3: asleep ---------- */
+function sleeper(lt, o = {}) {
+  bedBack('night');
+  drawBlob(Object.assign({ x: BX + 520, y: BY - 168, s: 0.85, rot: -Math.PI / 2, arms: false, legs: false, eyes: 'calm', mouth: Math.sin(lt * 3) > 0 ? 'o' : 'flat', sprout: 0.5 + Math.sin(lt * 2) * 0.05 }, o));
+  bedFront('night', 1);
+}
+function sA3(lt) {
+  const IN = 0.2, BOO = 1.0, DEF = 2.0, MUM = 2.5;
+  shakeOn(lt, BOO, 1.0, 46);
+  const rattle = lt >= BOO ? Math.max(0, 1 - (lt - BOO) / 1.3) : 0;
+  room(lt, { frameX: 560, frameRot: Math.sin(lt * 26) * 0.3 * rattle });
+  sleeper(lt, { sy: 1 + Math.sin(lt * 3) * 0.03 });
+  if (lt < BOO || lt > MUM + 1.0) zzz(lt, BX + 300, BY - 380);
+  else if (lt < DEF) for (let i = 0; i < 3; i++) {   // the z's get blown away by the BOO
+    const k = lt - BOO;
+    ctx.save(); ctx.globalAlpha = Math.max(0, 1 - k / 0.7);
+    bigText('z', BX + 300 - i * 70 - k * 600, BY - 420 - i * 90 - k * 200, { size: 60 + i * 20, fill: '#fff', lw: 12, shadow: 6, rot: -0.2 - k * 5 });
+    ctx.restore();
+  }
+  // ghost: inhale, BOOOO, deflate
+  const inh = eInOut(prog(lt, IN, BOO - 0.05)), big = lt >= BOO && lt < DEF, def = eOut(prog(lt, DEF, DEF + 0.6));
+  let s = 1 + inh * 0.3, sx = 1 + inh * 0.12, sy = 1, rot = inh * 0.12, gx = 800, gy = 950 - inh * 30 + Math.sin(lt * 3) * 10;
+  if (big) { const k = eBack(prog(lt, BOO, BOO + 0.14)); s = lerp(1.3, 1.38, k); sx = 1 - 0.04 * Math.sin(lt * 40); rot = -0.2; gx = 840 - k * 40; gy = 990; }
+  if (lt >= DEF) { s = lerp(1.38, 0.9, def); sx = lerp(1, 0.88, def); sy = lerp(1, 0.94, def) + Math.sin(lt * 9) * 0.03 * def; rot = lerp(-0.2, 0.1, def); gx = lerp(800, 800, def); gy = 990 + Math.sin(lt * 3) * 10; }
+  const tremble = lt > IN && lt < BOO ? Math.sin(lt * 50) * 4 * inh : 0;
+  if (lt > IN && lt < BOO) {   // air streaks sucked in
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    for (let i = 0; i < 7; i++) {
+      const p = (lt * 2.4 + rnd(i + 4)) % 1, a = Math.PI + (rnd(i + 12) - 0.5) * 1.6, r0 = lerp(430, 150, p), r1 = r0 + 80;
+      ctx.globalAlpha = Math.sin(p * Math.PI); ctx.beginPath(); ctx.moveTo(gx + Math.cos(a) * r0, gy + Math.sin(a) * r0 * 0.7); ctx.lineTo(gx + Math.cos(a) * r1, gy + Math.sin(a) * r1 * 0.7); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (big) {
+    const k = lt - BOO;
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 12; ctx.lineCap = 'round';
+    for (let i = 0; i < 4; i++) { const r = ((k * 1.6 + i / 4) % 1) * 760 + 180; ctx.globalAlpha = Math.max(0, 1 - r / 940); ctx.beginPath(); ctx.arc(gx, gy, r, Math.PI - 0.75, Math.PI + 0.75); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  }
+  drawGhost({
+    x: gx + tremble, y: gy, s, sx, sy, rot, ph: lt * (big ? 22 : 5), blush: big ? 0.9 : 0.6,
+    eyes: lt < IN ? 'open' : (lt < BOO ? 'squeeze' : (big ? 'open' : (lt < MUM + 0.35 ? 'squeeze' : 'flat'))), brows: lt < DEF ? 'evil' : null, lookX: -8,
+    mouth: lt < IN ? 'grin' : (lt < BOO ? 'o' : (big ? 'boo' : (lt < MUM + 0.35 ? (Math.sin(lt * 16) > 0 ? 'boo' : 'o') : 'flat'))),
+    armL: big ? 1.2 + Math.sin(lt * 40) * 0.15 : lerp(-0.5, 0.6, inh) * (lt < DEF ? 1 : 0) - def * 1.0, armR: big ? 1.2 - Math.sin(lt * 40) * 0.15 : lerp(-0.5, 0.6, inh) * (lt < DEF ? 1 : 0) - def * 1.0,
+  });
+  if (big) bigText('BOOOO!!!', 420, 668, { size: 230, fitW: 700, fill: '#fff', lw: 26, shadow: 16, rot: -0.07 + Math.sin(lt * 36) * 0.025, scale: lerp(2.4, 1, eOut(prog(lt, BOO, BOO + 0.12))) * (1 + 0.03 * Math.sin(lt * 44)) * (1 - prog(lt, DEF - 0.12, DEF)) });
+  if (lt >= DEF && lt < MUM + 0.9) for (let i = 0; i < 2; i++) { const p = (lt * 1.6 + i * 0.5) % 1; drop(gx + (i ? 140 : -140), gy - 150 + p * 80, 1 - p * 0.3, i ? -0.3 : 0.3); }
+  if (lt >= MUM) pill('…5 more minutes 😴', 420, 930, { size: 48, bg: '#fff', rot: -0.04, scale: pop(lt, MUM, 0.25), padX: 26, padY: 18 });
+  if (lt >= MUM + 0.5) bigText('. . .', gx, gy - 215, { size: 80, fill: '#fff', lw: 14, shadow: 8, scale: pop(lt, MUM + 0.5, 0.2) });
+  vignette(0.32);
+  if (lt >= BOO && lt < BOO + 0.07) { ctx.fillStyle = `rgba(255,255,255,${1 - (lt - BOO) / 0.07})`; ctx.fillRect(-60, -60, W + 120, H + 120); }
+  ctx.restore();
+  badge('ATTEMPT #3', pop(lt, 0, 0.25));
+  caption('Him: fast asleep 😴', lt);
+}
+
+/* ---------- the twist: one sneeze ---------- */
+function sTwist(lt) {
+  const AH = 0.9, AHH = 1.3, TS = 1.8, FAINT = 2.35, LAND = 2.9, SOUL = 3.1;
+  shakeOn(lt, TS, 0.5, 40);
+  room(lt, { frameX: 560, frameRot: lt >= TS ? Math.sin((lt - TS) * 22) * 0.2 * Math.max(0, 1 - (lt - TS) / 0.9) : 0 });
+  const inhale = lt < TS ? eInOut(prog(lt, AH, AH + 0.25)) * 0.07 + eInOut(prog(lt, AHH, TS - 0.05)) * 0.12 : 0;
+  const snz = lt >= TS ? Math.max(0, 1 - (lt - TS) / 0.3) : 0;
+  sleeper(lt, {
+    sy: 1 + inhale - snz * 0.2, sx: 1 + snz * 0.1, eyes: lt >= AH && lt < TS ? 'happy' : (lt >= TS && lt < TS + 0.3 ? 'happy' : 'calm'),
+    mouth: lt < AH ? (Math.sin(lt * 3) > 0 ? 'o' : 'flat') : (lt < TS ? 'open' : (lt < TS + 0.35 ? 'open' : 'smile')), sprout: 0.5 + inhale * 3 - snz * 1.2,
+  });
+  if (lt < AH) zzz(lt + 0.4, BX + 300, BY - 380);
+  if (lt >= LAND + 0.1) zzz(lt - LAND - 0.1 + 0.05, BX + 300, BY - 380);
+  if (lt >= AH && lt < TS) {
+    pill('ah…', 330, 950, { size: 52, bg: '#fff', rot: -0.08, scale: pop(lt, AH, 0.2), padX: 24, padY: 16 });
+    if (lt >= AHH) pill('AHH…', 470, 840, { size: 66, bg: '#fff', rot: 0.05 + Math.sin(lt * 40) * 0.02, scale: pop(lt, AHH, 0.2), padX: 28, padY: 18 });
+  }
+  if (lt >= TS && lt < FAINT + 0.25) {
+    const k = lt - TS, out = 1 - prog(lt, FAINT + 0.1, FAINT + 0.25);
+    burst(380, 836, 282 * pop(lt, TS, 0.16) * out, k * 0.5, '#FFD23F');
+    bigText('ACHOO!', 380, 836, { size: 150, fitW: 500, fill: '#fff', lw: 24, shadow: 14, rot: -0.1 + Math.sin(lt * 38) * 0.03, scale: lerp(2.2, 1, eOut(prog(lt, TS, TS + 0.1))) * out });
+    for (let i = 0; i < 9; i++) {   // spray
+      const a = -0.5 + rnd(i + 2) * 0.9, d = 120 + k * (500 + rnd(i + 8) * 500);
+      ctx.fillStyle = `rgba(190,235,255,${Math.max(0, 1 - k / 0.5)})`; ctx.beginPath(); ctx.arc(480 + Math.cos(a) * d, 1120 - Math.sin(a) * d * 0.8 - 100, 9 + rnd(i) * 9, 0, 7); ctx.fill();
+    }
+  }
+  // ghost: sulking -> terrified -> faints
+  let gx = 800, gy = 1000 + Math.sin(lt * 2.6) * 12, s = 0.95, sx = 1, sy = 0.95, rot = 0.1, eyes = 'sad', mouth = 'frown', brows = 'sad', aL = -1.1, aR = -1.1, lookX = 6, lookY = 8, ph = lt * 4;
+  if (lt >= TS && lt < FAINT) {
+    const k = eOut(prog(lt, TS, TS + 0.18));
+    gy = lerp(1000, 850, k) + Math.sin(lt * 60) * 6; gx = 810 + Math.sin(lt * 70) * 8; sy = lerp(0.95, 1.3, k); sx = lerp(1, 0.86, k); rot = 0.06;
+    eyes = 'wide'; mouth = 'boo'; brows = null; aL = 1.2 + Math.sin(lt * 50) * 0.3; aR = 1.2 - Math.sin(lt * 50) * 0.3; lookX = -6; lookY = 0; ph = lt * 30;
+  } else if (lt >= FAINT) {
+    const f = prog(lt, FAINT, LAND), fe = eIn(f), sq = lt >= LAND ? Math.max(0, 1 - (lt - LAND) / 0.14) : 0;
+    gx = lerp(810, 640, eOut(f)); gy = lerp(850, 1392, fe) - Math.sin(f * Math.PI) * 60; rot = lerp(0.06, -Math.PI / 2, eInOut(f));
+    s = lerp(0.95, 0.85, f); sy = lerp(1.3, 1, eOut(f)); sx = 1 - sq * 0.25; sy += sq * 0.12;
+    eyes = 'x'; mouth = 'wavy'; brows = null; aL = 0.9; aR = 0.9; ph = lt >= LAND ? lt * 2 : lt * 20;
+  }
+  if (lt >= LAND) shadowBlob(640, 1500, 190, 0.22);
+  drawGhost({ x: gx, y: gy, s, sx, sy, rot, eyes, mouth, brows, armL: aL, armR: aR, lookX, lookY, ph, blush: lt >= FAINT ? 0.2 : 0.6, glow: lt >= FAINT ? 0.12 : 0.3 });
+  if (lt < TS) {
+    bubble('I quit.', lt < 0.3 ? 0 : (lt < 0.55 ? 1 : 2), 620, 800, 330, { size: 54, tail: [800, 850], scale: pop(lt, 0.2, 0.22) });
+    const p = (lt * 0.8) % 1; drop(gx + 120, gy - 140 + p * 60, 1 - p * 0.3);
+  } else if (lt < FAINT) {
+    ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+    for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * 0.42, r0 = 250 + Math.sin(lt * 40 + i) * 12; ctx.beginPath(); ctx.moveTo(gx + Math.cos(a) * r0, gy - 40 + Math.sin(a) * r0); ctx.lineTo(gx + Math.cos(a) * (r0 + 50), gy - 40 + Math.sin(a) * (r0 + 50)); ctx.stroke(); }
+    bigText('!!', 930, 700, { size: 130, fill: '#FF4D5E', stroke: '#fff', lw: 18, shadow: 8, rot: 0.15, scale: pop(lt, TS + 0.05, 0.16) });
+  }
+  if (lt >= LAND) {
+    for (let i = 0; i < 4; i++) { const u = prog(lt, LAND, LAND + 0.5); ctx.fillStyle = `rgba(230,225,255,${(1 - u) * 0.8})`; ctx.beginPath(); ctx.arc(640 + (i - 1.5) * 150 + (i < 2 ? -1 : 1) * u * 70, 1470 - u * 40, 18 + u * 26, 0, 7); ctx.fill(); }
+    // dizzy stars circling the head
+    for (let i = 0; i < 3; i++) { const a = lt * 6 + i * 2.1; star4(500 + Math.cos(a) * 70, 1290 + Math.sin(a) * 24, 20, a, '#FFE27A'); }
+  }
+  if (lt >= SOUL) {   // a tiny ghost of the ghost floats out
+    const u = eOut(prog(lt, SOUL, SOUL + 0.9)), yy = lerp(1340, 1090, u) + Math.sin(lt * 4) * 8;
+    drawGhost({ x: 760 + Math.sin(lt * 3) * 16, y: yy, s: 0.46 * pop(lt, SOUL, 0.2), eyes: 'x', mouth: 'o', ph: lt * 6, armL: 0.6, armR: 0.6, glow: 0.35, color: '#EAFBFF', shade: '#BFE3F5' });
+    pill('boo…?', 900, 1010, { size: 46, bg: '#EAFBFF', rot: 0.06, scale: pop(lt, SOUL + 0.4, 0.22), padX: 24, padY: 16 });
+  }
+  vignette(0.32);
+  if (lt >= TS && lt < TS + 0.07) { ctx.fillStyle = `rgba(255,255,255,${1 - (lt - TS) / 0.07})`; ctx.fillRect(-60, -60, W + 120, H + 120); }
+  ctx.restore();
+  if (lt < TS + 0.15) caption('Fine. I give up. 😔', lt);
+  else {
+    badge('PLOT TWIST', pop(lt, TS + 0.15, 0.22), '#FF4D5E', '#fff');
+    caption('Scared by a SNEEZE 🤧', lt, TS + 0.2, { size: 60 });
+  }
+}
+
+/* ---------- timeline ---------- */
+const SC = [
+  { a: 0, b: 2.5, f: sHook },
+  { a: 2.5, b: 5.5, f: sA1, tr: 'circle', td: 0.25 },
+  { a: 5.5, b: 9.0, f: sA2, tr: 'push' },
+  { a: 9.0, b: 13.0, f: sA3, tr: 'push' },
+  { a: 13.0, b: 17.0, f: sTwist, tr: 'fade', td: 0.3 },
+  { a: 17.0, b: 21.0, f: sEnd, tr: 'circle', td: 0.3 },
+];
+startReel(SC, 21);
+</script>
+</body>
+</html>

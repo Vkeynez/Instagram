@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Studying for exams: expectation vs reality</title>
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; height: 100vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/font-fallback.js"></script>
+<script src="../../lib/kit.js"></script>
+<script>
+'use strict';
+// Expectation vs reality 02: "Studying for exams" (23 s, loops back into the hook).
+// Open this file in Chrome for a live preview; render with: node render.js reels/exam-study-plan
+// Event times used by audio.js are the constants below (BOOKT, SWAPS, EPS, DROPS) plus each scene's start in SC.
+
+const MINT = '#7FE0C3';
+const DY = 1180;                       // y of the desk top
+
+function badge(kind, scale = 1) {
+  if (kind === 'exp') pill('EXPECTATION ✨', W / 2, 305, { size: 40, bg: '#FFD23F', scale, padX: 32, padY: 18, radius: 44, shadow: 7, lw: 6 });
+  else pill('REALITY 💀', W / 2, 305, { size: 40, bg: '#FF4D5E', fg: '#fff', scale, padX: 32, padY: 18, radius: 44, shadow: 7, lw: 6 });
+}
+
+/* ---------- props (local to this reel) ---------- */
+function ledSticker(x, y, label, value, o = {}) {
+  const { col = '#8CFFB5', scale = 1, rot = -0.05, w = 380, size = 80 } = o;
+  if (scale <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale);
+  ctx.fillStyle = INK; rr(-w / 2, -84 + 10, w, 168, 34); ctx.fill();
+  rr(-w / 2, -84, w, 168, 34); fillStroke('#2f2a52', 7);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  setFont(30); ctx.fillStyle = '#b9b4e6'; ctx.fillText(label, 0, -44);
+  setFont(size); ctx.fillStyle = col; ctx.fillText(value, 0, 22);
+  ctx.restore();
+}
+function calendar(x, y, num, o = {}) {
+  const { scale = 1, rot = 0.05, sub = 'days', numCol = INK } = o;
+  if (scale <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(scale, scale);
+  ctx.fillStyle = INK; rr(-100, -110 + 10, 200, 220, 20); ctx.fill();
+  rr(-100, -110, 200, 220, 20); fillStroke('#fff', 7);
+  ctx.save(); rr(-100, -110, 200, 220, 20); ctx.clip(); ctx.fillStyle = '#FF4D5E'; ctx.fillRect(-100, -110, 200, 62); ctx.restore();
+  ctx.fillStyle = INK; ctx.fillRect(-100, -51, 200, 6);
+  rr(-100, -110, 200, 220, 20); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
+  for (const sd of [-1, 1]) { rr(sd * 50 - 9, -128, 18, 36, 9); fillStroke('#c9cfe0', 5); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  setFont(32); ctx.fillStyle = '#fff'; ctx.fillText('EXAM IN', 0, -77);
+  setFont(100); ctx.fillStyle = numCol; ctx.fillText(String(num), 0, 8);
+  setFont(32); ctx.fillStyle = INK; ctx.fillText(sub, 0, 78);
+  ctx.restore();
+}
+function desk(mode) {
+  const d = mode === 'dull';
+  const top = d ? '#8d7c78' : '#E6A878', front = d ? '#6f5d58' : '#C98B5E', leg = d ? '#5a4a47' : '#A9714A';
+  rr(130, DY + 30, 50, 262, 12); fillStroke(leg);
+  rr(900, DY + 30, 50, 262, 12); fillStroke(leg);
+  rr(96, DY + 30, 888, 84, 14); fillStroke(front);
+  rr(690, DY + 52, 230, 44, 10); fillStroke(top, 6);
+  ctx.beginPath(); ctx.arc(805, DY + 74, 9, 0, 7); fillStroke('#fff', 5);
+  rr(60, DY, 960, 46, 18); fillStroke(top);
+}
+function hand(x, y, r = 28) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); fillStroke(MINT, 7); }
+function arm(sx, sy, hx, hy, bend = -40) { limb(sx, sy, hx, hy, 36, MINT, (sx + hx) / 2, (sy + hy) / 2 + bend); }
+function openBook(cx, y, w = 150) {
+  ctx.lineJoin = 'round';
+  for (const sd of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(cx, y - 8); ctx.quadraticCurveTo(cx + sd * w * 0.5, y - 44, cx + sd * w, y - 18); ctx.lineTo(cx + sd * w, y); ctx.lineTo(cx, y); ctx.closePath();
+    fillStroke('#fff', 6);
+  }
+  rr(cx - w - 8, y - 4, w * 2 + 16, 14, 6); fillStroke('#9CB8FF', 6);
+}
+function notePage(cx, cy, rot, sc, col, hl) {
+  if (sc <= 0.01) return;
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(sc, sc);
+  ctx.fillStyle = INK; rr(-105, -135 + 9, 210, 270, 16); ctx.fill();
+  rr(-105, -135, 210, 270, 16); fillStroke('#fff', 7);
+  rr(-84, -112, 168, 34, 10); ctx.fillStyle = col; ctx.fill();
+  const cols = ['#FFE66D', '#FF9CC8', '#8CE8FF', '#B5F28C', '#FFC68A'];
+  for (let i = 0; i < 5; i++) {
+    const y = -54 + i * 36, wl = [168, 140, 168, 120, 150][i];
+    const p = clamp(hl - i * 0.5);
+    if (p > 0) { ctx.fillStyle = cols[i]; rr(-88, y - 13, (wl + 8) * p, 26, 8); ctx.fill(); }
+    ctx.fillStyle = '#8f93ad'; rr(-84, y - 5, wl, 10, 5); ctx.fill();
+  }
+  for (let i = 0; i < 3; i++) { rr(98, -100 + i * 52, 30, 30, 6); fillStroke(cols[i + 1], 5); }
+  ctx.restore();
+}
+function penCup(x, y) {
+  const pc = ['#FF9CC8', '#FFE66D', '#8CE8FF', '#B5F28C'];
+  pc.forEach((c, i) => { ctx.save(); ctx.translate(x - 27 + i * 18, y - 60); ctx.rotate((i - 1.5) * 0.14); rr(-9, -62, 18, 70, 6); fillStroke(c, 5); rr(-9, -74, 18, 16, 5); fillStroke('#fff', 5); ctx.restore(); });
+  rr(x - 42, y - 74, 84, 74, 12); fillStroke('#9CB8FF', 7);
+  ctx.fillStyle = 'rgba(255,255,255,0.5)'; rr(x - 28, y - 60, 12, 44, 6); ctx.fill();
+}
+function bookPile(x, y, n = 3, w = 140) {
+  const bc = ['#FF8FB1', '#FFD23F', '#8ADBA6', '#9CB8FF', '#FFB07A', '#C9A6FF'];
+  for (let i = 0; i < n; i++) {
+    const bx = x - w / 2 + (i % 2 ? 8 : -6), by = y - (i + 1) * 30;
+    rr(bx, by, w, 30, 7); fillStroke(bc[i % 6], 6);
+    ctx.fillStyle = '#fff'; rr(bx + w - 30, by + 8, 22, 14, 4); ctx.fill();
+  }
+}
+function lamp(x, y, on = false) {
+  if (on) { ctx.fillStyle = 'rgba(255,236,150,0.22)'; ctx.beginPath(); ctx.moveTo(x - 62, y - 150); ctx.lineTo(x - 10, y - 180); ctx.lineTo(x - 80, y + 4); ctx.lineTo(x - 420, y + 4); ctx.closePath(); ctx.fill(); }
+  rr(x - 44, y - 16, 88, 16, 8); fillStroke('#FF4D5E', 6);
+  limb(x, y - 16, x + 34, y - 100, 8, '#c9cfe0'); limb(x + 34, y - 100, x - 20, y - 160, 8, '#c9cfe0');
+  ctx.save(); ctx.translate(x - 30, y - 162); ctx.rotate(-0.5);
+  ctx.beginPath(); ctx.moveTo(-22, -22); ctx.lineTo(22, -22); ctx.lineTo(44, 26); ctx.lineTo(-44, 26); ctx.closePath(); fillStroke('#FF4D5E', 7);
+  if (on) { ctx.beginPath(); ctx.ellipse(0, 28, 30, 10, 0, 0, 7); fillStroke('#FFE66D', 5); }
+  ctx.restore();
+}
+function plant(x, y) { emoji('🪴', x, y - 58, 118); }
+function can(x, y, rot = 0, sc = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc);
+  rr(-28, -54, 56, 108, 12); fillStroke('#2f2a52', 7);
+  ctx.fillStyle = '#B5F28C'; ctx.fillRect(-25, -22, 50, 12); ctx.fillRect(-25, 26, 50, 8);
+  rr(-22, -62, 44, 14, 6); fillStroke('#c9cfe0', 5);
+  ctx.beginPath(); ctx.moveTo(6, -14); ctx.lineTo(-14, 6); ctx.lineTo(-2, 6); ctx.lineTo(-8, 26); ctx.lineTo(14, 2); ctx.lineTo(2, 2); ctx.closePath();
+  ctx.fillStyle = '#FFD23F'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.restore();
+}
+function wallClock(cx, cy, r, ha, ma, sc = 1) {
+  if (sc <= 0.01) return;
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc);
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0, 10, r, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); fillStroke('#FF8FB1', 8);
+  ctx.beginPath(); ctx.arc(0, 0, r - 18, 0, 7); fillStroke('#fff', 6);
+  ctx.fillStyle = INK; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; ctx.beginPath(); ctx.arc(Math.cos(a) * (r - 32), Math.sin(a) * (r - 32), i % 3 ? 3.5 : 6, 0, 7); ctx.fill(); }
+  ctx.lineCap = 'round'; ctx.strokeStyle = INK;
+  ctx.lineWidth = 11; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(ha) * (r - 52), -Math.cos(ha) * (r - 52)); ctx.stroke();
+  ctx.lineWidth = 7; ctx.strokeStyle = '#FF4D5E'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(ma) * (r - 34), -Math.cos(ma) * (r - 34)); ctx.stroke();
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0, 0, 9, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function planSheet(x, y, rot, sc, title) {
+  if (sc <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc);
+  ctx.fillStyle = INK; rr(-70, -150 + 8, 140, 160, 14); ctx.fill();
+  rr(-70, -150, 140, 160, 14); fillStroke('#FFF7D6', 6);
+  setFont(34); ctx.fillStyle = '#FF4D5E'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(title, 0, -122);
+  for (let i = 0; i < 3; i++) {
+    rr(-52, -98 + i * 32, 20, 20, 5); fillStroke('#fff', 4);
+    ctx.fillStyle = '#8f93ad'; rr(-24, -93 + i * 32, 74, 10, 5); ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* ---------- hook + ending (same room so the reel loops) ---------- */
+function sNight(lt, v) {
+  bgRoom('night', { t: lt });
+  bedBack('night');
+  const words = v.words, t0 = 0.5;
+  const shown = clamp(Math.floor((lt - t0) / v.step) + 1, 0, words);
+  const talking = lt > t0 && shown < words;
+  const pumpT = t0 + words * v.step;
+  const up = eBack(prog(lt, pumpT, pumpT + 0.25));
+  const pump = lt > pumpT + 0.25 ? Math.sin((lt - pumpT - 0.25) * 11) * 0.22 : 0;
+  const ang = lerp(-0.9, 1.15, up) + pump, bx = BX + 450, by = BY - 28;
+  drawBlob({
+    x: bx, y: by, s: 1.05, sy: 1 + Math.sin(lt * 5) * 0.012, legs: false,
+    eyes: lt > pumpT ? 'sparkle' : 'open', mouth: talking ? (Math.sin(lt * 26) > 0 ? 'open' : 'smile') : (lt > pumpT ? 'open' : 'smile'),
+    armL: -0.9, armR: ang, sprout: Math.sin(lt * 3) * 0.2,
+  });
+  // the plan, waved in the raised hand
+  const hx = bx + (134 + Math.cos(ang) * 72) * 1.05, hy = by - (150 + Math.sin(ang) * 72) * 1.05;
+  planSheet(hx + 8, hy + 6, 0.2 + pump * 1.2, up, v.sheet);
+  if (up > 0.5) hand(hx, hy, 24);
+  bedFront('night', 0);
+  if (lt > pumpT) for (let i = 0; i < 6; i++) {
+    const a = i * 1.05 + 0.3, p = prog(lt, pumpT, pumpT + 0.6);
+    star4(BX + 450 + Math.cos(a) * (200 + p * 90), BY - 210 + Math.sin(a) * (190 + p * 70), 26 * Math.sin(Math.min(1, p * 1.2) * Math.PI) + 8 * Math.abs(Math.sin(lt * 6 + i)), lt * 2 + i, '#FFE27A');
+  }
+  caption(v.cap, lt, 0.05);
+  bubble(v.text, shown, 70, 842, 560, { size: 50, tail: [500, 905], scale: pop(lt, 0.3, 0.25) });
+  if (v.cta) pill(v.cta, W / 2, 1468, { size: 44, bg: '#FFD23F', scale: pop(lt, 1.7, 0.3) * (1 + Math.sin(lt * 7) * 0.02), rot: Math.sin(lt * 4) * 0.02, padX: 30, padY: 20, maxW: 900 });
+}
+const sHook = lt => sNight(lt, { cap: 'Me, one week before exams:', text: 'This time I have a PLAN. I start tomorrow. 📚', words: 10, step: 0.11, sheet: 'PLAN' });
+const sEnd = lt => sNight(lt, { cap: 'Me, right after the exam:', text: 'Next time I start EARLY. For real this time.', words: 9, step: 0.12, sheet: 'PLAN 2', cta: 'Send this to your study buddy 😭' });
+
+function sExpCard(lt) {
+  ctx.fillStyle = '#FFC61A'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(W / 2, 900); ctx.rotate(lt * 0.5);
+  ctx.fillStyle = '#FFD84D';
+  for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 1500, i * Math.PI / 6, i * Math.PI / 6 + Math.PI / 12); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  for (let i = 0; i < 14; i++) star4(80 + rnd(i + 3) * 920, 420 + rnd(i + 30) * 1000, (18 + rnd(i + 9) * 30) * Math.abs(Math.sin(lt * 5 + i * 1.3)), lt + i, '#fff');
+  bigText('EXPECTATION', W / 2, 870, { size: 150, fitW: 930, scale: pop(lt, 0.05, 0.3), rot: -0.06, fill: '#fff', lw: 26, shadow: 16 });
+  pill('studying for exams', W / 2, 1040, { size: 52, scale: pop(lt, 0.22, 0.28), rot: 0.03 });
+  emoji('📚', 170, 700, 120 * pop(lt, 0.2, 0.3), -0.3);
+  emoji('🎓', 900, 1200, 130 * pop(lt, 0.28, 0.3), 0.2);
+}
+
+/* ---------- E1: colour-coded notes ---------- */
+function sE1(lt) {
+  bgRoom('morning', { winX: 395, rise: 1 });
+  calendar(180, 800, 7, { scale: pop(lt, 0.1, 0.3), rot: -0.05 + Math.sin(lt * 3) * 0.015 });
+  const bx = 540, by = DY + 48, bob = Math.abs(Math.sin(lt * 9)) * 8;
+  drawBlob({ x: bx, y: by - bob, legs: false, arms: false, eyes: 'happy', mouth: Math.sin(lt * 9) > 0.3 ? 'open' : 'smile', sprout: Math.sin(lt * 9) * 0.22 });
+  desk('morning');
+  penCup(190, DY + 4); bookPile(330, DY + 4, 2, 120);
+  openBook(bx, DY + 2, 140);
+  // highlighter hand sweeps the notebook
+  const sw = Math.sin(lt * 9), hx = bx + 70 + sw * 62, hy = DY - 52 - Math.abs(Math.cos(lt * 9)) * 10;
+  const hc = ['#FF9CC8', '#FFE66D', '#8CE8FF'][Math.floor(lt * 9 / Math.PI + 0.5) % 3];
+  ctx.strokeStyle = hc; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.globalAlpha = 0.9;
+  ctx.beginPath(); ctx.moveTo(bx + 14, DY - 22); ctx.lineTo(Math.max(bx + 14, hx - 14), DY - 26); ctx.stroke(); ctx.globalAlpha = 1;
+  arm(bx - 134, by - 150 - bob, bx - 96, DY - 22, 30); hand(bx - 96, DY - 22);
+  arm(bx + 134, by - 150 - bob, hx + 26, hy - 6, -30);
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(0.5 + sw * 0.12); rr(-11, -52, 22, 76, 7); fillStroke(hc, 5); rr(-7, 22, 14, 14, 3); fillStroke('#fff', 4); ctx.restore();
+  hand(hx + 26, hy - 6);
+  // notes fan out
+  const P = [[772, 846, -0.2, '#FF9CC8', 0.2], [846, 820, 0.0, '#FFD23F', 0.42], [918, 852, 0.2, '#8ADBA6', 0.64]];
+  P.forEach(([x, y, r, c, t0], i) => notePage(x, y + Math.sin(lt * 3 + i) * 8, r + Math.sin(lt * 2.4 + i * 2) * 0.03, pop(lt, t0, 0.28) * 0.92, c, (lt - t0 - 0.25) * 3.2));
+  for (let i = 0; i < 9; i++) {
+    const tw = Math.abs(Math.sin(lt * 5 + i * 2));
+    star4(110 + rnd(i + 2) * 880, 640 + rnd(i + 22) * 440, (lt > 0.3 ? 1 : 0) * (10 + 24 * tw), lt * 1.5 + i, i % 2 ? '#fff' : '#FFD23F');
+  }
+  badge('exp', pop(lt, 0, 0.25));
+  caption('Colour-coded notes. So neat. 🌈', lt);
+}
+
+/* ---------- E2: eight hours of focus ---------- */
+const BOOKT = [0.5, 0.75, 1.0, 1.25, 1.5];
+function sE2(lt) {
+  bgRoom('morning', { winX: 395, rise: 1 });
+  const p = eInOut(prog(lt, 0.25, 1.6));
+  wallClock(190, 800, 104, (9 + p * 8) * Math.PI / 6, p * 8 * Math.PI * 2, pop(lt, 0.08, 0.3));
+  const mins = Math.round(p * 480), done = mins >= 480;
+  const bx = 540, by = DY + 48;
+  drawBlob({ x: bx, y: by, legs: false, arms: false, eyes: done ? 'happy' : 'open', mouth: done ? 'open' : 'smile', lookY: 9, lookX: 3 + Math.sin(lt * 30) * 2, headband: true, flap: lt * 10, sprout: Math.sin(lt * 14) * 0.12, sy: 1 + Math.sin(lt * 28) * 0.008 });
+  desk('morning');
+  // silenced phone
+  rr(150, DY - 14, 130, 18, 8); fillStroke('#22203a', 6);
+  emoji('🔕', 215, DY - 78 + Math.sin(lt * 3) * 6, 78, Math.sin(lt * 2) * 0.1);
+  openBook(bx, DY + 2, 140);
+  // scribbling hand + pencil
+  const hx = bx + 62 + Math.sin(lt * 34) * 20 + Math.sin(lt * 5) * 34, hy = DY - 56 + Math.cos(lt * 27) * 7;
+  arm(bx - 134, by - 150, bx - 96, DY - 22, 30); hand(bx - 96, DY - 22);
+  arm(bx + 134, by - 150, hx + 28, hy - 8, -30);
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(0.55 + Math.sin(lt * 34) * 0.1); rr(-8, -66, 16, 86, 5); fillStroke('#FFD23F', 5);
+  ctx.beginPath(); ctx.moveTo(-8, 20); ctx.lineTo(8, 20); ctx.lineTo(0, 38); ctx.closePath(); fillStroke('#FFE9C9', 4); rr(-8, -76, 16, 14, 5); fillStroke('#FF8FB1', 4); ctx.restore();
+  hand(hx + 28, hy - 8);
+  // finished books land on a pile
+  const bc = ['#FF8FB1', '#FFD23F', '#8ADBA6', '#9CB8FF', '#C9A6FF'];
+  BOOKT.forEach((t0, i) => {
+    if (lt < t0 - 0.16) return;
+    const f = eIn(prog(lt, t0 - 0.16, t0)), sq = Math.max(0, 1 - Math.abs(lt - t0 - 0.03) / 0.08);
+    const y = DY + 4 - (i + 1) * 36 - (1 - f) * 420, w = 170 + sq * 16;
+    rr(840 - w / 2 + (i % 2 ? 9 : -7), y + sq * 6, w, 36 - sq * 6, 8); fillStroke(bc[i], 6);
+    if (lt >= t0 && lt < t0 + 0.3) star4(940, y, 30 * Math.sin(prog(lt, t0, t0 + 0.3) * Math.PI), lt * 3, '#fff');
+  });
+  ledSticker(838, 790, 'FOCUS TIME', `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`, { scale: pop(lt, 0.15, 0.3) * (done ? 1 + 0.05 * Math.abs(Math.sin(lt * 9)) : 1), rot: 0.05, w: 360 });
+  if (done) emoji('✅', 840, DY - 234 - Math.abs(Math.sin(lt * 8)) * 14, 84 * pop(lt, 1.62, 0.22));
+  // little effort sparks off the pencil
+  for (let i = 0; i < 4; i++) { const u = (lt * 2.6 + i / 4) % 1; star4(hx - 30 - u * 70 + i * 12, hy + 10 - u * 90, 16 * Math.sin(u * Math.PI), lt * 4 + i, '#FFD23F'); }
+  badge('exp');
+  caption('8 hours of pure focus 🎯', lt);
+}
+
+/* ---------- E3: asleep early ---------- */
+function sE3(lt) {
+  bgRoom('night', { t: lt });
+  bedBack('night');
+  const br = Math.sin(lt * 2.4);
+  drawBlob({ x: BX + 520, y: BY - 168, s: 0.85, sx: 1 + br * 0.012, rot: -Math.PI / 2, arms: false, legs: false, eyes: 'calm', mouth: 'smile', sprout: 0.4 + br * 0.06 });
+  bedFront('night', 1);
+  ledSticker(246, 742, 'LIGHTS OUT', '9:30 PM', { scale: pop(lt, 0.1, 0.3) * 0.9, rot: -0.06, size: 72, w: 360 });
+  // dream of a top grade
+  const ds = pop(lt, 0.45, 0.3), dy = 842 + Math.sin(lt * 2.6) * 10;
+  [[414, 1004, 13, 0.25], [448, 950, 20, 0.33]].forEach(([x, y, r, t0]) => { const s = pop(lt, t0, 0.2); ctx.beginPath(); ctx.arc(x, y + Math.sin(lt * 2.6) * 4, r * s, 0, 7); if (s > 0.01) fillStroke('#fff', 6); });
+  if (ds > 0.01) {
+    ctx.save(); ctx.translate(540, dy); ctx.scale(ds, ds);
+    ctx.beginPath(); ctx.arc(-62, 12, 52, 0, 7); ctx.arc(-14, -34, 62, 0, 7); ctx.arc(54, -12, 56, 0, 7); ctx.arc(22, 36, 50, 0, 7); ctx.arc(-34, 38, 44, 0, 7);
+    ctx.lineWidth = 14; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.restore();
+    bigText('A+', 538, dy + 2, { size: 96, fill: '#FF4D5E', stroke: '#fff', lw: 8, shadow: 0, scale: ds * (1 + Math.sin(lt * 5) * 0.05), rot: -0.08 });
+    for (let i = 0; i < 4; i++) star4(540 + Math.cos(lt * 1.5 + i * 1.57) * 150, dy + Math.sin(lt * 1.5 + i * 1.57) * 96, 20 * ds * (0.6 + 0.4 * Math.abs(Math.sin(lt * 4 + i))), lt + i, '#FFE27A');
+  }
+  for (let i = 0; i < 3; i++) {
+    const p = (lt * 0.55 + i / 3) % 1;
+    ctx.save(); ctx.globalAlpha = Math.sin(p * Math.PI);
+    bigText('z', 330 - p * 110 + Math.sin(p * 9) * 14, 1010 - p * 130, { size: 46 + p * 44, fill: '#fff', lw: 12, shadow: 6, rot: -0.2 });
+    ctx.restore();
+  }
+  badge('exp');
+  caption('Asleep by 9:30. Zero stress. 😴', lt);
+}
+
+function sRealCard(lt) {
+  if (lt < 0.2) {
+    const save = ctx; ctx = offCtx; ctx.setTransform(1, 0, 0, 1, 0, 0); sE3(2.0); ctx = save;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    const fr = Math.floor(lt * 30);
+    ctx.save(); ctx.filter = 'grayscale(1) contrast(1.15)';
+    ctx.translate(W / 2 + (rnd(fr + 1) - 0.5) * 40, H / 2 + (rnd(fr + 11) - 0.5) * 40); ctx.scale(1.06, 1.06); ctx.drawImage(off, -W / 2, -H / 2);
+    ctx.restore();
+    for (let i = 0; i < 7; i++) {
+      const y = rnd(fr * 9 + i) * H, h = 30 + rnd(fr * 5 + i) * 110, dx = (rnd(fr * 3 + i) - 0.5) * 220;
+      ctx.drawImage(cv, 0, y, W, h, dx, y, W, h);
+      ctx.fillStyle = i % 2 ? 'rgba(255,40,80,0.25)' : 'rgba(0,255,255,0.2)'; ctx.fillRect(0, y, W, h * 0.3);
+    }
+    return;
+  }
+  const t = lt - 0.2, sh = Math.max(0, 1 - t / 0.35), fr = Math.floor(lt * 30);
+  ctx.fillStyle = '#17141f'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate((rnd(fr) - 0.5) * 50 * sh, (rnd(fr + 7) - 0.5) * 50 * sh);
+  ctx.strokeStyle = 'rgba(255,77,94,0.10)'; ctx.lineWidth = 60;
+  for (let i = -6; i < 16; i++) { ctx.beginPath(); ctx.moveTo(i * 170 + t * 60, -100); ctx.lineTo(i * 170 - 700 + t * 60, H + 100); ctx.stroke(); }
+  bigText('REALITY', W / 2, 880, { size: 230, fitW: 900, scale: lerp(3.2, 1, eOut(prog(t, 0, 0.12))), rot: 0.05, fill: '#FF4D5E', stroke: '#fff', lw: 26, shadow: 16 });
+  pill('what actually happens', W / 2, 1065, { size: 52, scale: pop(t, 0.16, 0.25), rot: -0.03, bg: '#fff' });
+  emoji('💀', 880, 1230, 140 * pop(t, 0.22, 0.25), 0.2);
+  emoji('🥤', 200, 640, 120 * pop(t, 0.28, 0.25), -0.25);
+  ctx.restore();
+  if (t < 0.07) { ctx.fillStyle = `rgba(255,255,255,${1 - t / 0.07})`; ctx.fillRect(0, 0, W, H); }
+}
+
+/* ---------- R1: reorganising the desk ---------- */
+const SWAPS = [[0.35, 0, 3], [0.78, 1, 2], [1.16, 0, 2], [1.5, 1, 3], [1.84, 0, 3]], SWD = 0.34;   // [start, left slot, right slot]
+const SLOT = [168, 330, 752, 912];
+const ITEM = [penCup, (x, y) => bookPile(x, y, 3, 124), (x, y) => lamp(x, y), plant];
+function sR1(lt) {
+  const p = eInOut(prog(lt, 0.3, 2.0));
+  bgRoom('dull', { winX: 395, slit: mix('#FFE08A', '#6f83ad', p), gap: 30 });
+  calendar(180, 800, 5, { scale: pop(lt, 0.1, 0.3), rot: -0.05 });
+  const mins = Math.round(p * 120), done = lt > 2.2;
+  ledSticker(838, 772, 'TIDYING DESK', `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`, { scale: pop(lt, 0.15, 0.3), rot: 0.05, w: 360, col: mins > 45 ? '#FF6B7D' : '#8CFFB5' });
+  // where is each item right now
+  const at = [0, 1, 2, 3], pos = SLOT.map(x => [x, DY + 4]);
+  let hl = null, hr = null, look = 0, lookUp = 0;
+  for (const [t0, a, b] of SWAPS) {
+    if (lt >= t0 + SWD) { const k = at[a]; at[a] = at[b]; at[b] = k; }
+    else if (lt >= t0) {
+      // the left item is lobbed over the head, the right one is slid across the desk
+      const u = eInOut((lt - t0) / SWD), ia = at[a], ib = at[b], g = clamp(Math.min(u, 1 - u) * 9 + 0.3);
+      const A = v => [lerp(SLOT[a], SLOT[b], v), DY + 4 - Math.sin(v * Math.PI) * 400], B = v => [lerp(SLOT[b], SLOT[a], v), DY + 4];
+      const mid = (P, Q, v) => [lerp(P[0], Q[0], v), lerp(P[1], Q[1], v)];
+      pos[ia] = [...A(u), 1]; pos[ib] = [...B(u), 1];
+      const L = u < 0.3 ? A(u) : u < 0.5 ? mid(A(0.3), B(0.5), (u - 0.3) / 0.2) : B(u);
+      const R = u < 0.5 ? B(u) : u < 0.7 ? mid(B(0.5), A(0.7), (u - 0.5) / 0.2) : A(u);
+      hl = [L[0], L[1] - 50, g]; hr = [R[0], R[1] - 50, g];
+      look = (pos[ia][0] - 540) / 40; lookUp = -Math.sin(u * Math.PI) * 12;
+      break;
+    }
+  }
+  if (!hl) for (let i = 0; i < 4; i++) pos[at[i]] = [SLOT[i], DY + 4];
+  const bx = 540, by = DY + 48, bob = done ? Math.abs(Math.sin((lt - 2.2) * 10)) * 16 : 0;
+  drawBlob({ x: bx, y: by - bob, legs: false, arms: done, armL: 1.15 + Math.sin(lt * 14) * 0.2, armR: 1.15 - Math.sin(lt * 14) * 0.2, eyes: done ? 'happy' : 'open', mouth: done ? 'open' : 'smile', lookX: clamp(look, -10, 10), lookY: 4 + lookUp, sprout: Math.sin(lt * 6) * 0.15, blush: 0.5 });
+  desk('dull');
+  for (let i = 0; i < 4; i++) if (!pos[i][2]) ITEM[i](pos[i][0], pos[i][1]);
+  if (!done) {
+    const rest = [[bx - 100, DY - 20], [bx + 100, DY - 20]];
+    const L = hl ? [lerp(rest[0][0], hl[0], hl[2]), lerp(rest[0][1], hl[1], hl[2])] : rest[0];
+    const R = hr ? [lerp(rest[1][0], hr[0], hr[2]), lerp(rest[1][1], hr[1], hr[2])] : rest[1];
+    arm(bx - 134, by - 150, L[0], L[1], hl ? -40 : 30);
+    arm(bx + 134, by - 150, R[0], R[1], hr ? -40 : 30);
+    for (let i = 0; i < 4; i++) if (pos[i][2]) ITEM[i](pos[i][0], pos[i][1]);
+    hand(L[0], L[1]); hand(R[0], R[1]);
+  }
+  if (done) for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.2, q = prog(lt, 2.2, 2.6); star4(bx + Math.cos(a) * (190 + q * 120), by - 190 + Math.sin(a) * (170 + q * 90), 30 * Math.sin(Math.min(1, q * 1.3) * Math.PI) + 6, lt * 2 + i, '#FFE27A'); }
+  vignette(0.3);
+  pill('STUDIED: 0 min', 792, 936, { size: 50, bg: '#fff', fg: '#FF4D5E', rot: -0.06 + (lt > 1.95 ? Math.sin(lt * 30) * 0.02 * (1 - prog(lt, 1.95, 2.4)) : 0), scale: lerp(2.0, 1, eOut(prog(lt, 1.95, 2.1))) * (lt > 1.95 ? 1 : 0), padX: 28, padY: 20 });
+  badge('real', pop(lt, 0, 0.25));
+  caption('Step 1: reorganise my desk 🧹', lt);
+}
+
+/* ---------- R2: "one episode" ---------- */
+const EPS = [0.55, 0.95, 1.3, 1.58, 1.8];
+function sR2(lt) {
+  const p = eInOut(prog(lt, 0.3, 2.0));
+  bgRoom('dull', { slit: mix('#FFE08A', '#141a3c', p), gap: 30 });
+  bedBack('dull');
+  const ep = 1 + EPS.filter(t => lt >= t).length, since = ep > 1 ? lt - EPS[ep - 2] : 9;
+  const bx = BX + 450, by = BY - 28, laugh = (lt % 0.8) > 0.55;
+  ctx.fillStyle = `rgba(14,12,40,${lerp(0.05, 0.3, p)})`; ctx.fillRect(0, 0, W, BY - 96);          // room darkens behind the mascot
+  drawBlob({ x: bx, y: by + (laugh ? -6 : 0), s: 1.05, legs: false, arms: false, eyes: ep >= 5 ? 'tired' : 'wide', mouth: laugh ? 'open' : 'smile', lookX: Math.sin(lt * 7) * 5, lookY: 10, sprout: lerp(0.1, 0.9, p), blush: 0.35 });
+  bedFront('dull', 0);
+  ctx.fillStyle = `rgba(14,12,40,${lerp(0.05, 0.3, p)})`; ctx.fillRect(0, BY - 96, W, H); ctx.fillRect(BX + BW - 64, BY - 134, 82, 40);   // darken the bed, not the face
+  // laptop seen from behind, lighting the face
+  const gc = ['150,205,255', '255,170,200', '170,255,210'][ep % 3];
+  const glow = ctx.createRadialGradient(bx, by - 120, 30, bx, by - 120, 480); glow.addColorStop(0, `rgba(${gc},${0.15 + Math.sin(lt * 23) * 0.04})`); glow.addColorStop(1, `rgba(${gc},0)`);
+  ctx.fillStyle = glow; ctx.fillRect(0, 500, W, 1100);
+  const ly = by - 92;
+  ctx.fillStyle = INK; rr(bx - 150, ly + 10, 300, 176, 20); ctx.fill();
+  rr(bx - 150, ly, 300, 176, 20); fillStroke('#c6c7d6', 7);
+  ctx.beginPath(); ctx.arc(bx, ly + 86, 26, 0, 7); fillStroke('#fff', 6); star4(bx, ly + 86, 18, lt, '#FFD23F');
+  rr(bx - 176, ly + 166, 352, 24, 10); fillStroke('#9a9eb6', 7);
+  hand(bx - 156, ly + 60, 26); hand(bx + 156, ly + 60, 26);
+  emoji('🍿', 838, 1158 + Math.abs(Math.sin(lt * 7)) * -12, 120, Math.sin(lt * 3.5) * 0.08);
+  for (let i = 0; i < 3; i++) { const u = (lt * 1.6 + i / 3) % 1; ctx.beginPath(); ctx.arc(820 - u * 150, 1090 - Math.sin(u * Math.PI) * 130 + u * 30, 11, 0, 7); ctx.globalAlpha = 1 - u; fillStroke('#FFF3C4', 5); ctx.globalAlpha = 1; }
+  // "now playing" panel
+  const ss = pop(lt, 0.15, 0.3) * (1 + 0.12 * Math.max(0, 1 - since / 0.15));
+  const nextT = ep <= EPS.length ? EPS[ep - 1] : 9, prevT = ep > 1 ? EPS[ep - 2] : 0.15, bar = ep > 5 ? 1 : prog(lt, prevT, nextT);
+  ctx.save(); ctx.translate(300, 790); ctx.rotate(-0.05); ctx.scale(ss, ss);
+  ctx.fillStyle = INK; rr(-205, -110 + 10, 410, 220, 34); ctx.fill();
+  rr(-205, -110, 410, 220, 34); fillStroke('#2f2a52', 7);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  setFont(30); ctx.fillStyle = '#b9b4e6'; ctx.fillText(ep > 1 ? 'AUTOPLAY ▶' : 'NOW PLAYING ▶', 0, -68);
+  setFont(76); ctx.fillStyle = ep > 1 ? '#FF6B7D' : '#8CFFB5'; ctx.fillText(`EP. ${ep}`, 0, -4);
+  rr(-160, 56, 320, 22, 11); ctx.fillStyle = '#4a447a'; ctx.fill();
+  rr(-160, 56, Math.max(22, 320 * bar), 22, 11); ctx.fillStyle = '#FFD23F'; ctx.fill();
+  ctx.restore();
+  pill('ok LAST one 🙃', 300, 992, { size: 50, rot: 0.05, scale: pop(lt, 1.98, 0.25), padX: 28, padY: 20 });
+  vignette(0.3);
+  badge('real');
+  caption('“Just ONE episode first” 📺', lt);
+}
+
+/* ---------- R3: 2 AM panic ---------- */
+function sR3(lt) {
+  bgRoom('dull', { winX: 395, slit: '#10163a', gap: 16 });
+  const blink = Math.floor(lt * 3) % 2;
+  ctx.fillStyle = 'rgba(14,12,40,0.3)'; ctx.fillRect(0, 0, W, H);   // dim the room only, so the readouts stay bright
+  ledSticker(240, 772, 'TIME', blink ? '2:00 AM' : '2 00 AM', { scale: pop(lt, 0.1, 0.3) * 0.95, rot: -0.06, col: '#FF6B7D', size: 70, w: 350 });
+  calendar(868, 790, 1, { scale: pop(lt, 0.18, 0.3), rot: 0.06 + Math.sin(lt * 31) * 0.03, sub: 'day', numCol: '#FF4D5E' });
+  const jit = Math.sin(lt * 61) * 5, bx = 540 + jit, by = DY + 48 + Math.sin(lt * 47) * 3;
+  const k = clamp(Math.sin(lt * 6.2 - 0.6) * 1.8 + 0.3);            // 1 = can at the mouth
+  drawBlob({ x: bx, y: by, legs: false, arms: false, eyes: 'wide', mouth: k > 0.6 ? 'o' : 'wavy', lookX: Math.sin(lt * 19) * 12, lookY: Math.cos(lt * 23) * 7, sprout: Math.sin(lt * 40) * 0.2, blush: 0.25 });
+  // sweat
+  for (let i = 0; i < 6; i++) {
+    const u = (lt * 1.9 + i / 6) % 1, a = -2.6 + i * 0.42, r = 190 + u * 120;
+    ctx.save(); ctx.translate(bx + Math.cos(a) * r, by - 170 + Math.sin(a) * r + u * u * 60); ctx.rotate(a + Math.PI / 2); ctx.globalAlpha = 1 - u;
+    ctx.beginPath(); ctx.moveTo(0, -18); ctx.quadraticCurveTo(13, 4, 0, 12); ctx.quadraticCurveTo(-13, 4, 0, -18); fillStroke('#8CE8FF', 5); ctx.restore();
+  }
+  desk('dull');
+  lamp(888, DY + 4, true);
+  // empties
+  can(170, DY - 50, 0, 0.9); can(246, DY - 50, 0.06, 0.9);
+  const roll = Math.sin(lt * 2.4); can(352 + roll * 26, DY - 22, Math.PI / 2 + roll * 0.9, 0.9);
+  openBook(bx - jit, DY + 2, 140);
+  const pf = (lt * 3) % 1;                                          // page flipping
+  ctx.beginPath(); ctx.moveTo(540, DY - 8); ctx.quadraticCurveTo(540 + Math.cos(pf * Math.PI) * 80, DY - 44 - Math.sin(pf * Math.PI) * 70, 540 + Math.cos(pf * Math.PI) * 138, DY - 16 - Math.sin(pf * Math.PI) * 70); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
+  arm(bx - 134, by - 150, 540 - 60 + Math.cos(pf * Math.PI) * 50, DY - 40 - Math.sin(pf * Math.PI) * 40, 30); hand(540 - 60 + Math.cos(pf * Math.PI) * 50, DY - 40 - Math.sin(pf * Math.PI) * 40);
+  const cx = lerp(bx + 226, bx + 84, k), cy = lerp(by - 250, by - 132, k);
+  arm(bx + 134, by - 150, cx + 8, cy + 30, 46);
+  can(cx, cy, lerp(0.15, -1.0, k) + Math.sin(lt * 50) * 0.04, 1);
+  hand(cx + 8, cy + 34, 26);
+  ['⚡', '❓', '⚡', '❗', '⚡', '❓'].forEach((ch, i) => {
+    const a = lt - 0.25 - i * 0.34; if (a < 0 || a > 0.9) return; const u = a / 0.9;
+    emoji(ch, [330, 760, 400, 700, 300, 740][i] + Math.sin(u * 7 + i) * 20, 1000 - u * 190 - (i % 2) * 40, 70 + u * 20, Math.sin(u * 9 + i) * 0.3, Math.sin(Math.min(1, u * 1.15) * Math.PI));
+  });
+  vignette(0.38);
+  badge('real');
+  caption('2 AM. Energy drink. Panic. ⚡', lt);
+}
+
+/* ---------- R4: the whole syllabus in one night ---------- */
+const DROPS = [0.25, 0.55, 0.85, 1.15, 1.45, 1.75];
+function sR4(lt) {
+  const p = eInOut(prog(lt, 0.2, 2.3));
+  bgRoom('dull', { winX: 470, slit: mix('#10163a', '#FFB98A', p), gap: 16 + p * 16 });
+  const mins = Math.round(lerp(420, 9, p));
+  let shake = 0; for (const t0 of DROPS) shake = Math.max(shake, 1 - Math.abs(lt - t0 - 0.03) / 0.1);
+  shake = Math.max(0, shake);
+  ctx.fillStyle = `rgba(14,12,40,${lerp(0.3, 0.05, p)})`; ctx.fillRect(0, 0, W, H);
+  const bx = 474, by = DY + 48 - shake * 14;
+  drawBlob({ x: bx, y: by, legs: false, arms: false, eyes: shake > 0.3 ? 'wide' : 'tired', mouth: shake > 0.3 ? 'o' : 'wavy', lookX: Math.sin(lt * 38) * 10, lookY: 9, sprout: lerp(0.2, 1.3, p) + Math.sin(lt * 30) * 0.05, blush: 0.25 });
+  desk('dull');
+  can(150, DY - 50 - shake * 10, 0, 0.9);
+  openBook(bx, DY + 2 - shake * 6, 140);
+  const pf = (lt * 5) % 1, ca = Math.cos(pf * Math.PI), sa = Math.sin(pf * Math.PI);
+  ctx.beginPath(); ctx.moveTo(bx, DY - 8); ctx.quadraticCurveTo(bx + ca * 80, DY - 44 - sa * 70, bx + ca * 138, DY - 16 - sa * 74); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
+  arm(bx - 134, by - 150, bx - 100, DY - 22, 30); hand(bx - 100, DY - 22);
+  arm(bx + 134, by - 150, bx + 40 + ca * 70, DY - 50 - sa * 50, -30); hand(bx + 40 + ca * 70, DY - 50 - sa * 50);
+  // textbooks slam down
+  const bc = ['#7b83b8', '#b87b8f', '#7bb89a', '#b8a67b', '#9a7bb8', '#b8807b'];
+  const n = DROPS.filter(t => lt >= t - 0.2).length, sway = Math.sin(lt * 5) * 0.012 * Math.max(0, n - 2);
+  ctx.save(); ctx.translate(832, DY + 4); ctx.rotate(sway);
+  DROPS.forEach((t0, i) => {
+    if (lt < t0 - 0.2) return;
+    const f = eIn(prog(lt, t0 - 0.2, t0)), sq = Math.max(0, 1 - Math.abs(lt - t0 - 0.03) / 0.08);
+    const w = 214 + sq * 18, h = 62 - sq * 9, y = -(i + 1) * 62 - (1 - f) * 760 + sq * 9, x = (i % 2 ? 10 : -8) - w / 2;
+    ctx.globalAlpha = clamp((DY + 4 + y - 560) / 90);
+    rr(x, y, w, h, 10); fillStroke(bc[i], 7);
+    ctx.fillStyle = '#f1eeff'; rr(x + w - 22, y + 10, 14, h - 20, 4); ctx.fill();
+    setFont(34); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(`UNIT ${i + 1}`, x + w / 2 - 10, y + h / 2 + 2);
+    ctx.globalAlpha = 1;
+  });
+  ctx.restore();
+  DROPS.forEach((t0, i) => { const u = prog(lt, t0, t0 + 0.25); if (u > 0 && u < 1) for (const sd of [-1, 1]) { ctx.fillStyle = `rgba(255,255,255,${(1 - u) * 0.8})`; ctx.beginPath(); ctx.arc(832 + sd * (120 + u * 70), DY - i * 62 - 40 - u * 30, 12 + u * 22, 0, 7); ctx.fill(); } });
+  // loose pages flying off
+  for (let i = 0; i < 5; i++) {
+    const u = (lt * 1.2 + i / 5) % 1, sd = i % 2 ? 1 : -1;
+    emoji('📄', bx + sd * (60 + u * 250) + Math.sin(u * 8 + i) * 20, DY - 80 - Math.sin(u * Math.PI) * 330 + u * 80, 62, u * 5 * sd, Math.sin(Math.min(1, u * 1.2) * Math.PI) * 0.95);
+  }
+  ledSticker(246, 760, 'EXAM STARTS IN', `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`, { scale: pop(lt, 0.1, 0.3) * (1 + 0.03 * Math.abs(Math.sin(lt * 12))), rot: -0.05, col: '#FF6B7D', w: 370 });
+  vignette(0.32);
+  pill(`Learned: ${Math.round(lerp(1, 4, p))}%`, 214, 922, { size: 50, rot: 0.04, scale: pop(lt, 0.22, 0.28), padX: 28, padY: 20 });
+  badge('real');
+  caption('Entire syllabus. One night. 📚', lt);
+}
+
+/* ---------- timeline ---------- */
+const SC = [
+  { a: 0, b: 2.4, f: sHook },
+  { a: 2.4, b: 3.2, f: sExpCard, tr: 'circle', td: 0.25 },
+  { a: 3.2, b: 5.2, f: sE1, tr: 'up', td: 0.25 },
+  { a: 5.2, b: 7.2, f: sE2, tr: 'push' },
+  { a: 7.2, b: 9.2, f: sE3, tr: 'push' },
+  { a: 9.2, b: 10.0, f: sRealCard },
+  { a: 10.0, b: 12.6, f: sR1 },
+  { a: 12.6, b: 15.2, f: sR2, tr: 'push' },
+  { a: 15.2, b: 17.6, f: sR3, tr: 'push' },
+  { a: 17.6, b: 20.2, f: sR4, tr: 'push' },
+  { a: 20.2, b: 23, f: sEnd, tr: 'fade', td: 0.35 },
+];
+startReel(SC, 23);
+</script>
+</body>
+</html>

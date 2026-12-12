@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Be kind to small things (plant twist story)</title>
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; height: 100vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/font-fallback.js"></script>
+<script src="../../lib/kit.js"></script>
+<script>
+'use strict';
+// "Be kind to small things": a nearly wordless three-beat story (24 s, loops back into Day 1).
+//   0.0 - 2.7   Day 1: the blob waters a tiny sprout
+//   2.7 - 7.1   day counter ticks (water on every tick, at 3.0, 3.5 ... 6.5), rain on two of them
+//   7.1 - 10.4  Day 100: the plant shoots up, lands at 9.0, opens its eyes at 9.1
+//  10.4 - 13.2  one day the blob has nothing left
+//  13.2 - 18.0  twist: the plant picks up the can (lift 14.05), waters the blob (15.0), sprout blooms (16.5)
+//  18.0 - 23.0  end line "Be kind to small things"
+//  23.0 - 24.0  fade back to the first frame
+// Times in audio.js are copied from here.
+
+const DUR = 24, GROUND = 1385;
+const BXP = 250, BYP = 1410, BS = 0.9;      // blob feet + scale
+const PX = 740, POTB = 1400;                // pot centre x, pot base y
+const U0 = 0.72;                            // resting sun position on its arc
+
+/* ---------- colour helpers ---------- */
+const mixA = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
+const css = a => `rgb(${a.map(Math.round).join(',')})`;
+const SKY = {
+  day: [hex('#8FD3FF'), hex('#FFF3D6')], night: [hex('#1d1848'), hex('#4a3c96')],
+  dull: [hex('#7f8aa8'), hex('#bcc3d4')], warm: [hex('#FFA978'), hex('#FFEFB0')],
+};
+
+/* ---------- set ---------- */
+function cloud(x, y, s, a) {
+  ctx.fillStyle = `rgba(255,255,255,${a})`;
+  ctx.beginPath(); ctx.arc(x, y, 46 * s, 0, 7); ctx.arc(x + 56 * s, y - 20 * s, 58 * s, 0, 7); ctx.arc(x + 122 * s, y, 44 * s, 0, 7); ctx.fill();
+  rr(x - 40 * s, y - 4 * s, 200 * s, 48 * s, 24 * s); ctx.fill();
+}
+function sunPos(u) { return [lerp(-140, 1220, u), 1010 - Math.sin(Math.PI * u) * 340]; }
+function bgGarden(o) {
+  const { gt = 0, night = 0, dull = 0, warm = 0, sunU = U0, rays = 0 } = o;
+  let top = mixA(SKY.day[0], SKY.night[0], night), bot = mixA(SKY.day[1], SKY.night[1], night);
+  top = mixA(top, SKY.dull[0], dull); bot = mixA(bot, SKY.dull[1], dull);
+  top = mixA(top, SKY.warm[0], warm); bot = mixA(bot, SKY.warm[1], warm);
+  const g = ctx.createLinearGradient(0, 0, 0, GROUND); g.addColorStop(0, css(top)); g.addColorStop(1, css(bot));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, GROUND);
+  // stars
+  if (night > 0.05) for (let i = 0; i < 16; i++) star4(60 + rnd(i + 2) * 960, 300 + rnd(i + 31) * 620, 6 + rnd(i + 44) * 9, 0, '#fff', night * (0.4 + 0.6 * Math.abs(Math.sin(gt * 2.4 + i * 1.7))));
+  // sun
+  const [sx, sy] = sunPos(sunU);
+  if (rays > 0) {
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(gt * 0.35); ctx.fillStyle = `rgba(255,255,255,${0.22 * rays})`;
+    for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 1500, i * Math.PI / 6, i * Math.PI / 6 + Math.PI / 12); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+  }
+  const sg = ctx.createRadialGradient(sx, sy, 40, sx, sy, 260); sg.addColorStop(0, 'rgba(255,246,190,0.75)'); sg.addColorStop(1, 'rgba(255,246,190,0)');
+  ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 260, 0, 7); ctx.fill();
+  ctx.fillStyle = css(mixA(hex('#FFD23F'), hex('#FFF1B8'), dull)); ctx.beginPath(); ctx.arc(sx, sy, 84 + Math.sin(gt * 3) * 3, 0, 7); ctx.fill();
+  // clouds: 1500 px in 24 s so the loop is seamless
+  const ca = lerp(0.85, 0.3, night);
+  for (let i = 0; i < 3; i++) cloud(((i * 520 + 200 + gt * 62.5) % 1500) - 250, 610 + i * 120 + (i === 1 ? -40 : 0), 0.8 + i * 0.14, ca);
+  // hills
+  const hill = (base, amp, wl, ph, col) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, GROUND);
+    for (let x = 0; x <= W; x += 20) ctx.lineTo(x, base + Math.sin(x / wl + ph) * amp + Math.sin(x / (wl * 0.37) + ph) * amp * 0.25);
+    ctx.lineTo(W, GROUND); ctx.closePath(); ctx.fill();
+  };
+  hill(1215, 50, 210, 0.6, '#B5E8B0'); hill(1300, 34, 150, 2.2, '#8EDB97');
+  // ground
+  ctx.fillStyle = '#6CCB7B'; ctx.fillRect(0, GROUND, W, H - GROUND);
+  ctx.fillStyle = '#5BBB6C'; ctx.fillRect(0, GROUND + 150, W, H - GROUND - 150);
+  ctx.fillStyle = INK; ctx.fillRect(0, GROUND - 3, W, 6);
+  ctx.strokeStyle = '#3FA858'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  for (let i = 0; i < 12; i++) {
+    const x = 40 + rnd(i + 61) * 1000, y = GROUND + 50 + rnd(i + 71) * 330, sw = Math.sin(gt * 2 * Math.PI / 4 + i) * 5;
+    ctx.beginPath(); ctx.moveTo(x - 14, y); ctx.lineTo(x - 20 + sw, y - 26); ctx.moveTo(x, y); ctx.lineTo(x + sw, y - 34); ctx.moveTo(x + 14, y); ctx.lineTo(x + 20 + sw, y - 26); ctx.stroke();
+  }
+  for (let i = 0; i < 5; i++) {                       // tiny background daisies
+    const x = 70 + rnd(i + 91) * 940, y = GROUND + 40 + rnd(i + 95) * 90;
+    ctx.fillStyle = '#fff'; for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(x + Math.cos(k * 1.257) * 9, y + Math.sin(k * 1.257) * 9, 7, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#FFD23F'; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill();
+  }
+  // tint the whole set for night / grey weather (characters are drawn after, so they stay bright)
+  if (night > 0) { ctx.fillStyle = `rgba(24,20,66,${night * 0.5})`; ctx.fillRect(0, 1100, W, H - 1100); }
+  if (dull > 0) { ctx.fillStyle = `rgba(110,118,146,${dull * 0.4})`; ctx.fillRect(0, 1100, W, H - 1100); }
+  // butterfly (period divides 24 s)
+  const ba = (1 - night) * (1 - dull);
+  if (ba > 0.05) {
+    const bx = 650 + Math.sin(gt * 2 * Math.PI / 12) * 290, by = 900 + Math.sin(gt * 2 * Math.PI / 6) * 70 + Math.sin(gt * 2 * Math.PI / 1.5) * 14;
+    const fl = Math.abs(Math.sin(gt * 2 * Math.PI * 4));
+    ctx.save(); ctx.globalAlpha = ba; ctx.translate(bx, by); ctx.rotate(Math.cos(gt * 2 * Math.PI / 12) * 0.4);
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * (4 + 15 * fl), -6, 3 + 15 * fl, 20, sd * 0.35, 0, 7); fillStroke('#FF9CC8', 5); }
+    ctx.fillStyle = INK; rr(-4, -16, 8, 30, 4); ctx.fill();
+    ctx.restore();
+  }
+}
+function rain(gt, a) {
+  if (a <= 0) return;
+  ctx.strokeStyle = `rgba(255,255,255,${0.75 * a})`; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  for (let i = 0; i < 46; i++) {
+    const p = (gt * (1.5 + rnd(i + 3) * 0.7) + rnd(i + 17)) % 1, x = rnd(i + 5) * 1300 - 100 - p * 150, y = 180 + p * 1500;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 9, y + 58); ctx.stroke();
+  }
+  for (let i = 0; i < 9; i++) {                       // splashes on the ground
+    const p = (gt * 2.2 + rnd(i + 7)) % 1, x = 60 + rnd(i + 23 + Math.floor(gt * 2.2 + rnd(i + 7)) * 3) * 960, y = GROUND + 30 + rnd(i + 9) * 240;
+    ctx.strokeStyle = `rgba(255,255,255,${(1 - p) * 0.8 * a})`; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.ellipse(x, y, 8 + p * 30, 3 + p * 9, 0, 0, 7); ctx.stroke();
+  }
+}
+
+/* ---------- the plant ---------- */
+function leaf(x, y, ang, len, col = '#5AD06E') {
+  if (len < 2) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(len * 0.25, -len * 0.42, len * 0.8, -len * 0.36, len, 0); ctx.bezierCurveTo(len * 0.8, len * 0.36, len * 0.25, len * 0.42, 0, 0); ctx.closePath();
+  fillStroke(col, len > 70 ? 7 : 6);
+  ctx.strokeStyle = '#3FAE58'; ctx.lineWidth = len > 70 ? 6 : 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(len * 0.12, 0); ctx.lineTo(len * 0.78, 0); ctx.stroke();
+  ctx.restore();
+}
+// geometry of the stem for a growth state: g = small-plant growth 0..1, G = giant growth 0..1
+function plantGeom(o) {
+  const { g = 0, G = 0, bend = 0 } = o;
+  const ps = lerp(1, 1.3, G), potTop = POTB - 110 * ps;
+  const h = lerp(26, 190, g) + G * 300;
+  const base = [PX, potTop + 6], tip = [PX + bend, potTop - h], ctl = [PX + bend * 0.1, potTop - h * 0.55];
+  const pt = u => { const q = 1 - u; return [q * q * base[0] + 2 * q * u * ctl[0] + u * u * tip[0], q * q * base[1] + 2 * q * u * ctl[1] + u * u * tip[1]]; };
+  const head = [tip[0] + bend * 0.12, tip[1] - 46];
+  return { ps, potTop, h, base, tip, ctl, pt, head, w: lerp(10, 16, g) + G * 36, sh: pt(0.66) };
+}
+function plantArm(geo, hand, side = -1) {
+  const s = geo.sh, sx = s[0] + side * geo.w * 0.3;
+  limb(sx, s[1], hand[0], hand[1], 20, '#3FAE58', lerp(sx, hand[0], 0.8), s[1] - 70);
+  leaf(lerp(sx, hand[0], 0.5) + side * 6, Math.min(s[1], hand[1]) - 22 + Math.abs(hand[1] - s[1]) * 0.12, side < 0 ? Math.PI + 0.9 : -0.9, 52);
+  ctx.beginPath(); ctx.arc(hand[0], hand[1], 24, 0, 7); fillStroke('#5AD06E', 7);
+}
+function plantRest(geo, side, grow = 1) {                // where an idle vine arm hangs
+  const s = geo.sh; return [lerp(s[0], s[0] + side * 190, grow), lerp(s[1], s[1] + 150, grow)];
+}
+function plantFace(x, y, sc, mood, lx, ly, blink) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.lineCap = 'round';
+  ctx.fillStyle = 'rgba(255,110,150,0.5)'; ctx.beginPath(); ctx.ellipse(-62, 22, 20, 12, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(62, 22, 20, 12, 0, 0, 7); ctx.fill();
+  for (const sd of [-1, 1]) {
+    const ex = sd * 38, ey = -6;
+    if (mood === 'happy' || blink) { ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(ex - 17, ey + (blink && mood !== 'happy' ? 0 : 7)); ctx.quadraticCurveTo(ex, ey + (blink && mood !== 'happy' ? 12 : -18), ex + 17, ey + (blink && mood !== 'happy' ? 0 : 7)); ctx.stroke(); }
+    else {
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(ex + lx, ey + ly, 14, 19, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex + lx - 4, ey + ly - 7, 5.5, 0, 7); ctx.fill();
+      if (mood === 'worry') { ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(ex - sd * 16, ey - 46); ctx.lineTo(ex + sd * 18, ey - 34); ctx.stroke(); }
+    }
+  }
+  ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  if (mood === 'worry') { ctx.fillStyle = '#5a1f3a'; ctx.beginPath(); ctx.ellipse(lx * 0.5, 38, 9, 11, 0, 0, 7); ctx.fill(); }
+  else if (mood === 'happy') { ctx.beginPath(); ctx.moveTo(-22, 26); ctx.quadraticCurveTo(0, 30, 22, 26); ctx.bezierCurveTo(22, 62, -22, 62, -22, 26); ctx.closePath(); fillStroke('#5a1f3a', 6); }
+  else { ctx.beginPath(); ctx.moveTo(-18, 30); ctx.quadraticCurveTo(0, 50, 18, 30); ctx.stroke(); }
+  ctx.restore();
+}
+function plant(o) {
+  const { g = 0, G = 0, face = 0, mood = 'open', lookX = 0, lookY = 0, blink = false, wig = 0 } = o;
+  const geo = plantGeom(o), { ps, potTop, pt, tip, w } = geo;
+  // pot
+  shadowBlob(PX, POTB + 6, 120 * ps, 0.18);
+  ctx.beginPath(); ctx.moveTo(PX - 78 * ps, potTop + 20 * ps); ctx.lineTo(PX + 78 * ps, potTop + 20 * ps); ctx.lineTo(PX + 58 * ps, POTB); ctx.quadraticCurveTo(PX, POTB + 10, PX - 58 * ps, POTB); ctx.closePath(); fillStroke('#E97F52', 7);
+  ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(PX - 60 * ps, potTop, 26 * ps, 200); ctx.restore();
+  rr(PX - 92 * ps, potTop - 6 * ps, 184 * ps, 34 * ps, 14); fillStroke('#FF9A6B', 7);
+  ctx.beginPath(); ctx.ellipse(PX, potTop - 4 * ps, 70 * ps, 12 * ps, 0, 0, 7); fillStroke('#7a4b3a', 6);
+  // stem
+  ctx.lineCap = 'round';
+  for (const [lw, col] of [[w + 13, INK], [w, '#3FAE58']]) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(geo.base[0], geo.base[1]); ctx.quadraticCurveTo(geo.ctl[0], geo.ctl[1], tip[0], tip[1]); ctx.stroke(); }
+  // side leaves
+  const US = [0.24, 0.42, 0.58, 0.8];
+  US.forEach((u, k) => {
+    const app = clamp((g - (k + 0.6) / 5) * 7), sd = k % 2 ? 1 : -1, p = pt(u);
+    const len = lerp(34, 62, g) * (1 + G * (k === 3 ? 1.0 : 1.9)) * eBack(app);
+    leaf(p[0] + sd * w * 0.3, p[1], (sd > 0 ? -0.45 : Math.PI + 0.45) + Math.sin(wig + k * 1.3) * 0.09, len);
+  });
+  // tip: two sprout leaves, or the head with the same two leaves as a crown
+  const hs = eBack(clamp(face)), tl = lerp(22, 36, g) * (1 + G * 0.7);
+  const cx = lerp(tip[0], geo.head[0], hs), cy = lerp(tip[1], geo.head[1] - 100, hs);
+  if (hs > 0.01) {
+    ctx.beginPath(); ctx.arc(geo.head[0], geo.head[1], 106 * hs, 0, 7); ctx.fillStyle = '#6FD483'; ctx.fill();
+    ctx.save(); ctx.clip(); ctx.fillStyle = '#93EBA3'; ctx.beginPath(); ctx.arc(geo.head[0] - 12 * hs, geo.head[1] - 14 * hs, 100 * hs, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.ellipse(geo.head[0] - 52 * hs, geo.head[1] - 62 * hs, 24 * hs, 12 * hs, -0.7, 0, 7); ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.arc(geo.head[0], geo.head[1], 106 * hs, 0, 7); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.stroke();
+    plantFace(geo.head[0], geo.head[1], hs, mood, lookX, lookY, blink);
+  }
+  leaf(cx, cy + 4, -0.5 + Math.sin(wig) * 0.12, tl); leaf(cx, cy + 4, Math.PI + 0.5 + Math.sin(wig) * 0.12, tl);
+  return geo;
+}
+
+/* ---------- props ---------- */
+// Watering can drawn from its handle grip (hx, hy). dir 1 = spout to the right. rot > 0 dips the spout. Returns the spout tip.
+function wcan(hx, hy, rot, dir = 1, sc = 0.8) {
+  ctx.save(); ctx.translate(hx, hy); ctx.scale(dir, 1); ctx.rotate(rot); ctx.scale(sc, sc); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  for (const [lw, col] of [[30, INK], [16, '#4F86E8']]) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.ellipse(34, 0, 36, 38, 0, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(132, -8); ctx.lineTo(198, -66); ctx.lineTo(214, -48); ctx.lineTo(136, 34); ctx.closePath(); fillStroke('#4F86E8', 7);
+  rr(30, -52, 112, 104, 20); fillStroke('#6FA8FF', 7);
+  ctx.save(); rr(30, -52, 112, 104, 20); ctx.clip(); ctx.fillStyle = '#4F86E8'; ctx.fillRect(30, 22, 112, 40); ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(44, -52, 16, 74); ctx.restore();
+  rr(30, -52, 112, 104, 20); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.save(); ctx.translate(208, -58); ctx.rotate(-0.85); ctx.beginPath(); ctx.ellipse(0, 0, 13, 27, 0, 0, 7); fillStroke('#FFD23F', 6); ctx.restore();
+  ctx.restore();
+  const lx = 216 * sc, ly = -62 * sc, c = Math.cos(rot), s = Math.sin(rot);
+  return [hx + dir * (lx * c - ly * s), hy + lx * s + ly * c];
+}
+// Stream of drops from (x0,y0) to around (x1,y1). Only drops launched between tA and tB exist.
+function water(lt, tA, tB, x0, y0, x1, y1, o = {}) {
+  const { n = 8, rate = 1.8, spread = 30, seed = 0, r = 10, lift = 22 } = o;
+  for (let i = 0; i < n; i++) {
+    const p = ((lt * rate + i / n) % 1 + 1) % 1, launch = lt - p / rate;
+    if (launch < tA || launch > tB) continue;
+    const cyc = Math.floor(lt * rate + i / n), sx = (rnd(i * 7 + seed + cyc * 13) - 0.5) * spread;
+    const x = lerp(x0, x1 + sx, p), y = lerp(y0, y1, p * p) - Math.sin(Math.PI * p) * lift;
+    ctx.beginPath(); ctx.arc(x, y, r * (0.8 + 0.3 * rnd(i + seed)), 0, 7); fillStroke('#8AD8FF', 4);
+    if (p > 0.86) { ctx.strokeStyle = '#8AD8FF'; ctx.lineWidth = 6; ctx.lineCap = 'round'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + sd * 12, y + 4); ctx.lineTo(x + sd * (22 + (p - 0.86) * 90), y - 10 - (p - 0.86) * 60); ctx.stroke(); } }
+  }
+}
+function daySticker(label, pulse, sc) {
+  if (sc <= 0.01) return;
+  ctx.save(); ctx.translate(236, 738); ctx.rotate(-0.06); ctx.scale(sc * 0.95, sc * 0.95);
+  const w = label.length > 2 ? 350 : 310;
+  ctx.fillStyle = INK; rr(-w / 2, -66 + 10, w, 132, 30); ctx.fill();
+  rr(-w / 2, -66, w, 132, 30); fillStroke('#2f2a52', 7);
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  setFont(44); ctx.fillStyle = '#b9b4e6'; ctx.fillText('DAY', -w / 2 + 30, 6);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#8CFFB5';
+  ctx.save(); ctx.translate(w / 2 - (w - 140) / 2 - 22, 4 - (1 - pulse) * 26); ctx.scale(1, 0.55 + 0.45 * pulse); setFont(88); ctx.fillText(label, 0, 0); ctx.restore();
+  ctx.restore();
+}
+function umbrella(hx, hy, sc) {
+  if (sc <= 0.01) return;
+  const cx = hx + 175, cy = hy - 235;
+  ctx.save(); ctx.translate(hx, hy); ctx.scale(sc, sc); ctx.translate(-hx, -hy);
+  limb(hx, hy + 10, cx, cy, 10, '#8a6f62');
+  ctx.beginPath(); ctx.moveTo(cx - 180, cy + 30); ctx.bezierCurveTo(cx - 160, cy - 140, cx + 160, cy - 140, cx + 180, cy + 30);
+  for (let k = 3; k >= 0; k--) ctx.quadraticCurveTo(cx - 180 + (k + 0.5) * 90, cy - 10, cx - 180 + k * 90, cy + 30);
+  ctx.closePath(); fillStroke('#FF4D5E', 7);
+  ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx, cy - 98); ctx.quadraticCurveTo(cx - 50, cy - 56, cx - 90, cy + 28); ctx.moveTo(cx, cy - 98); ctx.quadraticCurveTo(cx + 50, cy - 56, cx + 90, cy + 28); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy - 102, 12, 0, 7); fillStroke('#FFD23F', 6);
+  ctx.restore();
+}
+function flower(x, y, sc, rot) {
+  if (sc <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc);
+  for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.arc(Math.cos(k * Math.PI / 3) * 34, Math.sin(k * Math.PI / 3) * 34, 27, 0, 7); fillStroke('#FF8FB1', 7); }
+  for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.arc(Math.cos(k * Math.PI / 3) * 30, Math.sin(k * Math.PI / 3) * 30, 22, 0, 7); ctx.fillStyle = '#FF8FB1'; ctx.fill(); }
+  ctx.beginPath(); ctx.arc(0, 0, 23, 0, 7); fillStroke('#FFD23F', 7);
+  ctx.restore();
+}
+// caption that pops in at t0 and shrinks away just before t1
+function cap(text, lt, t0, t1 = 1e9, o = {}) {
+  if (lt < t0 || lt >= t1) return;
+  caption(text, lt, t0, Object.assign({ scale: pop(lt, t0, 0.28) * (1 - eIn(prog(lt, t1 - 0.13, t1))) }, o));
+}
+const blobHand = (a, by = BYP, sy = 1, bx = BXP) => [bx + BS * (134 + Math.cos(a) * 72), by - BS * sy * (150 + Math.sin(a) * 72)];
+const CAN_A = [570, 1352], CAN_B = [505, 872];          // can on the ground (spout left) / held above the blob
+
+/* ---------- part 1: Day 1 -> Day 100 (0 to 10.4 s, one continuous shot) ---------- */
+const TICK0 = 3.0, TICKS = 8, DAYS = [2, 3, 5, 8, 13, 21, 34, 55];
+function sEarly(tt, gt = tt) {
+  const b = tt - 7.1;                                     // time inside the "it got big" beat
+  const k = clamp(Math.floor((tt - TICK0) / 0.5) + 1, 0, TICKS), since = k ? tt - (TICK0 + (k - 1) * 0.5) : 9;
+  // sky: one sun arc per tick
+  let sunU = U0;
+  if (tt > 2.7) {
+    if (tt < TICK0) sunU = lerp(U0, 1, (tt - 2.7) / 0.3);
+    else { const f = ((tt - TICK0) / 0.5) % 1; sunU = k < TICKS ? f : Math.min(f + (tt >= TICK0 + TICKS * 0.5 ? 1 : 0), U0); }
+  }
+  const night = clamp(1 - Math.sin(Math.PI * sunU) * 2.2) * 0.4;   // gentle dusk between days (a full-dark pulse twice a second was harsh)
+  const wet = prog(tt, 4.9, 5.1) * (1 - prog(tt, 6.0, 6.2));   // rain on ticks 5 and 6
+  // growth
+  let g = 0.04 + 0.06 * eBack(prog(tt, 1.3, 1.6));
+  if (k) g = lerp(0.1 + 0.9 * (k - 1) / TICKS, 0.1 + 0.9 * k / TICKS, eBack(prog(since, 0.2, 0.42)));
+  const G = eInOut(prog(b, 0.3, 1.9)), growing = b > 0.3 && b < 1.9;
+  const face = prog(b, 1.95, 2.3);
+  // can tilt
+  let tilt = eInOut(prog(tt, 0.4, 0.7)) * (1 - eInOut(prog(tt, 2.05, 2.35)));
+  if (k && b < 0.3) tilt = eOut(prog(since, 0, 0.1)) * (1 - eInOut(prog(since, 0.3, 0.44)));
+  const shock = b >= 0.3, joy = b >= 2.1;
+  const fr = Math.floor(tt * 30), shA = growing ? 9 * Math.sin(Math.PI * prog(b, 0.3, 1.9)) : 0;
+
+  const Z = lerp(1.2, 1, G);                              // camera: close on the sprout, pulls back as it shoots up
+  ctx.save(); ctx.translate((rnd(fr) - 0.5) * 2 * shA, (rnd(fr + 9) - 0.5) * 2 * shA);
+  ctx.translate(180, 1400); ctx.scale(Z, Z); ctx.translate(-180, -1400);   // pivot near the blob so its arm stays inside x > 60
+  bgGarden({ gt, night, dull: wet * 0.8, sunU });
+  const geo = plant({ g, G, face, mood: 'happy', wig: gt * 2 * Math.PI / 3 + (growing ? tt * 30 : 0), bend: Math.sin(gt * 2 * Math.PI / 4) * (6 + G * 12) + (growing ? Math.sin(tt * 34) * 10 : 0) });
+  if (G > 0.6) { const ag = eOut(prog(G, 0.6, 1)); plantArm(geo, plantRest(geo, 1, ag), 1); plantArm(geo, plantRest(geo, -1, ag), -1); }
+  // dust + sparkles at the pot while it grows
+  if (growing) for (let i = 0; i < 6; i++) { const p = (b * 2.4 + i / 6) % 1, sd = i % 2 ? 1 : -1; ctx.fillStyle = `rgba(255,255,255,${(1 - p) * 0.85})`; ctx.beginPath(); ctx.arc(PX + sd * (90 + p * 130), POTB - 10 - p * 60, 14 + p * 26, 0, 7); ctx.fill(); }
+  // growth pop ring
+  const ringT = k ? since - 0.22 : tt - 1.32;
+  if (ringT > 0 && ringT < 0.4 && b < 0.3) for (let i = 0; i < 6; i++) { const a = i * 1.05 + k, rad = 40 + g * 90 + ringT * 220; star4(PX + Math.cos(a) * rad, geo.tip[1] + geo.h * 0.4 + Math.sin(a) * rad * 0.8, 22 * Math.sin(prog(ringT, 0, 0.4) * Math.PI), a, i % 2 ? '#fff' : '#FFD23F'); }
+
+  // blob
+  const j1 = prog(b, 2.15, 2.6), j2 = prog(b, 2.6, 2.95), jump = 4 * j1 * (1 - j1) * 110 + 4 * j2 * (1 - j2) * 50;
+  const land = Math.max(0, 1 - Math.abs(b - 2.6) / 0.09, 1 - Math.abs(b - 2.95) / 0.08);
+  const armHold = 1.0 + tilt * 0.12, by = BYP - jump;
+  const sy = 1 + Math.sin(gt * 2 * Math.PI / 1.2) * 0.012 - land * 0.12 - (k && since < 0.12 ? 0.03 : 0), hand = blobHand(armHold, BYP, sy);
+  const dropP = prog(b, 0.3, 0.72);
+  const um = eBack(prog(tt, 4.9, 5.15)) * (1 - eIn(prog(tt, 6.0, 6.2)));
+  const lHand = [BXP - BS * (134 + Math.cos(1.25) * 72), BYP - BS * (150 + Math.sin(1.25) * 72)];
+  shadowBlob(BXP, BYP + 20, 140 - jump * 0.4, 0.18);
+  umbrella(lHand[0], lHand[1], um);
+  drawBlob({
+    x: BXP, y: by, s: BS, sy, sx: 1 + land * 0.1, rot: shock && !joy ? -0.07 : 0,
+    eyes: joy ? 'sparkle' : shock ? 'wide' : (tilt > 0.5 || um > 0.5 ? 'happy' : 'open'), mouth: joy ? 'open' : shock ? 'o' : (tilt > 0.5 ? 'open' : 'smile'),
+    lookX: shock ? 7 : 9, lookY: shock ? -9 : 4,
+    armL: joy ? 1.15 + Math.sin(tt * 14) * 0.25 : um > 0.05 ? lerp(-0.9, 1.25, clamp(um)) : shock ? 0.5 + Math.sin(tt * 30) * 0.15 : -0.9,
+    armR: joy ? 1.15 - Math.sin(tt * 14) * 0.25 : shock ? lerp(armHold, 0.5, dropP) + Math.sin(tt * 30) * 0.15 * dropP : armHold,
+    sprout: Math.sin(gt * 2 * Math.PI / 2) * 0.18 + (shock && !joy ? -0.3 : 0),
+  });
+  // watering can: in the hand, then dropped (it flips in the air and lands facing the other way)
+  let tip;
+  if (!shock) {
+    tip = wcan(hand[0], hand[1], lerp(-0.15, 0.4, tilt), 1);
+    ctx.beginPath(); ctx.arc(hand[0], hand[1], 20, 0, 7); fillStroke('#7FE0C3', 7);
+  } else {
+    const bnc = 4 * prog(b, 0.72, 0.98) * (1 - prog(b, 0.72, 0.98)) * 46;
+    const cx = lerp(hand[0], CAN_A[0], dropP), cy = lerp(hand[1], CAN_A[1], dropP * dropP) - Math.sin(Math.PI * dropP) * 120 - bnc;
+    let dir = lerp(1, -1, eInOut(dropP)); if (Math.abs(dir) < 0.08) dir = dir < 0 ? -0.08 : 0.08;
+    wcan(cx, cy, lerp(-0.15, 0, dropP) - Math.sin(Math.PI * dropP) * 0.9, dir);
+  }
+  // water
+  if (tip) {
+    const ty = geo.potTop - 8;
+    water(tt, 0.7, 2.0, tip[0], tip[1], PX - 6, ty, { seed: 1 });
+    for (let i = 0; i < TICKS; i++) { const T = TICK0 + i * 0.5; water(tt, T + 0.07, T + 0.3, tip[0], tip[1], PX - 6, ty, { seed: 5 + i, rate: 3, n: 6, lift: 14 }); }
+  }
+  // hearts from the blob on day 1
+  for (let i = 0; i < 2; i++) { const u = prog(tt, 1.45 + i * 0.3, 2.5 + i * 0.3); if (u > 0 && u < 1) emoji('💚', BXP - 90 + i * 150 + Math.sin(u * 6 + i) * 20, 1090 - u * 170, 54 + u * 16, Math.sin(u * 5) * 0.2, Math.sin(Math.min(1, u * 1.2) * Math.PI)); }
+  // leaves popping while it shoots up
+  if (growing) for (let i = 0; i < 8; i++) { const u = prog(b, 0.4 + i * 0.17, 0.95 + i * 0.17); if (u > 0 && u < 1) star4(PX + (i % 2 ? 1 : -1) * (120 + u * 120), geo.tip[1] + 60 + (i % 3) * 70 - u * 40, 30 * Math.sin(u * Math.PI), u * 3 + i, i % 2 ? '#fff' : '#FFD23F'); }
+  if (joy) for (let i = 0; i < 7; i++) { const a = i * 0.9 + 0.3, p = prog(b, 2.1, 2.8); star4(geo.head[0] + Math.cos(a) * (150 + p * 70), geo.head[1] + Math.sin(a) * (150 + p * 50), 24 * Math.sin(Math.min(1, p * 1.15) * Math.PI) + 8 * Math.abs(Math.sin(tt * 6 + i)), tt * 2 + i, i % 2 ? '#fff' : '#FFE27A'); }
+  rain(gt, wet);
+  ctx.restore();
+
+  // day counter
+  let label = '1', pulse = 1;
+  if (k) { label = String(DAYS[k - 1]); pulse = eBack(prog(since, 0, 0.16)); }
+  if (b > 0.2) { const v = Math.round(lerp(55, 100, eInOut(prog(b, 0.2, 1.9)))); label = String(v); pulse = v >= 100 ? 1 + 0.07 * Math.abs(Math.sin(tt * 9)) * (1 - prog(b, 1.9, 2.6)) : 1; }
+  daySticker(label, pulse, pop(tt, 0.15, 0.3));
+
+  cap('I watered a tiny sprout 🌱', tt, 0.05, 2.9, { size: 58 });
+  cap('Every single day 💧', tt, 2.95, 4.9, { size: 60 });
+  cap('Even in the rain ☔', tt, 4.95, 6.15, { size: 60 });
+  cap('And it kept growing…', tt, 6.2, 8.2, { size: 60 });
+  cap('Day 100: okay, it got BIG 😳', tt, 8.25, 99, { size: 56 });
+}
+
+/* ---------- part 2: nothing left -> the plant waters the blob -> end line (10.4 to 23 s) ---------- */
+function sLate(tt, gt = tt + 10.4) {
+  const w = tt - 2.8, e = tt - 7.6;                       // time inside the twist / inside the ending
+  const warmP = eInOut(prog(w, 1.8, 4.0));
+  const night = lerp(0.55, 0, warmP), dull = lerp(0.35, 0, warmP);
+  const lean = eInOut(prog(tt, 1.0, 1.5)) * (1 - eInOut(prog(e, 0, 0.8)));
+  const dance = prog(e, 0.5, 1.2);
+  const mood = tt < 1.0 ? 'open' : w < 1.8 ? 'worry' : 'happy';
+  bgGarden({ gt, night, dull, warm: warmP, sunU: U0, rays: warmP });
+  const geo = plant({ g: 1, G: 1, face: 1, mood, lookX: -7 * lean, lookY: 7 * lean, blink: tt > 0.55 && tt < 0.68, wig: gt * 2 * Math.PI / 3 + dance * e * 3,
+    bend: Math.sin(gt * 2 * Math.PI / 4) * 14 * (1 - lean) - 78 * lean + dance * Math.sin(e * 5) * 34 });
+  plantArm(geo, e > 0.8 ? [geo.sh[0] + 190 + Math.sin(e * 10) * 30, geo.sh[1] - 60 - Math.abs(Math.sin(e * 10)) * 50 * dance + (1 - dance) * 210] : plantRest(geo, 1), 1);
+  if (tt > 1.2 && w < 0.25) bigText('?', 925, 660, { size: 120, fill: '#FFD23F', lw: 16, shadow: 9, rot: 0.15 + Math.sin(tt * 5) * 0.06, scale: pop(tt, 1.2, 0.25) * (1 - prog(w, 0.1, 0.25)) });
+
+  // blob
+  const up = eInOut(prog(w, 2.0, 3.1)), bloomT = 3.3, bloom = w >= bloomT;
+  const j = prog(w, 3.3, 3.85), jump = 4 * j * (1 - j) * 95 + (e > 0 ? Math.abs(Math.sin(e * 5)) * 30 : 0);
+  const land = Math.max(0, 1 - Math.abs(w - 3.85) / 0.09);
+  const sy = lerp(0.92, 1, up) + Math.sin(gt * 2 * Math.PI / 1.2) * 0.012 - land * 0.12 + (bloom && w < 3.4 ? 0.06 : 0);
+  const sprout = lerp(1.3, 0, up) + Math.sin(gt * 2 * Math.PI / 2) * lerp(0.04, 0.14, up) + (w > 1.8 && w < 3.2 ? Math.sin(w * 30) * 0.05 : 0);
+  const by = BYP - jump, rot = e > 0 ? Math.sin(e * 5) * 0.05 : 0;
+  let eyes = 'tired', mouth = tt > 0.4 && tt < 1.1 ? 'o' : 'flat', lookX = 0, lookY = 5;
+  if (w > 0.85) { lookX = 7; lookY = lerp(5, -8, prog(w, 0.85, 1.6)); }
+  if (w >= 1.8) { eyes = 'wide'; mouth = 'o'; }
+  if (w >= 2.5) { eyes = 'calm'; mouth = 'smile'; }
+  if (bloom) { eyes = 'sparkle'; mouth = 'open'; }
+  if (e > 0.5) eyes = 'happy';
+  shadowBlob(BXP, BYP + 20, 140 - jump * 0.4, 0.18);
+  drawBlob({
+    x: BXP, y: by, s: BS, sy, sx: 1 + land * 0.1 + (1 - up) * 0.04, rot, eyes, mouth, lookX, lookY, legs: bloom, sit: !bloom,
+    armL: bloom ? 1.15 + Math.sin(tt * 12) * 0.22 : lerp(-1.15, -0.6, up), armR: bloom ? 1.15 - Math.sin(tt * 12) * 0.22 : lerp(-1.15, -0.6, up),
+    sprout, blush: lerp(0.25, 0.7, up),
+  });
+  const fsc = eBack(prog(w, bloomT, bloomT + 0.38)) * (1 + (e > 0 ? Math.sin(e * 10) * 0.03 : 0));
+  const fx = BXP + Math.sin(sprout + rot) * 62 * BS, fy = by - BS * sy * (297 + Math.cos(sprout) * 62);
+  flower(fx, fy, fsc, gt * 0.6);
+  // sigh
+  for (let i = 0; i < 2; i++) { const u = prog(tt, 0.45 + i * 0.14, 1.15 + i * 0.14); if (u > 0 && u < 1) { ctx.fillStyle = `rgba(255,255,255,${Math.sin(u * Math.PI) * 0.85})`; ctx.beginPath(); ctx.arc(BXP + 60 + u * 150 + i * 20, BYP - 120 - u * 40, 12 + u * 24, 0, 7); ctx.fill(); } }
+
+  // the can and the vine arm that takes it
+  const rest = plantRest(geo, -1), reach = eInOut(prog(w, 0.15, 0.7)), lift = eInOut(prog(w, 0.85, 1.6)), lower = eInOut(prog(e, 0.1, 0.9));
+  let hand = [lerp(rest[0], CAN_A[0], reach), lerp(rest[1], CAN_A[1], reach)];
+  if (lift > 0) { const q = 1 - lift, C = [640, 1010]; hand = [q * q * CAN_A[0] + 2 * q * lift * C[0] + lift * lift * CAN_B[0], q * q * CAN_A[1] + 2 * q * lift * C[1] + lift * lift * CAN_B[1]]; }
+  if (w > 1.6) hand = [CAN_B[0] + Math.sin(w * 3) * 6, CAN_B[1] + Math.sin(w * 4.2) * 5];
+  if (lower > 0) hand = [lerp(hand[0], 560, lower), lerp(hand[1], 1140 + Math.sin(e * 5) * 12 * dance, lower)];
+  const tiltC = 0.44 * eInOut(prog(w, 1.55, 1.8)) * (1 - eInOut(prog(w, 4.45, 4.75)));
+  const held = w >= 0.7;
+  const tip = held ? wcan(hand[0], hand[1], tiltC + (lift > 0 && lift < 1 ? Math.sin(lift * Math.PI) * -0.2 : 0), -1) : wcan(CAN_A[0], CAN_A[1], 0, -1);
+  plantArm(geo, hand, -1);
+  // last drips from the empty can
+  for (const t0 of [0.8, 1.75]) { const u = prog(tt, t0, t0 + 0.4); if (u > 0 && u < 1) { ctx.beginPath(); ctx.arc(tip[0] - 4, tip[1] + 10 + u * u * 70, 9 * (1 - u * 0.3), 0, 7); fillStroke('#8AD8FF', 4); } }
+  // the shower
+  water(w, 1.8, 4.4, tip[0], tip[1], BXP + 10, BYP - BS * 300, { n: 14, rate: 1.9, spread: 190, seed: 40, lift: 10 });
+  // glow + sparkles + hearts
+  if (w > 1.8) {
+    const p = prog(w, 1.8, 2.3) * (1 - prog(e, 3.6, 4.4) * 0);
+    for (let i = 0; i < 8; i++) { const a = i * 0.785 + gt * 0.5; star4(BXP + Math.cos(a) * 250, by - 170 + Math.sin(a) * 230, p * (10 + 16 * Math.abs(Math.sin(gt * 4 + i * 1.9))), gt + i, i % 2 ? '#fff' : '#FFE27A'); }
+  }
+  if (bloom) for (let i = 0; i < 10; i++) { const a = i * 0.628, p = prog(w, bloomT, bloomT + 0.6); star4(fx + Math.cos(a) * (60 + p * 190), fy + Math.sin(a) * (60 + p * 170), 34 * Math.sin(p * Math.PI), a + w, i % 2 ? '#fff' : '#FFD23F'); }
+  if (w > 3.5) ['💛', '💚', '💛', '💚', '💛'].forEach((ch, i) => {
+    const u = (((w - 3.5) * 0.5 + i / 5) % 1); if ((w - 3.5) * 0.5 + i / 5 < 1 && u < i / 5) return;
+    emoji(ch, 430 + i * 62 + Math.sin(u * 6 + i * 2) * 26, 1120 - u * 300, 50 + u * 22, Math.sin(u * 5 + i) * 0.25, Math.sin(Math.min(1, u * 1.1) * Math.PI) * 0.95);
+  });
+
+  daySticker('200', 1, 1 - eIn(prog(e, 0, 0.2)));
+  cap('One day, I had nothing left 😔', tt, 0.12, 2.8, { size: 56 });
+  cap('But my plant noticed 🌿', tt, 2.9, 4.5, { size: 60 });
+  cap('…and it watered ME 🥹', tt, 4.6, 7.8, { size: 60 });
+  if (e > 0.3) {
+    pill('Be kind to small things 🌱', W / 2, 478, { size: 64, maxW: 940, padX: 34, bg: '#FFD23F', scale: pop(e, 0.3, 0.32) * (1 + Math.sin(e * 5) * 0.012), rot: Math.sin(e * 2.5) * 0.012 });
+    pill('Send to someone who waters you 💛', W / 2, 1500, { size: 46, maxW: 940, padX: 28, padY: 20, scale: pop(e, 1.8, 0.3) * (1 + Math.sin(e * 7) * 0.02), rot: Math.sin(e * 4) * 0.015 });
+  }
+}
+
+/* ---------- timeline ---------- */
+const SC = [
+  { a: 0, b: 10.4, f: lt => sEarly(lt) },
+  { a: 10.4, b: 23, f: lt => sLate(lt), tr: 'fade', td: 0.45 },
+  { a: 23, b: 24, f: lt => sEarly(lt - 1, lt + 23), tr: 'fade', td: 0.75 },   // lands exactly on frame 0, so the reel loops
+];
+startReel(SC, DUR);
+</script>
+</body>
+</html>

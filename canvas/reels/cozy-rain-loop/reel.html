@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Cozy rain loop</title>
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; height: 100vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/font-fallback.js"></script>
+<script src="../../lib/kit.js"></script>
+<script>
+'use strict';
+// "POV: it is raining and you have nowhere to be": one 12-second scene that loops perfectly.
+// RULE FOR THIS FILE: every moving thing is driven by cyc() or fr(), whose periods are DUR / k with k a whole number,
+// so the frame at t = DUR is the frame at t = 0. Do not use raw `lt * speed` anywhere.
+// Render with: node render.js reels/cozy-rain-loop
+
+const DUR = 12, TAU = Math.PI * 2;
+let T = 0;
+const cyc = (k, ph = 0) => Math.sin(TAU * (k * T / DUR + ph));              // k whole cycles per loop
+const fr = (k, ph = 0) => { const x = k * T / DUR + ph; return x - Math.floor(x); };   // sawtooth 0..1, k times per loop
+const bump = (t0, d) => Math.max(0, 1 - Math.abs(T - t0) / d);              // one-off triangle pulse (zero at the loop point)
+
+const LIGHTNING = 7.0;   // the one distant flash (thunder in audio.js follows at 7.45)
+const flash = () => Math.max(bump(LIGHTNING + 0.05, 0.07), 0.6 * bump(LIGHTNING + 0.24, 0.12), 0.25 * bump(LIGHTNING + 0.5, 0.3));
+
+// the big window
+const WX = 110, WY = 625, WW = 860, WH = 415, SILL = WY + WH + 16;   // SILL = top of the window sill (1056)
+const P = ROOM.night;
+
+/* ---------- outside the window ---------- */
+const ANT_X = 815;        // antenna mast: stands on whatever roof is tallest at this x (clear of the window bars)
+let antTop = 0;
+function skyline(base, seed, col, hMin, hMax, lit) {
+  let x = WX - 20, i = 0;
+  while (x < WX + WW + 20) {
+    const w = 70 + rnd(seed + i * 3.1) * 80, h = hMin + rnd(seed + i * 7.7) * (hMax - hMin);
+    if (ANT_X >= x + 8 && ANT_X <= x + w - 8) antTop = Math.min(antTop, base - h);
+    ctx.fillStyle = col; ctx.fillRect(x, base - h, w, h + 4);
+    if (rnd(seed + i * 5.3) > 0.6) ctx.fillRect(x + w * 0.3, base - h - 26, w * 0.4, 30);       // roof box
+    if (lit) {
+      const cols = Math.floor((w - 16) / 24), rows = Math.floor((h - 14) / 30);
+      for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+        const s = seed + i * 31 + c * 7 + r * 13;
+        let on = rnd(s) > 0.56;
+        if (rnd(s + 0.5) < 0.3) on = cyc(1 + Math.floor(rnd(s + 0.7) * 3), rnd(s + 0.9)) > 0.1;   // some windows switch on and off
+        if (!on) continue;
+        if (x + 12 + c * 24 < WX + 6 || x + 24 + c * 24 > WX + WW - 6) continue;   // no slivers of a lit window at the glass edge
+        ctx.fillStyle = ['#FFD98A', '#FFB86B', '#A9DBFF'][Math.floor(rnd(s + 0.2) * 3)];
+        ctx.globalAlpha = 0.78 + 0.22 * cyc(4 + Math.floor(rnd(s + 0.3) * 6), rnd(s + 0.4));
+        ctx.fillRect(x + 12 + c * 24, base - h + 14 + r * 30, 12, 16);
+      }
+      ctx.globalAlpha = 1;
+    }
+    x += w + 6; i++;
+  }
+}
+function outside() {
+  ctx.save(); rr(WX, WY, WW, WH, 10); ctx.clip();
+  const g = ctx.createLinearGradient(0, WY, 0, WY + WH); g.addColorStop(0, '#0a0d2e'); g.addColorStop(0.7, '#232a6b'); g.addColorStop(1, '#4a3f8f');
+  ctx.fillStyle = g; ctx.fillRect(WX, WY, WW, WH);
+  // rain clouds drifting across exactly once per loop
+  for (let i = 0; i < 5; i++) {
+    const x = WX - 260 + fr(1, i / 5 + 0.07) * (WW + 520), y = WY + 30 + rnd(i + 2) * 70, s = 0.9 + rnd(i + 9) * 0.6;
+    ctx.fillStyle = i % 2 ? '#2b2f6e' : '#353a80';
+    ctx.beginPath(); ctx.arc(x, y, 46 * s, 0, 7); ctx.arc(x + 60 * s, y - 22 * s, 60 * s, 0, 7); ctx.arc(x + 130 * s, y, 46 * s, 0, 7); ctx.fill();
+    rr(x - 44 * s, y - 6 * s, 218 * s, 50 * s, 25 * s); ctx.fill();
+  }
+  const fl = flash();
+  if (fl > 0) { ctx.fillStyle = `rgba(205,215,255,${fl * 0.6})`; ctx.fillRect(WX, WY, WW, WH); }
+  antTop = WY + WH;
+  skyline(WY + WH, 11, '#1b2058', 150, 300, false);
+  skyline(WY + WH, 47, '#101238', 90, 235, true);
+  // antenna on the tallest roof at ANT_X, with a slow blinking light
+  const aY = antTop - 64;
+  ctx.strokeStyle = '#101238'; ctx.lineWidth = 6; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(ANT_X, antTop + 2); ctx.lineTo(ANT_X, aY); ctx.moveTo(ANT_X - 14, aY + 26); ctx.lineTo(ANT_X + 14, aY + 26); ctx.stroke();
+  const bl = fr(6) < 0.35 ? 1 : 0.15;
+  ctx.fillStyle = `rgba(255,90,110,${bl})`; ctx.beginPath(); ctx.arc(ANT_X, aY - 2, 9, 0, 7); ctx.fill();
+  if (bl > 0.5) { ctx.fillStyle = 'rgba(255,90,110,0.25)'; ctx.beginPath(); ctx.arc(ANT_X, aY - 2, 22, 0, 7); ctx.fill(); }
+  // falling rain: each streak falls a whole number of times per loop
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 90; i++) {
+    const far = i % 3 === 0, k = [12, 15, 18, 20, 24][Math.floor(rnd(i + 0.3) * 5)] * (far ? 0.5 : 1) | 0;
+    const p = fr(Math.max(6, k), rnd(i + 1.7)), len = far ? 34 : 54 + rnd(i + 4) * 40;
+    const y = WY - 110 + p * (WH + 220), x = WX - 20 + rnd(i + 8.1) * (WW + 120) - p * 90;
+    ctx.strokeStyle = `rgba(190,215,255,${far ? 0.3 : 0.42 + rnd(i + 6) * 0.25})`; ctx.lineWidth = far ? 3 : 4;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - len * 0.2, y + len); ctx.stroke();
+  }
+  // drops sliding down the glass in fits and starts
+  for (let i = 0; i < 16; i++) {
+    const k = 1 + (i % 2), p0 = fr(k, rnd(i + 21)), p = p0 - Math.sin(TAU * 4 * p0) / (TAU * 4) * 0.92;
+    const x = WX + 30 + rnd(i + 33) * (WW - 60) + Math.sin(p * 9 + i) * 6, y = WY - 30 + p * (WH + 60), r = 7 + rnd(i + 44) * 6;
+    const tg = ctx.createLinearGradient(0, y - 110, 0, y); tg.addColorStop(0, 'rgba(200,225,255,0)'); tg.addColorStop(1, 'rgba(200,225,255,0.35)');
+    ctx.strokeStyle = tg; ctx.lineWidth = r * 0.8; ctx.beginPath(); ctx.moveTo(x, y - 110); ctx.lineTo(x, y); ctx.stroke();
+    ctx.fillStyle = 'rgba(205,228,255,0.8)'; ctx.beginPath(); ctx.ellipse(x, y, r, r * 1.3, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.4, r * 0.28, 0, 7); ctx.fill();
+  }
+  // glass sheen
+  ctx.fillStyle = 'rgba(255,255,255,0.05)';
+  ctx.beginPath(); ctx.moveTo(WX + 80, WY); ctx.lineTo(WX + 250, WY); ctx.lineTo(WX + 40, WY + WH); ctx.lineTo(WX - 130, WY + WH); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(WX + 300, WY); ctx.lineTo(WX + 350, WY); ctx.lineTo(WX + 140, WY + WH); ctx.lineTo(WX + 90, WY + WH); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function windowFrame() {
+  rr(WX - 16, WY - 16, WW + 32, WH + 32, 22); fillStroke(P.frame, 7);
+  outside();
+  ctx.strokeStyle = INK; ctx.lineWidth = 20; ctx.lineCap = 'butt';
+  const bars = () => { ctx.beginPath(); for (const f of [1 / 3, 2 / 3]) { ctx.moveTo(WX + WW * f, WY); ctx.lineTo(WX + WW * f, WY + WH); } ctx.moveTo(WX, WY + WH * 0.36); ctx.lineTo(WX + WW, WY + WH * 0.36); ctx.stroke(); };
+  bars(); ctx.strokeStyle = P.frame; ctx.lineWidth = 10; bars();
+  rr(WX, WY, WW, WH, 10); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+  rr(WX - 40, SILL, WW + 80, 26, 10); fillStroke('#8a7be0', 7);
+}
+
+/* ---------- props ---------- */
+function fairyLights() {
+  const x0 = 84, x1 = 996, y0 = 598, sag = 44, N = 11;
+  const pt = u => [lerp(x0, x1, u), y0 + 4 * u * (1 - u) * sag + Math.sin(u * TAU * 3) * 5];
+  ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath();
+  for (let i = 0; i <= 40; i++) { const [x, y] = pt(i / 40); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.stroke();
+  const cols = ['#FFD23F', '#FF9CC8', '#8CFFB5', '#FFB86B', '#A9DBFF'];
+  for (let i = 0; i < N; i++) {
+    const [x, y] = pt((i + 0.5) / N), tw = 0.5 + 0.5 * cyc(3 + (i % 3), i * 0.37), col = cols[i % cols.length];
+    const gl = ctx.createRadialGradient(x, y + 16, 2, x, y + 16, 46 + tw * 16);
+    gl.addColorStop(0, col); gl.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.save(); ctx.globalAlpha = 0.22 + tw * 0.33; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y + 16, 64, 0, 7); ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.ellipse(x, y + 17, 11, 15, 0, 0, 7); fillStroke(mix('#6a5f9c', col, 0.45 + tw * 0.55), 5);
+  }
+}
+function cat(cx, base) {
+  const twitch = bump(LIGHTNING + 0.16, 0.12) + 0.6 * bump(LIGHTNING + 0.42, 0.1);
+  const sway = cyc(4), tip = cyc(4, -0.12);
+  const body = '#F2A65A', dark = '#D9853B';
+  // tail hanging over the sill, swishing
+  ctx.lineCap = 'round';
+  for (const [lw, col] of [[38, INK], [24, body]]) {
+    ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(cx - 40, base - 20);
+    ctx.bezierCurveTo(cx - 105, base - 16, cx - 96 + sway * 26, base + 42, cx - 86 + tip * 52, base + 92); ctx.stroke();
+  }
+  ctx.save(); ctx.translate(cx, base); ctx.scale(1, 1 + cyc(4, 0.3) * 0.012);
+  ctx.beginPath(); ctx.moveTo(-66, 0); ctx.bezierCurveTo(-84, -64, -52, -112, 0, -112); ctx.bezierCurveTo(52, -112, 84, -64, 66, 0); ctx.closePath(); fillStroke(body, 7);
+  ctx.strokeStyle = dark; ctx.lineWidth = 9;
+  for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-24 + i * 4, -84 + i * 24); ctx.quadraticCurveTo(0, -74 + i * 24, 24 - i * 4, -84 + i * 24); ctx.stroke(); }
+  // head, seen from behind, tilting a little as it follows the drops
+  ctx.translate(0, -122); ctx.rotate(cyc(2, 0.2) * 0.05);
+  for (const sd of [-1, 1]) {
+    ctx.save(); ctx.translate(sd * 32, -30); ctx.rotate(sd * (0.18 + twitch * 0.45));
+    ctx.beginPath(); ctx.moveTo(-20, 12); ctx.lineTo(0, -34); ctx.lineTo(20, 12); ctx.closePath(); fillStroke(body, 7);
+    ctx.restore();
+  }
+  ctx.beginPath(); ctx.ellipse(0, 0, 54, 44, 0, 0, 7); fillStroke(body, 7);
+  ctx.strokeStyle = dark; ctx.lineWidth = 8;
+  for (const dx of [-14, 0, 14]) { ctx.beginPath(); ctx.moveTo(dx, -38 + Math.abs(dx) * 0.2); ctx.lineTo(dx, -18); ctx.stroke(); }
+  ctx.restore();
+}
+function mug(cx, base) {
+  // steam: three wisps, each rising three times per loop
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    const p = fr(3, i / 3), a = Math.sin(p * Math.PI) * 0.75, y = base - 84 - p * 130;
+    ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 7 + p * 5; ctx.beginPath();
+    for (let j = 0; j <= 8; j++) { const u = j / 8, yy = y - u * 54, xx = cx - 16 + i * 16 + Math.sin(u * 3.2 + p * TAU + i * 2) * (5 + p * 9); j ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+    ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(cx + 36, base - 38, 20, -1.4, 1.4); ctx.lineWidth = 22; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.lineWidth = 9; ctx.strokeStyle = '#FF8FB1'; ctx.stroke();
+  rr(cx - 38, base - 76, 76, 76, [8, 8, 22, 22]); fillStroke('#FF8FB1', 7);
+  ctx.beginPath(); ctx.ellipse(cx, base - 74, 38, 10, 0, 0, 7); fillStroke('#7a4a34', 6);
+  ctx.fillStyle = '#fff'; for (const dx of [-12, 8]) { ctx.beginPath(); ctx.arc(cx + dx, base - 76, 7, 0, 7); ctx.fill(); }   // marshmallows
+  star4(cx - 2, base - 34, 15, 0, '#FFE27A');
+}
+const flick = () => 0.5 + 0.22 * cyc(31) + 0.16 * cyc(47, 0.3) + 0.12 * cyc(73, 0.6);   // candle flicker, 0..1
+function candle(cx, base) {
+  const f = flick();
+  ctx.beginPath(); ctx.ellipse(cx, base - 4, 46, 11, 0, 0, 7); fillStroke('#FFD23F', 6);
+  rr(cx - 24, base - 86, 48, 82, 8); fillStroke('#FFF3D6', 7);
+  ctx.fillStyle = '#F2DDB0'; rr(cx + 6, base - 80, 12, 70, 5); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx, base - 86); ctx.lineTo(cx, base - 100); ctx.stroke();
+  ctx.save(); ctx.translate(cx, base - 98); ctx.rotate(cyc(5) * 0.07 + (f - 0.5) * 0.14); ctx.scale(1 + (0.5 - f) * 0.12, 0.92 + f * 0.2);
+  const fp = (w, h) => { ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-w, -h * 0.25, -w * 0.7, -h * 0.7, 0, -h); ctx.bezierCurveTo(w * 0.7, -h * 0.7, w, -h * 0.25, 0, 0); ctx.closePath(); };
+  fp(21, 60); fillStroke('#FFB03A', 6);
+  fp(11, 36); ctx.fillStyle = '#FFF2A8'; ctx.fill();
+  ctx.restore();
+}
+function blanket(b) {   // bedFront('night', 1) with a hump that rises with the breath b (0..1)
+  const top = BY - 100, x0 = BX + 492, x1 = BX + BW - 52, hTop = BY - 312 - b * 16, xh = BX + 610;
+  ctx.beginPath();
+  ctx.moveTo(x0, BY + 30); ctx.lineTo(x0, hTop + 40); ctx.quadraticCurveTo(x0, hTop, x0 + 40, hTop);
+  ctx.lineTo(xh - 40, hTop); ctx.bezierCurveTo(xh + 40, hTop, xh + 40, top, xh + 140, top);
+  ctx.lineTo(x1 - 30, top); ctx.quadraticCurveTo(x1, top, x1, top + 30); ctx.lineTo(x1, BY + 30); ctx.closePath();
+  fillStroke(P.blk);
+  ctx.save(); ctx.clip();
+  ctx.fillStyle = P.fold; ctx.fillRect(x0, hTop - 10, 46, 500);
+  for (let i = 0; i < 9; i++) star4(x0 + 100 + (i % 5) * 62 + (i > 4 ? 30 : 0), hTop + 80 + Math.floor(i / 5) * 96 + (i % 2) * 22, 13, 0.3, '#FFC2DE');   // blanket pattern
+  ctx.restore();
+  ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x0 + 46, hTop + 4); ctx.lineTo(x0 + 46, BY + 26); ctx.stroke();
+  rr(BX + BW - 60, BY - 130, 74, 240, 30); fillStroke(P.wood);
+  rr(BX, BY + 22, BW, 74, 24); fillStroke(P.wood);
+  rr(BX + 30, BY + 90, 44, 44, 10); fillStroke(P.wood);
+  rr(BX + BW - 74, BY + 90, 44, 44, 10); fillStroke(P.wood);
+}
+
+/* ---------- the scene ---------- */
+function sCozy(lt) {
+  T = lt;
+  // wall + floor (bgRoom without its small window)
+  const g = ctx.createLinearGradient(0, 0, 0, FLOOR); g.addColorStop(0, P.w1); g.addColorStop(1, P.w2);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, FLOOR);
+  ctx.fillStyle = 'rgba(255,255,255,0.04)'; for (let x = 0; x < W; x += 120) ctx.fillRect(x, 0, 60, FLOOR);
+  ctx.fillStyle = P.fl; ctx.fillRect(0, FLOOR, W, H - FLOOR);
+  ctx.fillStyle = P.base; ctx.fillRect(0, FLOOR - 16, W, 16);
+  ctx.fillStyle = INK; ctx.fillRect(0, FLOOR - 3, W, 6);
+  ctx.beginPath(); ctx.ellipse(W / 2, 1478, 470, 74, 0, 0, 7); fillStroke(P.rug, 7);
+  ctx.beginPath(); ctx.ellipse(W / 2, 1478, 400, 52, 0, 0, 7); ctx.strokeStyle = P.rug2; ctx.lineWidth = 10; ctx.stroke();
+
+  windowFrame();
+  // rain light rippling on the wall under the fairy lights is too busy; keep the wall calm and let the window move
+  cat(255, SILL);
+  mug(832, SILL);
+  candle(925, SILL);
+
+  // the sleeper: one breath every 4 s
+  const b = 0.5 - 0.5 * Math.cos(TAU * 3 * T / DUR);
+  const inhale = cyc(3) > 0;
+  const shiver = bump(LIGHTNING + 0.2, 0.25) * Math.sin((T - LIGHTNING) * 60) * 0.35;
+  bedBack('night');
+  drawBlob({
+    x: BX + 520, y: BY - 168, s: 0.85, sx: 1 + b * 0.035, rot: -Math.PI / 2, arms: false, legs: false,
+    eyes: 'calm', mouth: inhale ? 'o' : 'smile', sprout: 0.45 + cyc(3, 0.1) * 0.12 + shiver, blush: 0.6,
+  });
+  blanket(b);
+  for (let i = 0; i < 3; i++) {
+    const p = fr(3, i / 3);
+    ctx.save(); ctx.globalAlpha = Math.sin(p * Math.PI);
+    bigText('z', BX + 330 + p * 70 + Math.sin(p * TAU) * 16, BY - 360 - p * 210, { size: 46 + p * 46, fill: '#fff', lw: 12, shadow: 6, rot: -0.2 + p * 0.25 });
+    ctx.restore();
+  }
+  fairyLights();
+
+  // warm candle light, then the room dims at the edges
+  const f = flick(), cg = ctx.createRadialGradient(925, SILL - 120, 20, 925, SILL - 120, 560 + f * 50);
+  cg.addColorStop(0, `rgba(255,190,90,${0.36 + f * 0.1})`); cg.addColorStop(0.35, `rgba(255,170,80,${0.13 + f * 0.04})`); cg.addColorStop(1, 'rgba(255,170,80,0)');
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = cg; ctx.fillRect(0, 0, W, H); ctx.restore();
+  const fl = flash();
+  if (fl > 0) { ctx.fillStyle = `rgba(200,210,255,${fl * 0.1})`; ctx.fillRect(0, 0, W, H); }
+  vignette(0.42);
+
+  // text: always on, so the loop point is invisible; it only breathes
+  pill('rain sounds 🌧️', W / 2, 305, { size: 44, bg: '#FFD23F', padX: 32, padY: 18, radius: 44, shadow: 7, lw: 6, rot: cyc(2) * 0.012 });
+  pill('POV: it is raining and\nyou have nowhere to be', W / 2, 478, { size: 54, maxW: 930, padX: 34, scale: 1 + cyc(3, 0.25) * 0.012 });
+}
+
+startReel([{ a: 0, b: DUR, f: sCozy }], DUR);
+</script>
+</body>
+</html>

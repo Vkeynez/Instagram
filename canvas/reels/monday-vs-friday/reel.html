@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>My week in 7 moods (Monday vs Friday)</title>
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; height: 100vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/font-fallback.js"></script>
+<script src="../../lib/kit.js"></script>
+<script>
+'use strict';
+// "My week in 7 moods": Monday melted -> Tuesday coffee -> Wednesday "is it Friday yet?" -> Thursday hope
+// -> Friday party -> Saturday asleep by 9 PM -> Sunday dread, which loops back into the title card.
+// 21.5 s. Render with: node render.js reels/monday-vs-friday      (sound: audio.js, same timeline)
+
+const FL = 1345;                 // floor line used by every set in this reel
+const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+/* ---------- shared pieces ---------- */
+function room(c1, c2, fl, base) {
+  const g = ctx.createLinearGradient(0, 0, 0, FL); g.addColorStop(0, c1); g.addColorStop(1, c2);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, FL);
+  ctx.fillStyle = 'rgba(255,255,255,0.05)'; for (let x = 0; x < W; x += 120) ctx.fillRect(x, 0, 60, FL);
+  ctx.fillStyle = fl; ctx.fillRect(0, FL, W, H - FL);
+  ctx.fillStyle = base; ctx.fillRect(0, FL - 16, W, 16);
+  ctx.fillStyle = INK; ctx.fillRect(0, FL - 3, W, 6);
+}
+// day-name sticker: slams in at the top of every scene
+function dayTag(name, bg, lt, fg = INK) {
+  pill(name, W / 2, 305, { size: 60, bg, fg, scale: lerp(2.6, 1, eOut(prog(lt, 0, 0.13))), rot: -0.03 + Math.sin(lt * 3) * 0.01, padX: 40, padY: 18, radius: 44, shadow: 8 });
+}
+// the week strip along the bottom: past days ticked off, today bouncing
+function weekStrip(idx, lt, intro = false) {
+  for (let i = 0; i < 7; i++) {
+    const x = 180 + i * 120, cur = i === idx;
+    let sc = intro ? pop(lt, 0.25 + i * 0.09, 0.22) : 1;
+    if (sc <= 0.01) continue;
+    let y = 1452;
+    if (cur) { sc *= 1 + 0.22 * eBack(prog(lt, 0.02, 0.24)); y -= Math.abs(Math.sin(lt * 6)) * 10; }
+    ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.rotate(cur ? Math.sin(lt * 5) * 0.05 : 0);
+    ctx.fillStyle = INK; rr(-44, -44 + 8, 88, 88, 22); ctx.fill();
+    rr(-44, -44, 88, 88, 22); fillStroke(cur ? '#FFD23F' : (i < idx ? '#9fb0bd' : '#fff'), 6);
+    setFont(46); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = INK; ctx.globalAlpha = i < idx ? 0.55 : 1;
+    ctx.fillText(DAYS[i], 0, 2); ctx.globalAlpha = 1;
+    if (i < idx) { ctx.strokeStyle = '#FF4D5E'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-30, 30); ctx.lineTo(30, -30); ctx.stroke(); }
+    ctx.restore();
+  }
+}
+function shakeXY(lt, t0, amp, d = 0.3) {
+  const k = lt >= t0 ? Math.max(0, 1 - (lt - t0) / d) : 0, fr = Math.floor(lt * 30);
+  return [(rnd(fr + 3) - 0.5) * 2 * amp * k, (rnd(fr + 17) - 0.5) * 2 * amp * k];
+}
+function flash(lt, t0, d = 0.09) { if (lt >= t0 && lt < t0 + d) { ctx.fillStyle = `rgba(255,255,255,${1 - (lt - t0) / d})`; ctx.fillRect(0, 0, W, H); } }
+function zzz(x, y, lt, rise = 230, drift = 110) {
+  for (let i = 0; i < 3; i++) {
+    const p = (lt * 0.6 + i / 3) % 1;
+    ctx.save(); ctx.globalAlpha = Math.sin(p * Math.PI);
+    bigText('z', x + p * drift + Math.sin(p * 9) * 14, y - p * rise, { size: 50 + p * 50, fill: '#fff', lw: 12, shadow: 6, rot: 0.2 });
+    ctx.restore();
+  }
+}
+function cupProp(x, y, sc, rot = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc);
+  ctx.beginPath(); ctx.moveTo(-40, -48); ctx.lineTo(40, -48); ctx.lineTo(30, 56); ctx.lineTo(-30, 56); ctx.closePath(); fillStroke('#fff', 6);
+  ctx.beginPath(); ctx.moveTo(-37, -14); ctx.lineTo(37, -14); ctx.lineTo(33, 26); ctx.lineTo(-33, 26); ctx.closePath(); fillStroke('#C98B5E', 5);
+  rr(-48, -64, 96, 22, 9); fillStroke('#6b4a3a', 6);
+  ctx.restore();
+}
+
+/* ---------- 0: title card (hook) ---------- */
+function sIntro(lt) {
+  ctx.fillStyle = '#6C5CE7'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(W / 2, 900); ctx.rotate(lt * 0.6);
+  ctx.fillStyle = '#7d6ff0';
+  for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 1500, i * Math.PI / 6, i * Math.PI / 6 + Math.PI / 12); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  for (let i = 0; i < 14; i++) star4(80 + rnd(i + 3) * 920, 420 + rnd(i + 30) * 1000, (16 + rnd(i + 9) * 28) * Math.abs(Math.sin(lt * 6 + i * 1.3)), lt + i, '#fff');
+  const [qx, qy] = shakeXY(lt, 0.12, 16, 0.3);
+  ctx.save(); ctx.translate(qx, qy);
+  bigText('MY WEEK', W / 2, 740, { size: 210, fitW: 880, scale: lerp(3.2, 1, eOut(prog(lt, 0, 0.12))), rot: -0.05, fill: '#FFD23F', lw: 26, shadow: 16 });
+  pill('in 7 moods', W / 2, 912, { size: 62, scale: pop(lt, 0.18, 0.26), rot: 0.03 });
+  const hop = Math.abs(Math.sin(lt * 9)) * 26;
+  shadowBlob(540, 1378, 130 - hop, 0.2);
+  drawBlob({ x: 540, y: 1352 - hop, s: 0.8 * pop(lt, 0.1, 0.3), eyes: 'sparkle', mouth: 'open', armL: 0.9 + Math.sin(lt * 14) * 0.4, armR: 0.9 - Math.sin(lt * 14) * 0.4, sprout: Math.sin(lt * 9) * 0.25 });
+  emoji('😩', 170, 1150, 110 * pop(lt, 0.3, 0.25), -0.25);
+  emoji('🥳', 910, 1150, 110 * pop(lt, 0.42, 0.25), 0.25);
+  ctx.restore();
+  weekStrip(-1, lt, true);
+  flash(lt, 0.1, 0.08);
+  if (lt < 0.1) { ctx.fillStyle = `rgba(23,16,40,${1 - lt / 0.1})`; ctx.fillRect(0, 0, W, H); }   // comes out of Sunday's blackout
+}
+
+/* ---------- 1: MONDAY, melted ---------- */
+function officeRoom() {
+  room('#565c76', '#747a96', '#3d4154', '#8a8fa8');
+  // sad little window
+  rr(96, 640, 250, 280, 16); fillStroke('#9a9eb6', 7);
+  ctx.fillStyle = '#7f93bd'; ctx.fillRect(112, 656, 218, 248);
+  ctx.strokeStyle = '#9a9eb6'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(221, 656); ctx.lineTo(221, 904); ctx.stroke();
+}
+function battery(cx, cy, pct, lt, sc) {
+  if (sc <= 0.01) return;
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(0.06); ctx.scale(sc, sc);
+  ctx.fillStyle = INK; rr(-130, -70 + 10, 260, 140, 30); ctx.fill();
+  rr(110, -30, 44, 60, 12); fillStroke('#fff', 7);
+  rr(-130, -70, 260, 140, 30); fillStroke('#fff', 7);
+  const blink = pct <= 3 ? (Math.sin(lt * 16) > 0 ? 1 : 0.25) : 1;
+  ctx.globalAlpha = blink; ctx.fillStyle = '#FF4D5E'; rr(-114, -54, Math.max(16, 228 * pct / 100), 108, 16); ctx.fill(); ctx.globalAlpha = 1;
+  setFont(72); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = INK; ctx.fillText(pct + '%', 14, 4);
+  ctx.restore();
+}
+function sMon(lt) {
+  officeRoom();
+  // rain on the window
+  ctx.save(); rr(112, 656, 218, 248, 4); ctx.clip(); ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  for (let i = 0; i < 12; i++) { const x = 120 + rnd(i + 2) * 210, y = 640 + ((lt * 520 + rnd(i + 40) * 300) % 300); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8, y + 30); ctx.stroke(); }
+  ctx.restore();
+  const m = eOut(prog(lt, 0.45, 1.15)), wob = Math.sin(lt * 22) * 0.035 * m * (1 - prog(lt, 1.15, 1.9));
+  const sx = lerp(1, 1.5, m) - wob + (m >= 1 ? Math.sin(lt * 3) * 0.02 : 0), sy = lerp(1, 0.42, m) + wob, bx = 540, by = FL + 28, BS = 1.15;
+  const pct = Math.round(lerp(12, 1, prog(lt, 0.3, 1.3)));
+  battery(800, 790, pct, lt, pop(lt, 0.12, 0.28) * (pct <= 1 ? 1 + 0.05 * Math.abs(Math.sin(lt * 8)) : 1));
+  // personal rain cloud
+  const cs = pop(lt, 0.2, 0.3) * 1.25, cy = 830 + Math.sin(lt * 2.4) * 12 + m * 130, cxm = bx - 6;
+  ctx.strokeStyle = '#9CC9FF'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+  if (cs > 1.1) for (let i = 0; i < 9; i++) {
+    const span = (by - 345 * sy + 30) - (cy + 40), p = ((lt * 2.2 + rnd(i + 9)) % 1), x = cxm - 110 + i * 27 + Math.sin(i * 7) * 8, y = cy + 44 + p * Math.max(40, span);
+    ctx.globalAlpha = 1 - p * 0.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 5, y + 26); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  shadowBlob(bx, by + 4, 172 * sx, 0.22);
+  drawBlob({ x: bx, y: by, s: BS, sx, sy, eyes: m > 0.6 ? 'calm' : 'tired', mouth: m > 0.3 ? 'wavy' : 'flat', armL: lerp(-0.9, -0.15, m), armR: lerp(-0.9, -0.15, m), sprout: lerp(0.3, 1.5, m), blush: 0.3, lookY: 5 });
+  // cloud drawn after the blob so it sits in front of the sprout
+  ctx.save(); ctx.translate(cxm, cy); ctx.scale(cs, cs);
+  ctx.beginPath(); ctx.arc(-80, 6, 48, 0, 7); ctx.arc(-20, -30, 64, 0, 7); ctx.arc(62, -8, 54, 0, 7); ctx.rect(-98, 0, 190, 54);
+  ctx.lineWidth = 14; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke(); ctx.fillStyle = '#aeb6cf'; ctx.fill();
+  rr(-128, 14, 250, 44, 22); ctx.fillStyle = '#aeb6cf'; ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-112, 58); ctx.lineTo(108, 58); ctx.stroke();
+  ctx.restore();
+  // white flag of surrender
+  const f = pop(lt, 1.85, 0.25);
+  if (f > 0.01) {
+    const fx = bx + 215, fy = by - 40, top = fy - 230 * f, wv = Math.sin(lt * 9) * 14;
+    limb(fx, fy, fx + 14, top, 10, '#C98B5E');
+    ctx.beginPath(); ctx.moveTo(fx + 14, top); ctx.quadraticCurveTo(fx + 70, top - 14 + wv, fx + 130, top + 6); ctx.lineTo(fx + 126, top + 78); ctx.quadraticCurveTo(fx + 70, top + 60 + wv, fx + 12, top + 76); ctx.closePath(); fillStroke('#fff', 7);
+  }
+  vignette(0.32);
+  dayTag('MONDAY', '#8a8fa8', lt, '#fff');
+  caption('Me on Monday: 1% battery', lt, 0.12, { size: 58 });
+  weekStrip(0, lt);
+}
+
+/* ---------- 2: TUESDAY, coffee ---------- */
+const SIPS = [0.45, 0.88, 1.26, 1.6, 1.9, 2.16];
+function sTue(lt) {
+  room('#FFC7B0', '#FFEBCB', '#E7A277', '#FFF7E8');
+  const k = SIPS.filter(s => lt >= s).length, since = k ? lt - SIPS[k - 1] : 9;
+  // shelf with a plant, for life
+  rr(90, 890, 280, 24, 10); fillStroke('#C98B5E');
+  emoji('🪴', 230, 815, 130, Math.sin(lt * 2) * 0.04);
+  // empty cups piling up on the floor
+  for (let i = 0; i < k; i++) {
+    const row = i < 3 ? 0 : (i < 5 ? 1 : 2), col = row === 0 ? i : (row === 1 ? i - 3 : 0), a = prog(lt, SIPS[i], SIPS[i] + 0.2);
+    cupProp(800 + col * 84 + row * 42, FL - 46 - row * 104 - (1 - eOut(a)) * 260, 0.8, (1 - a) * 2);
+  }
+  let r = 0;
+  for (const s of SIPS) r = Math.max(r, lt < s ? eInOut(prog(lt, s - 0.2, s)) : 1 - eOut(prog(lt, s, s + 0.12)));
+  const jit = k * 2.4, fr = Math.floor(lt * 30), hov = k >= 5 ? 26 + Math.sin(lt * 30) * 6 : 0;
+  const bx = 480 + (rnd(fr) - 0.5) * 2 * jit, by = FL + 26 - hov + (rnd(fr + 5) - 0.5) * jit;
+  shadowBlob(480, FL + 30, 150 - hov, 0.2);
+  // left arm (custom, twitching)
+  limb(bx - 134, by - 150, bx - 190 - k * 3, by - 100 + Math.sin(lt * 40) * k * 4, 40, '#7FE0C3');
+  drawBlob({ x: bx, y: by, arms: false, eyes: k < 2 ? 'tired' : (k < 4 ? 'open' : 'wide'), mouth: r > 0.5 ? 'o' : (k >= 4 ? 'open' : (k >= 2 ? 'smile' : 'flat')),
+    lookX: k >= 4 ? (rnd(fr + 9) - 0.5) * 22 : 6, lookY: k >= 4 ? (rnd(fr + 12) - 0.5) * 22 : 2, sprout: k < 2 ? 0.9 - k * 0.4 : Math.sin(lt * (10 + k * 8)) * 0.1 * k, sy: 1 + (k >= 4 ? Math.sin(lt * 50) * 0.02 : 0), blush: 0.3 + k * 0.08 });
+  // right arm + cup
+  const hx = lerp(bx + 228, bx + 92, r), hy = lerp(by - 108, by - 146, r);
+  limb(bx + 134, by - 150, hx, hy + 30, 40, '#7FE0C3', (bx + 134 + hx) / 2 + 20, by - 80);
+  cupProp(hx, hy - 20, 1, -r * 0.95);
+  ctx.beginPath(); ctx.arc(hx + 8, hy + 30, 30, 0, 7); fillStroke('#7FE0C3', 7);
+  // steam / zaps
+  if (k >= 4) for (let i = 0; i < 5; i++) {
+    const a = i * 1.26 + lt * 3, rad = 250 + Math.sin(lt * 20 + i) * 20;
+    emoji('⚡', 480 + Math.cos(a) * rad, by - 170 + Math.sin(a) * rad * 0.8, 80 * (0.7 + 0.3 * Math.abs(Math.sin(lt * 14 + i * 2))), Math.sin(lt * 9 + i) * 0.3);
+  }
+  if (k) pill(`COFFEE ×${k}`, 760, 700, { size: 58, bg: '#FFD23F', rot: 0.07, scale: 0.75 + 0.25 * eBack(prog(since, 0, 0.18)) + (k >= 6 ? 0.04 * Math.sin(lt * 30) : 0), padX: 28, padY: 18 });
+  dayTag('TUESDAY', '#C98B5E', lt, '#fff');
+  caption('Tuesday: 10% me, 90% coffee', lt, 0.12);
+  weekStrip(1, lt);
+}
+
+/* ---------- 3: WEDNESDAY, "is it Friday yet?" ---------- */
+function sWed(lt) {
+  room('#A9D8EE', '#E3F3FA', '#7FA9C2', '#ffffff');
+  const ST = 1.35, hit = lt >= ST, since = lt - ST;
+  const [qx, qy] = shakeXY(lt, ST, 20, 0.35);
+  ctx.save(); ctx.translate(qx, qy);
+  // wall calendar, swinging on its nail
+  const sw = Math.sin(lt * 2) * 0.015 + (hit ? Math.sin(since * 16) * 0.12 * Math.exp(-since * 4) : 0);
+  ctx.save(); ctx.translate(760, 700); ctx.rotate(sw);
+  ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); fillStroke('#8a6f62', 6);
+  ctx.fillStyle = INK; rr(-180, 30 + 10, 360, 400, 26); ctx.fill();
+  rr(-180, 30, 360, 400, 26); fillStroke('#fff', 7);
+  ctx.save(); rr(-180, 30, 360, 400, 26); ctx.clip(); ctx.fillStyle = '#FF4D5E'; ctx.fillRect(-180, 30, 360, 104); ctx.restore();
+  ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-180, 134); ctx.lineTo(180, 134); ctx.stroke();
+  rr(-180, 30, 360, 400, 26); ctx.stroke();
+  for (const sd of [-1, 1]) { rr(sd * 90 - 12, 6, 24, 60, 12); fillStroke('#cfd3e6', 6); }
+  setFont(52); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.fillText('TODAY', 0, 90);
+  setFont(128); ctx.fillStyle = INK; ctx.fillText('WED', 0, 262);
+  ctx.fillStyle = '#d9dcec'; for (let i = 0; i < 5; i++) { rr(-130 + i * 56, 356, 40, 40, 8); ctx.fill(); }
+  if (hit) bigText('NOPE', 0, 250, { size: 128, fill: '#FF4D5E', stroke: '#fff', lw: 22, shadow: 10, rot: -0.22, scale: lerp(3, 1, eOut(prog(since, 0, 0.12))) });
+  ctx.restore();
+  // the blob asks
+  const bx = 320, by = FL + 26, sad = eOut(prog(since, 0.1, 0.5));
+  const words = 4, t0 = 0.35, step = 0.13, shown = clamp(Math.floor((lt - t0) / step) + 1, 0, words), talking = lt > t0 && shown < words;
+  const tip = !hit ? Math.abs(Math.sin(lt * 7)) * 14 : 0;
+  shadowBlob(bx, by + 4, 145, 0.18);
+  drawBlob({ x: bx, y: by - tip, s: 1.05, sy: 1 - sad * 0.08, sx: 1 + sad * 0.05, eyes: hit ? (since < 0.3 ? 'wide' : 'tired') : 'sparkle',
+    mouth: talking ? (Math.sin(lt * 26) > 0 ? 'open' : 'smile') : (hit ? 'frown' : 'smile'), lookX: 10, lookY: hit ? 4 : -4,
+    armL: lerp(-0.9, -1.2, sad), armR: hit ? lerp(0.5, -1.2, sad) : 0.5 + Math.sin(lt * 9) * 0.15, sprout: hit ? lerp(0, 1.4, sad) : Math.sin(lt * 5) * 0.2 });
+  if (hit && since < 0.3) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.3, u = since / 0.3; star4(775 + Math.cos(a) * (190 + u * 150), 950 + Math.sin(a) * (190 + u * 150), 34 * (1 - u), a, '#FFD23F'); }
+  bubble('Is it Friday yet?', shown, 60, 860, 505, { size: 48, tail: [330, 940], scale: pop(lt, 0.25, 0.25) * (hit ? 1 - prog(since, 0.5, 0.65) : 1) });
+  pill('2 more days…', 300, 800, { size: 56, bg: '#FFD23F', rot: -0.06, scale: pop(lt, ST + 0.7, 0.26), padX: 28, padY: 18 });
+  ctx.restore();
+  flash(lt, ST, 0.07);
+  dayTag('WEDNESDAY', '#5BB6E0', lt, '#fff');
+  caption('Wednesday, every single week:', lt, 0.12);
+  weekStrip(2, lt);
+}
+
+/* ---------- 4: THURSDAY, hope ---------- */
+function sThu(lt) {
+  const g = ctx.createLinearGradient(0, 0, 0, FL); g.addColorStop(0, '#FF8FB1'); g.addColorStop(0.55, '#FFC08A'); g.addColorStop(1, '#FFF1B8');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, FL);
+  const rise = eOut(prog(lt, 0, 2.2)), sunY = FL + 40 - rise * 150;
+  ctx.save(); ctx.translate(540, sunY); ctx.rotate(lt * 0.5); ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 1100, i * Math.PI / 6, i * Math.PI / 6 + Math.PI / 12); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(540, sunY, 290, 0, 7); fillStroke('#FFD23F', 8);
+  for (let i = 0; i < 3; i++) {
+    const x = ((i * 520 + 200 + lt * 70) % 1500) - 250, y = 690 + i * 120, s = 0.8 + i * 0.12;
+    ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(x, y, 46 * s, 0, 7); ctx.arc(x + 56 * s, y - 20 * s, 58 * s, 0, 7); ctx.arc(x + 122 * s, y, 44 * s, 0, 7); ctx.fill(); rr(x - 40 * s, y - 4 * s, 200 * s, 48 * s, 24 * s); ctx.fill();
+  }
+  ctx.fillStyle = '#6FD08C'; ctx.fillRect(0, FL, W, H - FL);
+  ctx.beginPath(); ctx.moveTo(0, FL + 4); for (let x = 0; x <= W; x += 30) ctx.lineTo(x, FL - 26 - Math.sin(x / 170 + 1) * 22); ctx.lineTo(W, FL + 4); ctx.closePath(); fillStroke('#6FD08C', 7);
+  ctx.fillStyle = '#6FD08C'; ctx.fillRect(0, FL, W, 60);
+  // the blob, glowing with hope
+  const up = eBack(prog(lt, 0.3, 0.65)), fl = Math.sin(lt * 4) * 14 + up * 30, bx = 540, by = FL + 20 - fl;
+  shadowBlob(bx, FL + 26, 150 - fl, 0.18);
+  const hg = ctx.createRadialGradient(bx, by - 150, 60, bx, by - 150, 340); hg.addColorStop(0, 'rgba(255,255,255,0.8)'); hg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(bx, by - 150, 340, 0, 7); ctx.fill();
+  drawBlob({ x: bx, y: by, eyes: 'sparkle', mouth: lt > 0.3 ? 'open' : 'smile', armL: lerp(-0.9, 1.1, up) + Math.sin(lt * 10) * 0.12, armR: lerp(-0.9, 1.1, up) - Math.sin(lt * 10) * 0.12, sprout: Math.sin(lt * 5) * 0.2, sy: 1 + Math.sin(lt * 4) * 0.02 });
+  for (let i = 0; i < 10; i++) {
+    const p = (lt * 0.5 + rnd(i + 4)) % 1, x = 120 + rnd(i + 14) * 840;
+    star4(x + Math.sin(p * 6 + i) * 20, FL - 40 - p * 560, 26 * Math.sin(p * Math.PI), lt * 2 + i, i % 2 ? '#fff' : '#FFF3A0');
+  }
+  // "weekend loading" sticker
+  const pct = Math.round(lerp(40, 80, eInOut(prog(lt, 0.25, 1.5)))), done = pct >= 80, ss = pop(lt, 0.14, 0.28) * (done ? 1 + 0.03 * Math.abs(Math.sin(lt * 9)) : 1);
+  ctx.save(); ctx.translate(540, 760); ctx.rotate(-0.03); ctx.scale(ss, ss);
+  ctx.fillStyle = INK; rr(-390, -100 + 10, 780, 200, 36); ctx.fill();
+  rr(-390, -100, 780, 200, 36); fillStroke('#2f2a52', 7);
+  setFont(46); ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText('WEEKEND LOADING…', -350, -44);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#8CFFB5'; setFont(56); ctx.fillText(pct + '%', 350, -44);
+  rr(-350, 10, 700, 52, 26); fillStroke('#1b1836', 6);
+  ctx.save(); rr(-350, 10, 700, 52, 26); ctx.clip(); ctx.fillStyle = '#8CFFB5'; ctx.fillRect(-350, 10, 700 * pct / 100, 52);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; for (let i = -2; i < 16; i++) { const x = -350 + i * 60 + (lt * 120) % 60; ctx.beginPath(); ctx.moveTo(x, 62); ctx.lineTo(x + 26, 10); ctx.lineTo(x + 50, 10); ctx.lineTo(x + 24, 62); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = '#2f2a52'; ctx.fillRect(-350 + 700 * pct / 100, 10, 700, 52);
+  ctx.restore(); rr(-350, 10, 700, 52, 26); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.restore();
+  dayTag('THURSDAY', '#FFD23F', lt);
+  caption('Thursday: so basically Friday', lt, 0.12);
+  weekStrip(3, lt);
+}
+
+/* ---------- 5: FRIDAY, party ---------- */
+const FB = 0.45, FGO = 0.5;      // dance beat length; the moment the clock hits 5:00
+function sFri(lt) {
+  if (lt < FGO) {                // 4:59 PM, still a zombie
+    officeRoom();
+    const lean = prog(lt, 0.25, FGO);
+    shadowBlob(540, FL + 30, 150, 0.2);
+    drawBlob({ x: 540, y: FL + 26, eyes: lean > 0.5 ? 'wide' : 'tired', mouth: 'flat', lookX: 0, lookY: -8 * lean, sprout: lerp(1.0, 0.2, lean), sy: 1 + lean * 0.05, blush: 0.3 });
+    pill('4:59 PM', 660, 800, { size: 84, bg: '#2f2a52', fg: '#8CFFB5', rot: -0.04, scale: pop(lt, 0.02, 0.2) * (1 + 0.04 * Math.sin(lt * 40) * lean), padX: 40, padY: 24 });
+    vignette(0.32);
+    dayTag('FRIDAY', '#FF4D5E', lt, '#fff');
+    caption('Friday, 4:59 PM…', lt, 0.08, { size: 58 });
+    weekStrip(4, lt);
+    return;
+  }
+  const t = lt - FGO, beat = t / FB, bi = Math.floor(beat), bp = beat - bi;
+  ctx.fillStyle = '#241257'; ctx.fillRect(0, 0, W, H);
+  // spotlights
+  const cols = ['255,90,150', '90,220,255', '255,210,63', '140,255,181'];
+  for (let i = 0; i < 4; i++) {
+    const a = Math.PI / 2 + Math.sin(t * 2.6 + i * 1.7) * 0.55 + (i - 1.5) * 0.25, ox = 150 + i * 260;
+    ctx.fillStyle = `rgba(${cols[i]},0.22)`; ctx.beginPath(); ctx.moveTo(ox, 0); ctx.lineTo(ox + Math.cos(a - 0.13) * 2200, Math.sin(a - 0.13) * 2200); ctx.lineTo(ox + Math.cos(a + 0.13) * 2200, Math.sin(a + 0.13) * 2200); ctx.closePath(); ctx.fill();
+  }
+  // dance floor
+  ctx.fillStyle = '#170b3a'; ctx.fillRect(0, FL, W, H - FL);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
+    const on = (rnd(c * 7 + r * 13 + bi * 31) > 0.5), col = ['#FF5A96', '#5ADCFF', '#FFD23F', '#8CFFB5'][(c + r + bi) % 4];
+    ctx.globalAlpha = on ? 0.95 - bp * 0.4 : 0.25; ctx.fillStyle = col; ctx.fillRect(c * 180 + 4, FL + 6 + r * 150, 172, 142);
+  }
+  ctx.globalAlpha = 1; ctx.fillStyle = INK; ctx.fillRect(0, FL - 3, W, 6);
+  // disco ball
+  const dy = 690 + Math.sin(t * 3) * 6;
+  ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(540, 0); ctx.lineTo(540, dy - 84); ctx.stroke();
+  ctx.beginPath(); ctx.arc(540, dy, 88, 0, 7); fillStroke('#cfd6ff', 8);
+  ctx.save(); ctx.beginPath(); ctx.arc(540, dy, 84, 0, 7); ctx.clip();
+  for (let r = -3; r <= 3; r++) for (let c = -4; c <= 4; c++) {
+    const xx = 540 + c * 26 + ((t * 40) % 26), yy = dy + r * 26;
+    ctx.fillStyle = (c + r + Math.floor(t * 40 / 26) + 100) % 2 ? '#eef1ff' : '#9aa6e8'; ctx.fillRect(xx - 12, yy - 12, 23, 23);
+  }
+  ctx.restore();
+  for (let i = 0; i < 6; i++) { const a = i * 1.05 + t * 1.5; star4(540 + Math.cos(a) * 130, dy + Math.sin(a) * 120, 30 * Math.abs(Math.sin(t * 7 + i * 2)), t + i, '#fff'); }
+  // confetti
+  const cc = ['#FF5A96', '#5ADCFF', '#FFD23F', '#8CFFB5', '#fff'];
+  for (let i = 0; i < 46; i++) {
+    const y = ((t * (380 + rnd(i + 2) * 360) + rnd(i + 60) * 1500) % 1500) + 100, x = rnd(i + 21) * W + Math.sin(t * 4 + i) * 40;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(t * (4 + rnd(i) * 6) + i); ctx.fillStyle = cc[i % 5]; ctx.fillRect(-13, -7 * Math.abs(Math.cos(t * 9 + i)) - 2, 26, 14 * Math.abs(Math.cos(t * 9 + i)) + 4); ctx.restore();
+  }
+  // the blob dances on the beat
+  const sway = Math.sin(beat * Math.PI) * 95, hopY = Math.abs(Math.sin(beat * Math.PI)) * 60, landq = Math.max(0, 1 - bp / 0.18);
+  const bx = 540 + sway, by = FL + 26 - hopY, sx = 1 + landq * 0.1, sy = 1 - landq * 0.12, rot = Math.sin(beat * Math.PI) * 0.12;
+  shadowBlob(bx, FL + 30, 150 - hopY * 0.8, 0.3);
+  drawBlob({ x: bx, y: by, s: 1.1, sx, sy, rot, eyes: 'happy', mouth: 'open', armL: bi % 2 ? 1.2 : -0.2, armR: bi % 2 ? -0.2 : 1.2, legPhase: beat * Math.PI, sprout: -Math.sin(beat * Math.PI) * 0.4, blush: 0.7 });
+  // sunglasses
+  ctx.save(); ctx.translate(bx, by); ctx.rotate(rot); ctx.scale(sx * 1.1, sy * 1.1);
+  for (const sd of [-1, 1]) { rr(sd * 58 - 44, -204, 88, 58, 18); fillStroke('#1b1836', 7); ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.moveTo(sd * 58 - 26, -194); ctx.lineTo(sd * 58 - 6, -194); ctx.lineTo(sd * 58 - 24, -160); ctx.lineTo(sd * 58 - 34, -160); ctx.closePath(); ctx.fill(); }
+  ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(-14, -180); ctx.lineTo(14, -180); ctx.stroke();
+  ctx.restore();
+  emoji('🎉', 150, 1040, 130 * pop(t, 0.1, 0.25), -0.3 + Math.sin(t * 8) * 0.15);
+  emoji('🪩', 930, 1060, 120 * pop(t, 0.25, 0.25), Math.sin(t * 8) * 0.2);
+  const en = Math.round(lerp(1, 900, eOut(prog(t, 0.05, 1.3))));
+  pill(`ENERGY ${en}%`, 290, 850, { size: 54, bg: '#2f2a52', fg: '#8CFFB5', rot: -0.07, scale: pop(t, 0.08, 0.25) * (1 + 0.05 * (1 - bp) * (bp < 0.3 ? 1 : 0)), padX: 28, padY: 18 });
+  flash(t, 0, 0.12);
+  dayTag('FRIDAY', '#FF4D5E', lt, '#fff');
+  pill('Friday, 5:00 PM 🎉', W / 2, 478, { size: 58, maxW: 930, padX: 34, scale: lerp(1.5, 1, eOut(prog(t, 0, 0.14))) });
+  weekStrip(4, lt);
+}
+
+/* ---------- 6: SATURDAY, asleep by 9 ---------- */
+function sSat(lt) {
+  room('#1d1848', '#3d2f7d', '#171233', '#2f2668');
+  // string lights
+  ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, 600); ctx.quadraticCurveTo(270, 690, 540, 610); ctx.quadraticCurveTo(810, 690, 1080, 600); ctx.stroke();
+  for (let i = 0; i < 11; i++) {
+    const u = i / 10, x = 40 + u * 1000, y = 610 + Math.sin((u * 2 % 1) * Math.PI) * 40 + 16, on = Math.sin(lt * 5 + i * 2.1) > -0.2;
+    ctx.globalAlpha = on ? 1 : 0.35; ctx.beginPath(); ctx.arc(x, y, 17, 0, 7); fillStroke(['#FF5A96', '#FFD23F', '#5ADCFF', '#8CFFB5'][i % 4], 5); ctx.globalAlpha = 1;
+  }
+  const SL = 0.75, sl = eInOut(prog(lt, SL, SL + 0.55)), asleep = lt > SL + 0.3;
+  // balloons, slowly giving up too
+  ['#FF5A96', '#FFD23F', '#5ADCFF'].forEach((c, i) => {
+    const bx = 150 + i * 62 + Math.sin(lt * 1.6 + i * 2) * 14, by = 830 + i * 34 + (i % 2) * 20 + sl * 90 * (i === 1 ? 1.6 : 1);
+    ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(bx, by + 64); ctx.quadraticCurveTo(bx + 20, by + 180, 200, 1130); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(bx, by, 52, 64, 0, 0, 7); fillStroke(c, 7);
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(bx - 18, by - 24, 10, 16, -0.5, 0, 7); ctx.fill();
+  });
+  // couch
+  rr(170, 1010, 740, 300, 60); fillStroke('#E66BA5', 8);
+  rr(110, 1110, 130, 240, 50); fillStroke('#FF9CC8', 8); rr(840, 1110, 130, 240, 50); fillStroke('#FF9CC8', 8);
+  rr(200, 1200, 680, 130, 40); fillStroke('#FF9CC8', 8);
+  rr(240, 1322, 40, 40, 10); fillStroke('#5a48aa', 6); rr(800, 1322, 40, 40, 10); fillStroke('#5a48aa', 6);
+  // tv glow
+  ctx.fillStyle = `rgba(150,205,255,${0.10 + 0.06 * Math.sin(lt * 13) * Math.sin(lt * 7.3)})`; ctx.fillRect(0, 560, W, 900);
+  const rot = sl * 0.32, bx = 540 + sl * 40, by = 1262 + sl * 14, cheer = lt < SL;
+  drawBlob({ x: bx, y: by, s: 0.95, rot, legs: false, sit: true, eyes: cheer ? 'happy' : (asleep ? 'calm' : 'tired'), mouth: cheer ? 'open' : (asleep ? (Math.sin(lt * 3) > 0 ? 'o' : 'flat') : 'flat'),
+    armL: cheer ? 1.1 + Math.sin(lt * 18) * 0.3 : lerp(1.1, -1.1, prog(lt, SL, SL + 0.3)), armR: cheer ? 1.1 - Math.sin(lt * 18) * 0.3 : lerp(1.1, -1.1, prog(lt, SL, SL + 0.3)),
+    sprout: cheer ? Math.sin(lt * 12) * 0.25 : lerp(0, 0.9, sl), sy: cheer ? 1 + Math.abs(Math.sin(lt * 12)) * 0.05 : 1 + Math.sin(lt * 3) * 0.015 });
+  // party hat (follows the head, slides off a little while asleep)
+  ctx.save(); ctx.translate(bx, by); ctx.rotate(rot); ctx.scale(0.95, 0.95); ctx.translate(-92, -262); ctx.rotate(-0.5 - sl * 0.25);
+  ctx.beginPath(); ctx.moveTo(-52, 0); ctx.lineTo(0, -128); ctx.lineTo(52, 0); ctx.closePath(); fillStroke('#FFD23F', 7);
+  ctx.save(); ctx.clip(); ctx.strokeStyle = '#FF4D5E'; ctx.lineWidth = 14; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-60, -20 - i * 36); ctx.lineTo(60, -50 - i * 36); ctx.stroke(); } ctx.restore();
+  ctx.beginPath(); ctx.arc(0, -132, 20, 0, 7); fillStroke('#FF5A96', 6);
+  ctx.restore();
+  if (asleep) zzz(bx + 165, by - 265, lt, 140, 60);
+  // popcorn + clock
+  emoji('🍿', 330, 1215, 120, -0.1 + sl * 0.5);
+  pill('9:01 PM', 790, 765, { size: 80, bg: '#2f2a52', fg: '#8CFFB5', rot: 0.06, scale: lerp(2.6, 1, eOut(prog(lt, SL + 0.45, SL + 0.58))) * (lt > SL + 0.45 ? 1 : 0), padX: 36, padY: 22 });
+  if (cheer) for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + lt; star4(540 + Math.cos(a) * 300, 1050 + Math.sin(a) * 220, 30 * Math.abs(Math.sin(lt * 9 + i)), a, '#FFD23F'); }
+  vignette(0.3);
+  dayTag('SATURDAY', '#E66BA5', lt, '#fff');
+  if (lt < SL + 0.45) caption('Saturday: BIG night out!! 🎉', lt, 0.08);
+  else caption('…asleep on the couch by 9:01', lt, SL + 0.45);
+  weekStrip(5, lt);
+}
+
+/* ---------- 7: SUNDAY, the dread ---------- */
+function sSun(lt) {
+  const D0 = 0.65, d = eInOut(prog(lt, D0, D0 + 0.9)), dread = lt >= D0, since = lt - D0;
+  const g = ctx.createLinearGradient(0, 0, 0, FL); g.addColorStop(0, mix('#FFB088', '#2a1a4e', d)); g.addColorStop(1, mix('#FFE3B0', '#5a2a5e', d));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, FL);
+  ctx.fillStyle = 'rgba(255,255,255,0.05)'; for (let x = 0; x < W; x += 120) ctx.fillRect(x, 0, 60, FL);
+  // MONDAY rises behind the floor line
+  if (dread) {
+    const r = eOut(prog(since, 0.15, 1.0)), fr = Math.floor(lt * 30), my = lerp(1520, 945, r) + Math.sin(lt * 3) * 8;
+    const rg = ctx.createRadialGradient(540, my, 100, 540, my, 760); rg.addColorStop(0, `rgba(255,60,90,${0.5 * r})`); rg.addColorStop(1, 'rgba(255,60,90,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 300, W, 1200);
+    bigText('MONDAY', 540 + (rnd(fr) - 0.5) * 10, my + (rnd(fr + 3) - 0.5) * 10, { size: 260, fitW: 1000, fill: '#1b1230', stroke: '#FF4D5E', lw: 24, shadow: 14, rot: -0.03, scale: 1 + 0.03 * Math.sin(lt * 12) });
+    // glaring eyes on top of the letters
+    for (const sd of [-1, 1]) {
+      const ex = 540 + sd * 120, ey = my - 172;
+      ctx.save(); ctx.translate(ex, ey); ctx.scale(r, r);
+      ctx.beginPath(); ctx.moveTo(-70 * 1, sd * -26); ctx.quadraticCurveTo(0, 62, 70, sd * 26); ctx.quadraticCurveTo(0, -8, -70, sd * -26); ctx.closePath(); fillStroke('#FFD23F', 7);
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(Math.sin(lt * 2) * 10, 18, 13, 0, 7); ctx.fill();
+      ctx.restore();
+    }
+  }
+  ctx.fillStyle = mix('#E7A277', '#241538', d); ctx.fillRect(0, FL, W, H - FL);
+  ctx.fillStyle = mix('#FFF7E8', '#4a3470', d); ctx.fillRect(0, FL - 16, W, 16);
+  ctx.fillStyle = INK; ctx.fillRect(0, FL - 3, W, 6);
+  ctx.fillStyle = `rgba(14,8,34,${0.22 * d})`; ctx.fillRect(0, 0, W, H);
+  // the blob: cosy, then not
+  const fr = Math.floor(lt * 30), tr = dread ? Math.min(1, since / 0.3) * 7 : 0, bx = 540 + (rnd(fr + 1) - 0.5) * 2 * tr, by = FL + 26;
+  shadowBlob(540, FL + 30, 140, 0.2);
+  drawBlob({ x: bx, y: by, s: 1.0, eyes: dread ? 'wide' : 'calm', mouth: dread ? 'wavy' : 'smile', lookX: dread ? Math.sin(lt * 7) * 10 : 0, lookY: dread ? -8 : 0,
+    armL: -0.9, armR: dread ? -0.9 : 0.3, sprout: dread ? lerp(-0.1, 1.2, prog(since, 0.4, 1.4)) + Math.sin(lt * 40) * 0.05 : Math.sin(lt * 3) * 0.15, sy: dread ? 1 - 0.05 * prog(since, 0, 0.2) : 1 + Math.sin(lt * 4) * 0.015, blush: dread ? 0.2 : 0.6 });
+  if (!dread) { emoji('🍵', bx + 190, by - 150 + Math.sin(lt * 4) * 6, 110, 0.1); }
+  else {
+    const u = prog(since, 0, 0.5); emoji('🍵', bx + 190 + u * 120, by - 150 - 4 * u * (1 - u) * 260 + u * 100, 110, u * 3, 1);
+    for (let i = 0; i < 5; i++) { const p = (lt * 1.6 + i / 5) % 1, a = -2.4 + i * 0.42; ctx.fillStyle = `rgba(160,215,255,${1 - p})`; ctx.beginPath(); ctx.ellipse(bx + Math.cos(a) * (150 + p * 110), by - 270 + Math.sin(a) * (40 + p * 110) + 60, 11, 17, a + Math.PI / 2, 0, 7); ctx.fill(); }
+  }
+  vignette(0.25 + d * 0.3);
+  dayTag('SUNDAY', '#FF9D5C', lt, INK);
+  if (!dread) caption('Sunday, 5:59 PM 😌', lt, 0.08, { size: 58 });
+  else pill('Sunday, 6:00 PM 😳', W / 2, 478, { size: 58, maxW: 930, padX: 34, scale: lerp(1.5, 1, eOut(prog(since, 0, 0.14))) });
+  pill('Send this to your work bestie 😭', W / 2, 632, { size: 46, bg: '#FFD23F', scale: pop(lt, 1.85, 0.3) * (1 + Math.sin(lt * 7) * 0.02), rot: Math.sin(lt * 4) * 0.02, padX: 30, padY: 20, maxW: 900 });
+  weekStrip(6, lt);
+  flash(lt, D0, 0.08);
+  const out = prog(lt, 2.8, 3.08);    // blackout that the title card opens from (loop)
+  if (out > 0) { ctx.fillStyle = `rgba(23,16,40,${eInOut(out)})`; ctx.fillRect(0, 0, W, H); }
+}
+
+/* ---------- timeline (audio.js uses the same times) ---------- */
+const SC = [
+  { a: 0, b: 1.2, f: sIntro },
+  { a: 1.2, b: 4.2, f: sMon },
+  { a: 4.2, b: 7.0, f: sTue, tr: 'push', td: 0.18 },
+  { a: 7.0, b: 9.8, f: sWed, tr: 'push', td: 0.18 },
+  { a: 9.8, b: 12.4, f: sThu, tr: 'up', td: 0.22 },
+  { a: 12.4, b: 15.6, f: sFri },
+  { a: 15.6, b: 18.4, f: sSat, tr: 'push', td: 0.18 },
+  { a: 18.4, b: 21.5, f: sSun, tr: 'fade', td: 0.25 },
+];
+startReel(SC, 21.5);
+</script>
+</body>
+</html>

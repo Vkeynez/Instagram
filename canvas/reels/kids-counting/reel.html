@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Count to 5 with the blob</title>
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; height: 100vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/font-fallback.js"></script>
+<script src="../../lib/kit.js"></script>
+<script>
+'use strict';
+// Kids reel: "Count to 5 with the blob" (24 s, loops back into the hook).
+// Music is a waltz at 120 BPM: one beat = 0.5 s, one bar = 1.5 s, every scene = 2 bars = 3.0 s.
+// Voice clip timings (measured from out/vo/durs.json, see audio.js): each number scene starts its clip at 0.3 s;
+// the number word is spoken at 0.3 s and the phrase ("One sunny sun!") starts at T1 below.
+
+const BEAT = 0.5;
+const NUMC = ['#FFD23F', '#FF5A6E', '#FF9A3D', '#5AD06E', '#FF8FB1'];   // colour of each numeral
+const WORDS = ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'];
+
+/* ---------- small helpers ---------- */
+function sunburst(a, b, lt, cy = 900) {
+  ctx.fillStyle = a; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(lt * 0.35); ctx.fillStyle = b;
+  for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 1600, i * Math.PI / 6, i * Math.PI / 6 + Math.PI / 12); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function sky(c1, c2) { const g = ctx.createLinearGradient(0, 0, 0, 1500); g.addColorStop(0, c1); g.addColorStop(1, c2); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+function ground(col, col2) {
+  ctx.beginPath(); ctx.ellipse(540, 1760, 1000, 380, 0, 0, 7); fillStroke(col, 8);
+  ctx.save(); ctx.beginPath(); ctx.ellipse(540, 1760, 1000, 380, 0, 0, 7); ctx.clip();
+  ctx.fillStyle = col2; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.ellipse(60 + i * 125 + (i % 2) * 30, 1470 + (i % 3) * 60, 34, 14, 0, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function cloud(x, y, s) {
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.beginPath(); ctx.arc(x, y, 46 * s, 0, 7); ctx.arc(x + 56 * s, y - 20 * s, 58 * s, 0, 7); ctx.arc(x + 122 * s, y, 44 * s, 0, 7); ctx.fill();
+  rr(x - 40 * s, y - 4 * s, 200 * s, 48 * s, 24 * s); ctx.fill();
+}
+function face(x, y, s, mouthOpen = false) {       // simple friendly face for props
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineCap = 'round';
+  ctx.fillStyle = INK; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * 44, -14, 13, 17, 0, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#fff'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * 44 - 4, -20, 5, 0, 7); ctx.fill(); }
+  ctx.fillStyle = 'rgba(255,110,130,0.6)'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * 74, 16, 20, 12, 0, 0, 7); ctx.fill(); }
+  if (mouthOpen) { ctx.beginPath(); ctx.moveTo(-26, 18); ctx.quadraticCurveTo(0, 12, 26, 18); ctx.bezierCurveTo(24, 62, -24, 62, -26, 18); ctx.closePath(); fillStroke('#5a1f3a', 6); }
+  else { ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-24, 20); ctx.quadraticCurveTo(0, 46, 24, 20); ctx.stroke(); }
+  ctx.restore();
+}
+function tag(n, x, y, sc) {                       // little count sticker on each item
+  if (sc <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0, 8, 40, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, 40, 0, 7); fillStroke('#fff', 7);
+  setFont(50); ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(n), 0, 3);
+  ctx.restore();
+}
+function burst(x, y, lt, t0, col = '#fff', n = 8, R = 150) {   // pop sparkle ring
+  const p = prog(lt, t0, t0 + 0.4); if (p <= 0 || p >= 1) return;
+  for (let i = 0; i < n; i++) { const a = i * 6.283 / n + 0.3; star4(x + Math.cos(a) * R * (0.5 + p * 0.7), y + Math.sin(a) * R * (0.5 + p * 0.7), 30 * Math.sin(p * Math.PI), a + lt * 3, col); }
+}
+function dots(n, lt, t0) {                        // progress badge at y = 305: five numbered dots
+  for (let i = 0; i < 5; i++) {
+    const x = 540 + (i - 2) * 104, on = i < n - 1 || (i === n - 1 && lt >= t0), cur = i === n - 1 && lt >= t0;
+    const sc = cur ? 0.8 + 0.2 * eBack(prog(lt, t0, t0 + 0.3)) + 0.06 * Math.abs(Math.sin(lt * Math.PI / BEAT)) : 0.8;
+    ctx.save(); ctx.translate(x, 305); ctx.scale(sc, sc);
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0, 8, 44, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, 44, 0, 7); fillStroke(on ? NUMC[i] : '#fff', 7);
+    setFont(56); ctx.fillStyle = on ? INK : '#c9c4dc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), 0, 3);
+    ctx.restore();
+  }
+}
+
+/* ---------- the things we count ---------- */
+function sunProp(x, y, r, lt, open = false) {
+  ctx.save(); ctx.translate(x, y);
+  ctx.save(); ctx.rotate(lt * 0.9);
+  for (let i = 0; i < 10; i++) {
+    ctx.save(); ctx.rotate(i * Math.PI / 5); const k = 1 + 0.1 * Math.sin(lt * 8 + i * 2);
+    ctx.beginPath(); ctx.moveTo(r * 1.08, -r * 0.2); ctx.lineTo(r * 1.5 * k, 0); ctx.lineTo(r * 1.08, r * 0.2); ctx.closePath(); fillStroke('#FF9A3D', 7); ctx.restore();
+  }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); fillStroke('#FFD23F', 8);
+  ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(-r * 0.45, -r * 0.55, r * 0.22, r * 0.12, -0.7, 0, 7); ctx.fill();
+  face(0, 0, r / 105, open);
+  ctx.restore();
+}
+function balloon(x, y, s, col, hx = null, hy = null, sway = 0) {
+  if (hx !== null) {
+    ctx.lineCap = 'round';
+    for (const [lw, c] of [[11, INK], [5, '#fff']]) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x, y + 150 * s); ctx.quadraticCurveTo((x + hx) / 2 + sway * 60, (y + hy) / 2 + 60, hx, hy); ctx.stroke(); }
+  }
+  ctx.save(); ctx.translate(x, y); ctx.rotate(sway * 0.12); ctx.scale(s, s);
+  ctx.beginPath(); ctx.moveTo(-18, 148); ctx.lineTo(0, 116); ctx.lineTo(18, 148); ctx.closePath(); fillStroke(col, 7);
+  ctx.beginPath(); ctx.ellipse(0, 0, 104, 124, 0, 0, 7); fillStroke(col, 8);
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(-44, -58, 24, 38, 0.5, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function duck(x, y, s, lt, quack = false) {     // faces left, sits on water at y
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(Math.sin(lt * 5) * 0.05);
+  ctx.beginPath(); ctx.moveTo(60, -40); ctx.quadraticCurveTo(128, -84, 112, -18); ctx.closePath(); fillStroke('#FFD23F', 7);          // tail
+  ctx.beginPath(); ctx.ellipse(8, 0, 96, 62, 0, 0, 7); fillStroke('#FFD23F', 8);                                                       // body
+  ctx.beginPath(); ctx.ellipse(26, 2, 46, 28, -0.25 + Math.sin(lt * 9) * 0.12, 0, 7); fillStroke('#FFB81F', 6);                        // wing
+  const o = quack ? 12 : 3;
+  ctx.beginPath(); ctx.moveTo(-96, -80); ctx.lineTo(-150, -76 - o); ctx.lineTo(-100, -60); ctx.closePath(); fillStroke('#FF8A3D', 6);   // beak
+  ctx.beginPath(); ctx.moveTo(-98, -62); ctx.lineTo(-142, -58 + o); ctx.lineTo(-96, -48); ctx.closePath(); fillStroke('#FF8A3D', 6);
+  ctx.beginPath(); ctx.arc(-58, -74, 54, 0, 7); fillStroke('#FFD23F', 8);                                                              // head
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(-74, -84, 10, 13, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-77, -89, 4, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,110,130,0.6)'; ctx.beginPath(); ctx.ellipse(-60, -56, 14, 9, 0, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function star5(x, y, r, rot, lt, open = false) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r * 0.56 : r * 1.12; ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); }
+  ctx.closePath(); ctx.lineJoin = 'round';
+  ctx.strokeStyle = INK; ctx.lineWidth = 34; ctx.stroke();
+  ctx.strokeStyle = '#FFE27A'; ctx.lineWidth = 20; ctx.stroke(); ctx.fillStyle = '#FFE27A'; ctx.fill();
+  face(0, r * 0.1, r / 150, open);
+  ctx.restore();
+}
+function cupcake(x, y, s, frost, wrap1, lt = 0) {   // (x, y) = centre of the base
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const path = () => { ctx.beginPath(); ctx.moveTo(-74, -92); ctx.lineTo(74, -92); ctx.lineTo(54, 0); ctx.lineTo(-54, 0); ctx.closePath(); };
+  path(); fillStroke(wrap1, 8);
+  ctx.save(); path(); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,0.5)'; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * 32 - 9, -100); ctx.lineTo(i * 32 + 9, -100); ctx.lineTo(i * 24 + 7, 6); ctx.lineTo(i * 24 - 7, 6); ctx.closePath(); ctx.fill(); } ctx.restore();
+  path(); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, -108, 90, 40, 0, 0, 7); fillStroke(frost, 8);
+  ctx.beginPath(); ctx.ellipse(0, -150, 66, 34, 0, 0, 7); fillStroke(frost, 8);
+  ctx.beginPath(); ctx.ellipse(0, -186, 40, 26, 0, 0, 7); fillStroke(frost, 8);
+  ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.ellipse(-40, -118, 18, 8, -0.3, 0, 7); ctx.fill();
+  const sp = ['#FFD23F', '#5AA9FF', '#5AD06E', '#FF5A6E'];
+  [[-30, -100], [22, -112], [50, -96], [-8, -148], [26, -152], [-56, -108]].forEach(([dx, dy], i) => { ctx.save(); ctx.translate(dx, dy); ctx.rotate(i * 1.3); ctx.fillStyle = sp[i % 4]; rr(-9, -4, 18, 8, 4); ctx.fill(); ctx.restore(); });
+  ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(2, -226); ctx.quadraticCurveTo(10, -252, 26, -256); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, -214, 22, 0, 7); fillStroke('#FF4D5E', 7);
+  ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(-7, -221, 6, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+/* ---------- the dancing mascot ---------- */
+// Hops once per beat. talk = [from, to] voice window (mouth flaps), cheer = time the happy dance starts.
+function dancer(lt, o) {
+  const { x = 600, y = 1440, s = 0.8, talk = [0, 0], cheer = 99, look = [6, -8], point = 0.9, amp = 34, sway = 0.06 } = o;
+  const b = lt / BEAT, hop = Math.abs(Math.sin(Math.PI * b)), ch = lt >= cheer;
+  const A = ch ? amp * 1.9 : amp, land = Math.max(0, 1 - hop * 3.5);
+  const talking = lt > talk[0] && lt < talk[1];
+  const by = y - hop * A * s;
+  shadowBlob(x, y + 22 * s, (150 - hop * 40) * s, 0.18);
+  const P = {
+    x, y: by, s, rot: Math.sin(Math.PI * b) * sway, sy: 1 - land * 0.1 + hop * 0.04, sx: 1 + land * 0.09,
+    eyes: ch ? 'happy' : (o.eyes || 'open'), mouth: talking ? (Math.sin(lt * 24) > -0.2 ? 'open' : 'smile') : (ch ? 'open' : 'smile'),
+    lookX: ch ? 0 : look[0], lookY: ch ? 0 : look[1],
+    armL: ch ? 1.15 + Math.sin(lt * 14) * 0.3 : -0.4 + Math.sin(Math.PI * b * 2) * 0.5,
+    armR: ch ? 1.15 - Math.sin(lt * 14) * 0.3 : (o.pointFrom !== undefined && lt > o.pointFrom ? point + Math.sin(lt * 9) * 0.08 : -0.4 - Math.sin(Math.PI * b * 2) * 0.5),
+    sprout: Math.sin(lt * 9) * 0.25, legPhase: o.legs ? lt * 10 : null,
+  };
+  if (o.noRot) P.rot = 0;
+  drawBlob(P);
+  if (ch) for (let i = 0; i < 8; i++) {
+    const a = i * 0.785 + 0.2, p = prog(lt, cheer, cheer + 0.6), tw = Math.abs(Math.sin(lt * 6 + i * 2));
+    star4(x + Math.cos(a) * (170 + p * 120) * s * 1.2, y - 190 * s + Math.sin(a) * (150 + p * 90) * s * 1.2, (12 + 20 * tw) * Math.min(1, p * 3), lt * 1.5 + i, i % 2 ? '#fff' : '#FFD23F');
+  }
+  return { x, y: by, s };
+}
+function numeral(n, lt, t0 = 0.3) {
+  const sc = pop(lt, t0, 0.35) * (1 + 0.05 * Math.abs(Math.sin(Math.PI * lt / BEAT)));
+  burst(215, 850, lt, t0, '#fff', 8, 210);
+  bigText(String(n), 215, 850, { size: 430, fill: NUMC[n - 1], lw: 34, shadow: 18, scale: sc, rot: Math.sin(lt * 3) * 0.05 });
+  pill(WORDS[n - 1], 215, 1085, { size: 60, bg: NUMC[n - 1], scale: pop(lt, t0 + 0.12, 0.3), rot: -0.05, padX: 30, padY: 20 });
+}
+
+/* ---------- scenes ---------- */
+// Hook and ending share one set so the reel loops.
+function sParty(lt, v) {
+  sunburst('#FFC61A', '#FFD84D', lt + (v.end ? 3 : 0));
+  for (let i = 0; i < 12; i++) star4(80 + rnd(i + 3) * 920, 640 + rnd(i + 30) * 760, (14 + rnd(i + 9) * 22) * Math.abs(Math.sin(lt * 4 + i * 1.3)), lt + i, '#fff');
+  ground('#8ADBA6', '#6CCB8E');
+  // ending only: numerals, sticker and caption pop away one after another in the last 0.4 s, so the loop back to the hook (which pops them in) is clean
+  const out = d => v.end ? 1 - eIn(prog(lt, 2.58 + d, 2.8 + d)) : 1;
+  for (let i = 0; i < 5; i++) {
+    const t0 = v.end ? -1 : 0.15 + i * 0.16;
+    const hopi = Math.max(0, Math.sin(Math.PI * (lt - i * 0.1) / BEAT)) * 46;
+    bigText(String(i + 1), 148 + i * 196, 775 - hopi * (lt > t0 + 0.3 ? 1 : 0), { size: 230, fill: NUMC[i], lw: 28, shadow: 14, scale: pop(lt, t0, 0.3) * out(i * 0.03), rot: Math.sin(lt * 4 + i) * 0.08 });
+  }
+  if (v.end) {
+    for (let i = 0; i < 46; i++) {      // confetti
+      const u = (lt * (0.32 + rnd(i + 5) * 0.25) + rnd(i + 60)) % 1, x = rnd(i + 90) * W + Math.sin(lt * 3 + i) * 40, y = 240 + u * 1300;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(lt * (3 + rnd(i) * 4) + i); ctx.globalAlpha = Math.min(1, lt * 4) * Math.sin(Math.min(1, u * 1.1) * Math.PI) ** 0.5;
+      ctx.fillStyle = ['#FF5A6E', '#5AA9FF', '#5AD06E', '#fff', '#FF8FB1', '#B79CFF'][i % 6]; rr(-16, -9, 32, 18, 5); ctx.fill(); ctx.restore();
+    }
+  }
+  dancer(lt, { x: 540, y: 1445, s: 0.84, talk: v.talk, cheer: v.cheer, look: [0, -8], amp: 34, eyes: 'sparkle' });
+  pill(v.sticker, 540, 958, { size: 64, bg: v.end ? '#FF8FB1' : '#fff', rot: -0.04 + Math.sin(lt * 4) * 0.02, scale: pop(lt, v.stT, 0.3) * (1 + 0.03 * Math.sin(lt * 9)) * out(0.1), padX: 36, padY: 22 });
+  caption(v.cap, lt, v.capT, { size: 66, scale: pop(lt, v.capT, 0.28) * out(0.16) });
+}
+// hook clip: "Let's count to five," 0.3-1.39, "with the blob!" from 1.64, ends 2.36
+const sHook = lt => sParty(lt, { cap: 'Let’s count to 5!', capT: 0.1, sticker: 'with the blob!', stT: 1.64, talk: [0.3, 2.36], cheer: 2.3 });
+// end clip: "Hooray!" 0.3-0.84, "Can you count again?" from 1.1, ends 2.18
+const sEnd = lt => sParty(lt, { end: true, cap: 'Can you count again?', capT: 1.1, sticker: 'HOORAY!', stT: 0.3, talk: [0.3, 2.18], cheer: 0 });
+
+function s1(lt) {
+  const T1 = 0.93, C = 1.95;
+  sky('#7CC8FF', '#DDF4FF');
+  for (let i = 0; i < 3; i++) cloud(((i * 520 + 200 - lt * 60) % 1500 + 1500) % 1500 - 250, 1130 + i * 70 - (i === 1 ? 480 : 0), 0.8 + i * 0.15);
+  ground('#8ADBA6', '#6CCB8E');
+  const p = pop(lt, T1, 0.4);
+  if (p > 0.01) {
+    const gl = ctx.createRadialGradient(720, 860, 100, 720, 860, 420); gl.addColorStop(0, 'rgba(255,250,200,0.9)'); gl.addColorStop(1, 'rgba(255,250,200,0)');
+    ctx.fillStyle = gl; ctx.globalAlpha = clamp(p); ctx.beginPath(); ctx.arc(720, 860, 420, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
+    sunProp(720, 860, 150 * p * (1 + 0.04 * Math.sin(Math.PI * 2 * lt / BEAT)), lt, lt > C);
+  }
+  burst(720, 860, lt, T1, '#fff', 10, 260);
+  tag(1, 880, 1010, pop(lt, T1 + 0.15, 0.3));
+  numeral(1, lt);
+  dancer(lt, { x: 620, talk: [0.3, 2.03], cheer: C, pointFrom: T1 });
+  dots(1, lt, 0.3);
+  caption('One sunny sun!', lt, T1, { size: 64 });
+}
+
+function s2(lt) {
+  const T1 = 0.89, G = 0.42, C = 2.1;
+  sky('#FFB8D0', '#FFEAF1');
+  for (let i = 0; i < 14; i++) { const u = (lt * 0.08 + rnd(i + 2)) % 1; ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(rnd(i + 20) * W, 1500 - u * 1300, 18 + rnd(i + 40) * 30, 0, 7); ctx.fill(); }
+  ground('#B9A7FF', '#A28DF5');
+  numeral(2, lt);
+  const d = dancer(lt, { x: 640, talk: [0.3, 2.15], cheer: 99, pointFrom: 0, point: 1.1, noRot: true, amp: lt > C ? 60 : 30, eyes: lt > C ? 'happy' : 'open' });
+  const hx = d.x + d.s * (134 + Math.cos(1.1) * 72), hy = d.y - d.s * (150 + Math.sin(1.1) * 72);
+  const B = [[590, 800, '#FF5A6E'], [860, 850, '#5AA9FF']];
+  B.forEach(([bx, by, col], i) => {
+    const t0 = T1 + i * G, e = eOut(prog(lt, t0, t0 + 0.45)); if (lt < t0) return;
+    const sw = Math.sin(lt * 2.6 + i * 2), sc = lerp(0.15, 1, eBack(prog(lt, t0, t0 + 0.4)));
+    const x = lerp(hx, bx, e) + sw * 16 * e, y = lerp(hy - 150 * sc, by, e) + Math.sin(lt * 3 + i) * 14 * e;
+    balloon(x, y, sc, col, hx, hy, sw * e);
+    burst(bx, by, lt, t0 + 0.3, '#fff', 8, 190);
+    tag(i + 1, x + 96, y + 96, pop(lt, t0 + 0.35, 0.3));
+  });
+  ctx.beginPath(); ctx.arc(hx, hy, 24, 0, 7); fillStroke('#7FE0C3', 7);   // hand over the strings
+  dots(2, lt, 0.3);
+  caption('Two bouncy balloons!', lt, T1, { size: 64 });
+}
+
+function s3(lt) {
+  const T1 = 0.96, G = 0.3, C = 1.95;
+  sky('#BFEFC2', '#EEFBDD');
+  for (let i = 0; i < 3; i++) cloud(((i * 520 + 100 + lt * 40) % 1500 + 1500) % 1500 - 250, 640 + i * 40, 0.6 + i * 0.1);
+  ground('#7FD88F', '#63C676');
+  // pond
+  ctx.beginPath(); ctx.ellipse(712, 1012, 304, 80, 0, 0, 7); fillStroke('#6CC5FF', 8);
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+  for (let i = 0; i < 5; i++) { const x = 470 + i * 112 + Math.sin(lt * 2 + i) * 16, y = 1038 + (i % 2) * 24; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 22, y - 10, x + 44, y); ctx.stroke(); }
+  // reeds
+  for (const [rx, h] of [[978, 190], [1006, 135]]) { const sw = Math.sin(lt * 3 + rx) * 10; limb(rx, 1030, rx + sw, 1030 - h, 8, '#5AD06E'); ctx.beginPath(); ctx.ellipse(rx + sw, 1030 - h - 22, 14, 30, 0, 0, 7); fillStroke('#B5763F', 6); }
+  const X = [512, 700, 888];
+  X.forEach((dx, i) => {
+    const t0 = T1 + i * G; if (lt < t0) return;
+    const e = eOut(prog(lt, t0, t0 + 0.4)), x = lerp(dx + 260, dx, e), y = 968 + Math.sin(lt * Math.PI / BEAT + i * 1.2) * 10;
+    ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.ellipse(x + 6, 1016, 94 * Math.min(1, e + 0.2), 14, 0, 0, 7); ctx.fill();
+    const q = lt - t0 < 0.45 || (lt > C && Math.sin(lt * 14 + i * 2) > 0.2);
+    duck(x, y, lerp(0.35, 0.7, eBack(prog(lt, t0, t0 + 0.35))), lt + i, q);
+    tag(i + 1, x + 56, y + 60, pop(lt, t0 + 0.3, 0.3));
+  });
+  X.forEach((dx, i) => burst(dx, 935, lt, T1 + i * G + 0.2, '#fff', 8, 150));
+  numeral(3, lt);
+  dancer(lt, { x: 640, s: 0.7, talk: [0.3, 2.02], cheer: C, pointFrom: T1, look: [4, -9], amp: 22 });
+  dots(3, lt, 0.3);
+  caption('Three little ducks!', lt, T1, { size: 64 });
+}
+
+function s4(lt) {
+  const T1 = 0.95, G = 0.25, C = 2.1;
+  sky('#4B3FA8', '#A88BF5');
+  for (let i = 0; i < 22; i++) star4(40 + rnd(i + 3) * 1000, 260 + rnd(i + 30) * 1050, (8 + rnd(i + 9) * 14) * (0.4 + 0.6 * Math.abs(Math.sin(lt * 3 + i * 1.7))), i, '#fff', 0.8);
+  ground('#6E5BD0', '#5B49BA');
+  const P = [[545, 755], [865, 745], [525, 975], [875, 985]];
+  P.forEach(([x, y], i) => {
+    const t0 = T1 + i * G; if (lt < t0) return;
+    const sc = pop(lt, t0, 0.35), fall = (1 - eOut(prog(lt, t0, t0 + 0.3))) * -200;
+    const gl = ctx.createRadialGradient(x, y, 30, x, y, 190); gl.addColorStop(0, 'rgba(255,240,170,0.55)'); gl.addColorStop(1, 'rgba(255,240,170,0)');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, 190, 0, 7); ctx.fill();
+    star5(x, y + fall + Math.sin(lt * 4 + i * 1.5) * 10, 84 * sc * (1 + 0.05 * Math.sin(lt * 2 * Math.PI / BEAT + i)), Math.sin(lt * 3 + i * 2) * 0.16, lt, lt > C);
+    tag(i + 1, x + 88, y + 74, pop(lt, t0 + 0.25, 0.3));
+  });
+  P.forEach(([x, y], i) => burst(x, y, lt, T1 + i * G + 0.15, '#fff', 8, 150));
+  numeral(4, lt);
+  dancer(lt, { x: 700, s: 0.72, talk: [0.3, 2.19], cheer: C, pointFrom: T1, look: [0, -9] });
+  dots(4, lt, 0.3);
+  caption('Four twinkly stars!', lt, T1, { size: 64 });
+}
+
+function s5(lt) {
+  const T1 = 1.0, G = 0.2, C = 2.35;
+  sky('#FFD9A8', '#FFF4DE');
+  // bunting
+  ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-20, 554); ctx.quadraticCurveTo(540, 610, 1100, 554); ctx.stroke();
+  for (let i = 0; i < 9; i++) { const u = (i + 0.5) / 9, x = u * 1080, y = 554 + 56 * 2 * u * (1 - u) + 2; ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(lt * 4 + i) * 0.12); ctx.beginPath(); ctx.moveTo(-28, 0); ctx.lineTo(28, 0); ctx.lineTo(0, 48); ctx.closePath(); fillStroke(['#FF5A6E', '#5AA9FF', '#FFD23F', '#5AD06E', '#B79CFF'][i % 5], 6); ctx.restore(); }
+  ground('#FF9DBB', '#F584A8');
+  // shelves
+  rr(400, 880, 620, 26, 12); fillStroke('#C98B5E', 7); rr(500, 1085, 420, 26, 12); fillStroke('#C98B5E', 7);
+  const P = [[490, 880], [690, 880], [890, 880], [590, 1085], [790, 1085]];
+  const F = ['#FF8FB1', '#9CD8FF', '#FFE27A', '#C7B3FF', '#A5EBC2'], Wc = ['#5AA9FF', '#FF8FB1', '#FF9A3D', '#5AD06E', '#FF5A6E'];
+  P.forEach(([x, y], i) => {
+    const t0 = T1 + i * G; if (lt < t0) return;
+    const e = prog(lt, t0, t0 + 0.3), drop = (1 - eOut(e)) * -160, sq = Math.max(0, 1 - Math.abs(lt - t0 - 0.3) / 0.12);
+    const jig = lt > C ? Math.abs(Math.sin(lt * Math.PI / BEAT * 2 + i)) * 14 : 0;
+    ctx.save(); ctx.translate(x, y + drop - jig); ctx.scale(1 + sq * 0.14, 1 - sq * 0.16);
+    cupcake(0, 0, 0.72 * Math.min(1, 0.5 + e), F[i], Wc[i], lt); ctx.restore();
+    tag(i + 1, x + 76, y - 34 - jig, pop(lt, t0 + 0.3, 0.3));
+  });
+  P.forEach(([x, y], i) => burst(x, y - 100, lt, T1 + i * G + 0.2, '#fff', 8, 130));
+  numeral(5, lt);
+  dancer(lt, { x: 710, y: 1445, s: 0.7, talk: [0.3, 2.46], cheer: C, pointFrom: T1, look: [0, -9], amp: 26 });
+  dots(5, lt, 0.3);
+  caption('Five yummy cupcakes!', lt, T1, { size: 64 });
+}
+
+// Recap: "One, two, three, four, five!" one word per beat, at CT[i].
+const CT = [0.25, 0.75, 1.25, 1.75, 2.25];
+function sRecap(lt) {
+  sky('#8FD3FF', '#E6F8FF');
+  // rainbow
+  ['#FF5A6E', '#FF9A3D', '#FFD23F', '#5AD06E', '#5AA9FF', '#B79CFF'].forEach((c, i) => { ctx.strokeStyle = c; ctx.lineWidth = 46; ctx.beginPath(); ctx.arc(540, 1480, 880 - i * 44, Math.PI, Math.PI + Math.PI * eOut(prog(lt, 0, 0.6))); ctx.stroke(); });
+  cloud(-40, 1400, 1.5); cloud(820, 1400, 1.5);
+  ground('#8ADBA6', '#6CCB8E');
+  const k = CT.filter(t => lt >= t).length;
+  for (let i = 0; i < 5; i++) {
+    const t0 = CT[i]; if (lt < t0) continue;
+    const x = 148 + i * 196, cur = i === k - 1, since = lt - t0;
+    const big = 1 + 0.35 * Math.max(0, 1 - since / 0.45);
+    bigText(String(i + 1), x, 745, { size: 230, fill: NUMC[i], lw: 28, shadow: 14, scale: pop(lt, t0, 0.25) * big, rot: Math.sin(lt * 4 + i) * 0.07 });
+    burst(x, 745, lt, t0, '#fff', 8, 150);
+    const sc = pop(lt, t0 + 0.08, 0.3), y = 925 + Math.sin(lt * 5 + i) * 8;
+    if (sc > 0.01) {
+      if (i === 0) sunProp(x, y, 50 * sc, lt);
+      if (i === 1) balloon(x, y - 14, 0.5 * sc, '#FF5A6E');
+      if (i === 2) duck(x + 14, y + 20, 0.5 * sc, lt, cur);
+      if (i === 3) star5(x, y, 54 * sc, Math.sin(lt * 3) * 0.15, lt);
+      if (i === 4) cupcake(x, y + 60, 0.5 * sc, '#FF8FB1', '#5AA9FF');
+    }
+  }
+  // the mascot jumps on every count
+  let j = 0; for (const t0 of CT) { const u = prog(lt, t0, t0 + 0.42); if (u > 0 && u < 1) j = 4 * u * (1 - u); }
+  const land = Math.max(0, ...CT.map(t0 => 1 - Math.abs(lt - t0 - 0.42) / 0.08));
+  shadowBlob(540, 1460, 125 - j * 40, 0.18);
+  drawBlob({ x: 540, y: 1440 - j * 75, s: 0.8, sy: 1 - land * 0.12 + j * 0.05, sx: 1 + land * 0.1, eyes: lt > 2.25 ? 'sparkle' : 'happy', mouth: j > 0.1 ? 'open' : 'smile',
+    armL: -0.3 + j * 1.5, armR: -0.3 + j * 1.5, sprout: Math.sin(lt * 12) * 0.3, rot: Math.sin(lt * Math.PI / BEAT) * 0.05 });
+  dots(6, lt, 0);
+  const txt = ['1', '1, 2', '1, 2, 3', '1, 2, 3, 4', '1, 2, 3, 4, 5!'][Math.max(0, k - 1)];
+  if (k) pill(txt, W / 2, 478, { size: 72, maxW: 930, padX: 40, scale: 0.85 + 0.15 * eBack(prog(lt - CT[k - 1], 0, 0.2)), bg: k === 5 ? '#FFD23F' : '#fff' });
+}
+
+/* ---------- timeline (every scene = 2 bars of 3/4 at 120 BPM) ---------- */
+const SC = [
+  { a: 0, b: 3, f: sHook },
+  { a: 3, b: 6, f: s1, tr: 'circle', td: 0.25 },
+  { a: 6, b: 9, f: s2, tr: 'push' },
+  { a: 9, b: 12, f: s3, tr: 'push' },
+  { a: 12, b: 15, f: s4, tr: 'push' },
+  { a: 15, b: 18, f: s5, tr: 'push' },
+  { a: 18, b: 21, f: sRecap, tr: 'up', td: 0.25 },
+  { a: 21, b: 24, f: sEnd, tr: 'circle', td: 0.3 },
+];
+startReel(SC, 24);
+</script>
+</body>
+</html>
