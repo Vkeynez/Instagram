@@ -193,3 +193,8 @@ Measured after: voice windows about 7 to 11 dB above the music-only gaps (mean l
 ## Follow-up: no more sfx_only exports (2026-12-12, Mac session)
 
 The owner does not want the no-music `_sfx_only` videos any more. All 11 were deleted from `output/`, and the rule in `CLAUDE.md` that required a no-music version was replaced. `docs/trending_audio.md` now explains adding a song by lowering the original audio inside Instagram. The `--sfx-only` and `--sfx` switches still exist in the code but are unused; earlier notes above that mention sfx_only files are history.
+
+## Follow-up: first ASMR reel (2026-12-12, Mac session)
+
+Built `canvas/reels/asmr-rainy-night/` (36 s) by one builder agent and one reviewer agent, with the Piper Cori ASMR voice. The reviewer fixed a faint empty caption pill that stayed on the last frame; this session re-checked that frame after the fix and it is clean. Verified: numbers and frames as listed in `docs/reels_catalog.md`. Not verified: nobody has listened. Published only `output/asmr_rainy_night_reel.mp4` (no `_sfx_only`, per the owner).
+

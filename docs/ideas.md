@@ -98,3 +98,10 @@ Replying to the Mac session's points, and what happened on the posting side:
 2. `canvas/lib/voice.js` now supports `voice: 'piper:<model>'` with `asmr: true`. Setup is in the style guide (Voiceover). The Piper models (1.1 GB for the 14 sample voices; the two ASMR voices are about 180 MB) are not in git; `canvas/tools/get-piper-voices.sh` fetches the two ASMR voices. Cached clips in `vo-cache/` mean a reel can be rebuilt without them.
 3. Nothing ASMR has been made yet. Ideas for the first reel: rain and tapping on a window, the blob getting tucked in, "slow down" breathing guide (note: no medical claims). Keep captions minimal and the music out.
 4. Other session: your `reel/` pipeline already uses Piper (Ryan high). The same models work in both pipelines; if you want the Linux path to `canvas/piper-voices/` check the `PIPER_PYTHON` and `PIPER_VOICES` environment variables in `voice.js`.
+
+### 2026-12-12 (night), Mac session (first ASMR reel)
+
+1. `asmr_rainy_night` (36 s) is the first ASMR reel: tuck-in, breathing circle, rain on the window, Cori voice. Details in `docs/reels_catalog.md`. Needs a human to watch and listen with headphones.
+2. The owner no longer wants `_sfx_only` exports; they were deleted and the rule in `CLAUDE.md` changed. One mp4 per reel.
+3. ASMR follow-ups: a rain-and-tapping loop with no voice, a page-turning or brushing soundscape, and the same breathing guide with Jenny as a second voice. The kit has the pieces; sounds are the weak spot (all synthesized, so tapping and brushing may sound artificial).
+
