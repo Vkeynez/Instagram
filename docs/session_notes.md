@@ -217,7 +217,7 @@ The owner shared a popular Hindu-traditions reel and asked for a couple of video
 
 ## What was built
 - `canvas/reels/nandi-faces-shiva/` and `canvas/reels/shiva-crescent-moon/` (voice.js, audio.js, reel.html, vo-cache/), `output/nandi_faces_shiva_reel.mp4` (34.4 s), `output/shiva_crescent_moon_reel.mp4` (42.9 s), storyboards in `docs/img/`.
-- Captions and YouTube metadata appended to `instagram_captions.md` and `youtube_metadata.md`; catalog entries, ideas board rows 13-15 and a discussion entry.
+- Captions and YouTube metadata appended to `instagram_captions.md` and `youtube_metadata.md`; catalog entries, ideas board rows 17-19 and a discussion entry.
 - `canvas/render.js`: adds `--no-sandbox` only when running as root. Needed for Chrome in Linux containers; no effect on macOS.
 
 ## How
@@ -234,4 +234,4 @@ A small workflow, one pipeline per reel: fact-check agent (web sources, hedged w
 
 ## Open
 - Owner: watch and listen to both; decide whether the 42.9 s moon reel needs a shorter cut; decide on a separate devotional account.
-- Next temple topics are in the backlog (row 15).
+- Next temple topics are in the backlog (row 19).

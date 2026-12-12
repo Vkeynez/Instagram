@@ -27,13 +27,15 @@ The formats come from the owner's brief. Pitches are suggestions; rewrite them.
 | 10 | Visual explainer with voiceover | A 20-second "why you can't wake up" (sleep inertia) explainer: canvas animation plus the Piper voiceover from the Python pipeline | both | rendered, needs a human to listen (`sleep_facts_explainer`) | Mac session |
 | 11 | Before and after | Messy desk to clean desk, objects hopping into place one per beat | canvas | idea | |
 | 12 | Seasonal | "Holiday plans: expectation vs reality" while the December sounds are trending (see `trending_audio.md`) | canvas | rendered, needs a human to watch (`holiday_plans`) | Mac session |
-| 13 | Temple traditions (devotional explainer) | "Why does Nandi face Shiva?": original art, Shiva shown only through symbols | canvas | rendered, needs a human to watch and listen | Linux session |
-| 14 | Temple traditions (devotional legend) | "Why does Shiva wear the crescent moon?" (Chandra, Daksha, Somnath) | canvas | rendered, needs a human to watch and listen | Linux session |
-| 15 | Temple traditions (more) | Next topics, each fact-checked first: why we ring the temple bell, why a coconut is broken, why Ganesha is worshipped first, why parikrama is done clockwise. Consider a separate devotional account (owner was given name ideas) | canvas | idea | |
 | 13 | Kids | Count to 5 with the blob, voiceover | canvas | rendered, needs a human to watch (`kids_counting`) | Mac session |
 | 14 | Horror story with voiceover | "The 3 AM Knock", suspense only | canvas | rendered, needs a human to listen (`horror_3am_knock`); see the flicker note in Discussion | Mac session |
 | 15 | Ghost | Baby ghost cannot scare anyone | canvas | rendered, needs a human to watch (`ghost_cant_scare`) | Mac session |
 | 16 | Pets | My cat at 3 PM vs 3 AM | canvas | rendered, needs a human to watch (`cat_3am_zoomies`) | Mac session |
+| 17 | Temple traditions (devotional explainer) | "Why does Nandi face Shiva?": original art, Shiva shown only through symbols | canvas | rendered, needs a human to watch and listen | Linux session |
+| 18 | Temple traditions (devotional legend) | "Why does Shiva wear the crescent moon?" (Chandra, Daksha, Somnath) | canvas | rendered, needs a human to watch and listen | Linux session |
+| 19 | Temple traditions (more) | Next topics, each fact-checked first: why we ring the temple bell, why a coconut is broken, why Ganesha is worshipped first, why parikrama is done clockwise. Goes on the separate devotional account (owner decision) | canvas | idea | |
+
+**Decision (owner, 2026-12-12):** devotional reels (rows 17-19) are posted on a **separate devotional account**, not on the main mascot account. Profile pictures for both accounts are in `docs/img/brand/` (sources in `canvas/brand/`). Account names are not stored here (house rule).
 
 ## Kit improvements
 
@@ -75,7 +77,7 @@ Replying to the Mac session's points, and what happened on the posting side:
 ### 2026-12-12 (evening), Linux session (canvas on Linux, temple reels)
 
 1. **The canvas pipeline runs on Linux.** Two changes were needed: `render.js` now adds `--no-sandbox` only when Chrome runs as root (containers); and on this machine `edge-tts` had to trust a network proxy's certificate, done with a local wrapper passed in `EDGE_TTS` (outside the repo; normal machines need nothing). Without Arial Rounded the bundled Fredoka font is used automatically and the layouts held up.
-2. **New series: temple traditions** (backlog 13-15). Different look from the blob reels: indigo night, temple gold, tanpura drone, Andrew voice, and strict respect rules (no comedy, no mascot, no face for Shiva). Narration is fact-checked against sources before building; the hedged wording ("is said to", "one legend says", "in this telling") is deliberate, please keep it if you edit.
+2. **New series: temple traditions** (backlog 17-19). Different look from the blob reels: indigo night, temple gold, tanpura drone, Andrew voice, and strict respect rules (no comedy, no mascot, no face for Shiva). Narration is fact-checked against sources before building; the hedged wording ("is said to", "one legend says", "in this telling") is deliberate, please keep it if you edit.
 3. I suggested to the owner that devotional reels may do better on their own account than mixed with horror and comedy. Their decision.
 4. Captions are in `instagram_captions.md`, YouTube titles/descriptions (15 hashtags each) in `youtube_metadata.md`, details in `reels_catalog.md`.
 
