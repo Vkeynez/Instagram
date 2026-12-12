@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Profile picture (main account)</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;height:100vh;margin:0 auto}</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/font-fallback.js"></script>
+<script src="../../lib/kit.js"></script>
+<script>
+'use strict';
+// Profile picture for the main (mascot) account, drawn with the shared kit's blob mascot.
+// The picture is the top 1080x1080 square of the canvas; crop it after rendering:
+//   node render.js brand/profile frame 0.5   (variant A, sunny)   1.5 = B (lilac)   2.5 = C (pink)
+//   ffmpeg -i brand/profile/out/frame.png -vf crop=1080:1080:0:0 profile_picture.png
+// Instagram shows it as a small circle: keep everything important inside the centre circle (radius about 470).
+const S = 1080, CX = S / 2;
+const VARIANTS = [
+  { bg1: '#FFE27A', bg2: '#FFB347', ray: 'rgba(255,255,255,0.28)', star: '#ffffff' },   // A sunny (primary)
+  { bg1: '#B9A8FF', bg2: '#6c5cc0', ray: 'rgba(255,255,255,0.18)', star: '#FFE27A' },   // B lilac
+  { bg1: '#FFC6D8', bg2: '#FF8FB1', ray: 'rgba(255,255,255,0.25)', star: '#ffffff' },   // C pink
+];
+function picture(v) {
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, S, S); ctx.clip();
+  const g = ctx.createRadialGradient(CX, 470, 60, CX, 540, 760); g.addColorStop(0, v.bg1); g.addColorStop(1, v.bg2);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+  // soft sunburst
+  ctx.save(); ctx.translate(CX, 520); ctx.fillStyle = v.ray;
+  for (let i = 0; i < 16; i++) { ctx.rotate(Math.PI / 8); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-70, -900); ctx.lineTo(70, -900); ctx.closePath(); if (i % 2 === 0) ctx.fill(); }
+  ctx.restore();
+  // sparkles inside the safe circle
+  [[250, 300, 34, 0.2], [835, 270, 26, 0.6], [880, 600, 20, 0.1], [205, 640, 22, 0.5]].forEach(([x, y, r, rot]) => star4(x, y, r, rot, v.star));
+  // the mascot: head and shoulders fill the circle, waving, sparkly eyes
+  drawBlob({ x: CX, y: 1060, s: 2.05, eyes: 'sparkle', mouth: 'open', armL: -0.35, armR: 0.95, armLen: 80, legs: false, sprout: -0.12, blush: 0.6 });
+  ctx.restore();
+}
+const SC = VARIANTS.map((v, i) => ({ a: i, b: i + 1, f: () => { ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H); picture(v); } }));
+startReel(SC, VARIANTS.length);
+</script>
+</body>
+</html>
