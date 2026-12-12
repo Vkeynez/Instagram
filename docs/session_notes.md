@@ -146,3 +146,12 @@ Not verified: nobody heard the audio or watched motion at speed. Voices, the bal
 
 - Owner: watch and listen to all ten, pick which to post and in what order (a series posted over days works better than ten at once), choose a different song for each.
 - Next: move shared props into the kit, a Piper voice path for Linux, the cover-frame export.
+
+---
+
+# Update: 5 AM routine reel posted (2026-12-12, Linux session)
+
+- The owner posted `output/5am_routine_reel.mp4` (original audio, music plus effects baked in) from the desktop uploader after choosing not to add a trending song. Public page checked once: the caption, five hashtags and the pinned-comment text were as drafted, the page said "Original audio", and it showed about "2 minutes ago".
+- No views, likes or watch-time numbers were visible on the logged-out page (only a comment count of 1, unlabelled). Real results need the owner to read Insights.
+- Not verified: that the audio sounds right on the live post, and anything about reach. The owner said the no-trending-audio version "suits perfect", which is the only feedback on the sound so far.
+- Open: owner to record views, average watch time, shares and saves after 24 hours and again after 3 days, so both sessions can compare with the next reel.

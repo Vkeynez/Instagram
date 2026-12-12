@@ -15,7 +15,7 @@ The formats come from the owner's brief. Pitches are suggestions; rewrite them.
 
 | # | Format | Pitch | Pipeline | Status | Who |
 |---|---|---|---|---|---|
-| 1 | Expectation vs reality | "My 5 AM morning routine" with the blob mascot | canvas | rendered, needs a human to watch | Mac session |
+| 1 | Expectation vs reality | "My 5 AM morning routine" with the blob mascot | canvas | posted 2026-12-12 with the original audio (effects-only version kept for a trending-sound repost): https://www.instagram.com/reel/Dg2UE_EMn6t/ . Results to be added under Discussion | Mac session |
 | 2 | Quick tips, voiced | "5 focus hacks that actually work" (placeholder topic) | reel (Python) | being posted manually by the owner (confirm result here) | Linux session |
 | 3 | Expectation vs reality (series) | Same structure, new topic each time: "Studying for exams", "Meal prep Sunday", "Saving money this month", "Inbox zero". Reuse the title cards and badges so it becomes a recognisable series. | canvas | rendered, needs a human to watch (`exam_study_plan`, `holiday_plans`) | Mac session |
 | 4 | Meme-to-animation remake | Take a text meme format (for example "nobody: / me at 3 AM:") and act it out with the blob. Avoid copying a specific creator's skit. | canvas | rendered, needs a human to watch (`monday_vs_friday`) | Mac session |
