@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Why is a coconut broken at the temple?</title>
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; height: 100vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/font-fallback.js"></script>
+<script src="../../lib/font-tamil.js"></script>
+<script src="../../lib/kit.js"></script>
+<script>
+'use strict';
+// Reel: "Why is a coconut broken at the temple?" (temple traditions series; narrated, loops back to the opening look).
+// Respectful devotional explainer: no deity is drawn at all (the temple doorway holds only lamp light), devotees appear
+// only as faceless hands and sleeves. The coconut is broken calmly on a stone breaking spot, never near a sacred image.
+// Look and helpers copied from nandi-faces-shiva and shiva-crescent-moon (sky, glow, embers, rays, diya, shikhara, faded caps).
+// Scene length = 0.3 s lead + measured voice clip (out/vo/durs.json, see voice.js) + about 0.4 s tail.
+// Render with: node render.js reels/coconut-offering
+
+/* ---------- palette ---------- */
+const N1 = '#141033', N2 = '#2b1f5c', GOLD = '#F5C542', SAFF = '#FF9933', DIYA = '#FFB347', VERM = '#E34234', ASH = '#F4EFE6';
+const WALL = '#33296a', WALL_HI = '#3f3480', WALL_D = '#271f55', FLOORC = '#1d1744';
+const SHELL = '#7a4a26', SHELL_D = '#5a3418', SHELL_L = '#9a6436', FIBRE = '#b98a52';
+const KERNEL = '#FBF8F1', SKIN = '#B87A4B', SKIN_D = '#9a6238', SLEEVE = '#3b2f78', LEAF = '#4f9a45', LEAF_D = '#3a7a34';
+const STONE = '#4d4480', STONE_HI = '#6a5fa8', STONE_D = '#3a3266';
+const DUR = 40.9;
+const T0 = { hook: 0, common: 3.9, shell: 10.1, brk: 15.1, inside: 21.0, prasad: 28.3, cta: 35.8 };
+
+/* ---------- atmosphere (from nandi-faces-shiva) ---------- */
+function rgba(c, a) { const [r, g, b] = hex(c); return `rgba(${r},${g},${b},${a})`; }
+function sky(T) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, N1); g.addColorStop(0.62, N2); g.addColorStop(1, '#1a1440');
+  ctx.fillStyle = g; ctx.fillRect(-60, -60, W + 120, H + 120);
+  for (let i = 0; i < 46; i++) {
+    const x = ((rnd(i + 1) * 1200 + T * 3 * (0.4 + rnd(i + 9))) % 1200) - 60, y = 40 + rnd(i + 3) * 1050;
+    const tw = 0.25 + 0.6 * Math.abs(Math.sin(T * 0.7 + i * 2.13));
+    if (i % 5 === 0) star4(x, y, 7 + rnd(i + 5) * 6, 0, '#fff', tw * 0.8);
+    else { ctx.fillStyle = `rgba(255,255,255,${tw * 0.7})`; ctx.beginPath(); ctx.arc(x, y, 1.4 + rnd(i + 5) * 1.8, 0, 7); ctx.fill(); }
+  }
+}
+function glow(x, y, r, c, a) {
+  if (a <= 0) return;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, rgba(c, a)); g.addColorStop(0.45, rgba(c, a * 0.38)); g.addColorStop(1, rgba(c, 0));
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore();
+}
+function embers(T, n = 22, a = 1) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) {
+    const sp = 22 + rnd(i + 50) * 30, span = 1300, y = 1560 - ((T * sp + rnd(i + 51) * span) % span);
+    const x = rnd(i + 60) * 1000 + 40 + Math.sin(T * 0.6 + i * 1.7) * 28, r = 2.2 + rnd(i + 61) * 3;
+    const al = a * clamp((y - 260) / 300) * (0.45 + 0.4 * Math.sin(T * 2.1 + i));
+    if (al <= 0) continue;
+    ctx.fillStyle = rgba(DIYA, al * 0.18); ctx.beginPath(); ctx.arc(x, y, r * 3.2, 0, 7); ctx.fill();
+    ctx.fillStyle = rgba(i % 3 ? DIYA : GOLD, al); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+function rays(x, y, len, n, rot, a, spread = Math.PI * 2, dir = 0) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(x, y, 0, x, y, len); g.addColorStop(0, rgba(GOLD, a)); g.addColorStop(1, rgba(GOLD, 0));
+  ctx.fillStyle = g;
+  for (let i = 0; i < n; i++) {
+    const c = dir - spread / 2 + spread * (i + 0.5) / n + rot, w = 0.05 + 0.03 * Math.sin(i * 2.7);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, len, c - w, c + w); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+function moon(x, y, r) {
+  glow(x, y, r * 3.2, ASH, 0.22);
+  ctx.save(); ctx.beginPath(); ctx.rect(x - r * 2, y - r * 2, r * 4, r * 4); ctx.arc(x + r * 0.42, y - r * 0.28, r * 0.86, 0, 7); ctx.clip('evenodd');
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = ASH; ctx.fill(); ctx.restore();
+}
+// Clay diya, lit and upright. x, y = bottom centre.
+function diya(x, y, s, T, seed, steady = 0) {
+  const k = 1 - steady * 0.8;
+  const fl = 1 + (0.09 * Math.sin(T * 13 + seed) + 0.06 * Math.sin(T * 21.3 + seed * 3)) * k, sw = Math.sin(T * 7 + seed * 2) * 0.07 * k;
+  glow(x, y - 40 * s, 170 * s, DIYA, 0.5 * (0.9 + 0.1 * fl));
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.beginPath(); ctx.moveTo(-58, -14); ctx.quadraticCurveTo(-50, 26, 0, 26); ctx.quadraticCurveTo(50, 26, 66, -14); ctx.lineTo(82, -22);
+  ctx.quadraticCurveTo(40, -6, 0, -8); ctx.quadraticCurveTo(-40, -8, -58, -14); ctx.closePath(); fillStroke(SAFF, 6);
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-46, 4); ctx.quadraticCurveTo(0, 16, 50, 2); ctx.stroke();
+  ctx.save(); ctx.translate(58, -22); ctx.rotate(sw); ctx.scale(1, fl);
+  const g = ctx.createLinearGradient(0, 0, 0, -78); g.addColorStop(0, '#fff6dc'); g.addColorStop(0.35, GOLD); g.addColorStop(1, DIYA);
+  ctx.beginPath(); ctx.moveTo(0, 2); ctx.bezierCurveTo(-22, -10, -16, -44, 0, -78); ctx.bezierCurveTo(16, -44, 22, -10, 0, 2); ctx.fillStyle = g; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0, -2); ctx.bezierCurveTo(-9, -10, -6, -26, 0, -40); ctx.bezierCurveTo(6, -26, 9, -10, 0, -2); ctx.fillStyle = '#fffaf0'; ctx.fill();
+  ctx.restore();
+  ctx.restore();
+}
+
+/* ---------- temple architecture (from nandi-faces-shiva) ---------- */
+function shikhara(cx, baseY, w, h, T, o = {}) {
+  const { col = WALL, hi = WALL_HI, flag = true, lw = 7, gold = true } = o;
+  const tw = w * 0.2;
+  const path = () => { ctx.beginPath(); ctx.moveTo(cx - w / 2, baseY); ctx.bezierCurveTo(cx - w / 2, baseY - h * 0.55, cx - tw * 1.1, baseY - h * 0.85, cx - tw, baseY - h); ctx.lineTo(cx + tw, baseY - h); ctx.bezierCurveTo(cx + tw * 1.1, baseY - h * 0.85, cx + w / 2, baseY - h * 0.55, cx + w / 2, baseY); ctx.closePath(); };
+  path(); ctx.fillStyle = col; ctx.fill();
+  ctx.save(); path(); ctx.clip();
+  ctx.fillStyle = hi; ctx.fillRect(cx - w * 0.09, baseY - h, w * 0.18, h);
+  ctx.strokeStyle = rgba('#000000', 0.25); ctx.lineWidth = 4;
+  for (let k = 1; k < 7; k++) { const yy = baseY - h * k / 7; ctx.beginPath(); ctx.moveTo(cx - w, yy); ctx.lineTo(cx + w, yy); ctx.stroke(); }
+  ctx.restore();
+  if (lw) { path(); ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke(); }
+  const ay = baseY - h - 12;
+  ctx.beginPath(); ctx.ellipse(cx, ay, tw * 1.45, 15, 0, 0, 7); ctx.fillStyle = hi; ctx.fill(); if (lw) { ctx.lineWidth = lw - 1; ctx.strokeStyle = INK; ctx.stroke(); }
+  const ky = ay - 14, kc = gold ? GOLD : hi;
+  ctx.beginPath(); ctx.moveTo(cx - 14, ky); ctx.quadraticCurveTo(cx - 26, ky - 22, cx - 8, ky - 34); ctx.lineTo(cx, ky - 52); ctx.lineTo(cx + 8, ky - 34);
+  ctx.quadraticCurveTo(cx + 26, ky - 22, cx + 14, ky); ctx.closePath(); ctx.fillStyle = kc; ctx.fill(); if (lw) { ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke(); }
+  if (flag) {
+    const px = cx + 6, py = ky - 40;
+    ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(px, py + 20); ctx.lineTo(px, py - 70); ctx.stroke();
+    const f = Math.sin(T * 2.2) * 6;
+    ctx.beginPath(); ctx.moveTo(px, py - 70); ctx.quadraticCurveTo(px + 30, py - 64 + f, px + 64, py - 52 + f * 1.5); ctx.quadraticCurveTo(px + 30, py - 46 + f, px, py - 36); ctx.closePath();
+    ctx.fillStyle = SAFF; ctx.fill(); ctx.lineWidth = 4; ctx.stroke();
+  }
+}
+function floor(y) {
+  const g = ctx.createLinearGradient(0, y, 0, H); g.addColorStop(0, '#2a2160'); g.addColorStop(1, FLOORC);
+  ctx.fillStyle = g; ctx.fillRect(-60, y, W + 120, H - y + 60);
+  ctx.fillStyle = INK; ctx.fillRect(-60, y - 3, W + 120, 6);
+}
+
+/* ---------- offering props ---------- */
+function marigold(x, y, r, col = SAFF) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); fillStroke(col, 4);
+  ctx.strokeStyle = rgba('#b5541c', 0.55); ctx.lineWidth = 2.5;
+  for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.3, y + Math.sin(a) * r * 0.3); ctx.lineTo(x + Math.cos(a) * r * 0.85, y + Math.sin(a) * r * 0.85); ctx.stroke(); }
+  ctx.fillStyle = rgba(VERM, 0.6); ctx.beginPath(); ctx.arc(x, y, r * 0.28, 0, 7); ctx.fill();
+}
+// Whole de-husked temple coconut: brown oval with fibre lines, the three "eyes" and a small tuft of fibre on top.
+// x, y = centre; about 200 wide, 240 tall at s = 1.
+function coconutShape() { ctx.beginPath(); ctx.ellipse(0, 0, 100, 120, 0, 0, 7); }
+function coconutBody(T, o = {}) {
+  coconutShape(); fillStroke(SHELL, 8);
+  ctx.save(); coconutShape(); ctx.clip();
+  ctx.fillStyle = SHELL_D; ctx.beginPath(); ctx.ellipse(38, 30, 90, 120, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = SHELL; ctx.beginPath(); ctx.ellipse(-8, -8, 84, 112, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = rgba('#ffffff', 0.12); ctx.beginPath(); ctx.ellipse(-46, -40, 22, 58, -0.25, 0, 7); ctx.fill();
+  ctx.strokeStyle = rgba('#3a210e', 0.45); ctx.lineWidth = 3;           // fibre ridges running top to bottom
+  for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(k * 8, -120); ctx.quadraticCurveTo(k * 34, 0, k * 10, 120); ctx.stroke(); }
+  ctx.restore();
+  coconutShape(); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.stroke();
+  // (the three germination pores sit under the tuft on the crown, so the shell never reads as a face)
+  // tuft (kudumi) of fibre at the crown
+  if (o.tuft !== false) {
+    const sw = Math.sin(T * 1.3) * 0.06;
+    ctx.save(); ctx.translate(0, -116); ctx.rotate(sw);
+    ctx.beginPath(); ctx.moveTo(-18, 6); ctx.quadraticCurveTo(-26, -24, -8, -46); ctx.quadraticCurveTo(0, -30, 4, -52); ctx.quadraticCurveTo(10, -30, 22, -40); ctx.quadraticCurveTo(28, -14, 18, 6); ctx.closePath();
+    fillStroke(FIBRE, 5);
+    ctx.restore();
+  }
+}
+function coconut(x, y, s, T, o = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(o.rot || 0); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  coconutBody(T, o);
+  if (o.kumkum !== false) { ctx.beginPath(); ctx.ellipse(0, -78, 10, 13, 0, 0, 7); fillStroke(VERM, 3); }    // a single kumkum mark below the tuft
+  ctx.restore();
+}
+// Brass plate (thali) with betel leaves, marigolds, a little bowl of kumkum, a lit diya and the coconut. x, y = plate centre.
+function thali(x, y, s, T, o = {}) {
+  const { nut = true } = o;
+  glow(x, y - 140 * s, 360 * s, GOLD, 0.25);
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.ellipse(0, 10, 300, 74, 0, 0, 7); fillStroke('#b8892a', 8);
+  ctx.beginPath(); ctx.ellipse(0, 0, 300, 74, 0, 0, 7); fillStroke(GOLD, 8);
+  ctx.beginPath(); ctx.ellipse(0, 0, 250, 56, 0, 0, 7); ctx.fillStyle = '#e2b13a'; ctx.fill();
+  ctx.strokeStyle = rgba('#fff3cf', 0.55); ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(0, 0, 276, 64, 0, Math.PI * 1.1, Math.PI * 1.6); ctx.stroke();
+  // betel leaves under the coconut
+  for (const [lx, rot] of [[-70, -0.5], [70, 0.5], [0, 0]]) {
+    ctx.save(); ctx.translate(lx, -6); ctx.rotate(rot);
+    ctx.beginPath(); ctx.moveTo(0, 30); ctx.quadraticCurveTo(-60, -10, 0, -70); ctx.quadraticCurveTo(60, -10, 0, 30); fillStroke(LEAF, 5);
+    ctx.strokeStyle = LEAF_D; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 24); ctx.lineTo(0, -60); ctx.stroke();
+    ctx.restore();
+  }
+  // kumkum bowl (left) and diya (right) on the back of the plate
+  ctx.beginPath(); ctx.ellipse(-190, -12, 46, 16, 0, 0, 7); fillStroke('#c99a32', 5);
+  ctx.beginPath(); ctx.moveTo(-224, -14); ctx.quadraticCurveTo(-190, -54, -156, -14); ctx.closePath(); fillStroke(VERM, 4);
+  ctx.restore();
+  diya(x + 190 * s, y - 4 * s, 0.62 * s, T, 3);
+  if (nut) coconut(x, y - 128 * s, 0.9 * s, T);
+  // marigolds along the front rim
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  for (let k = 0; k < 9; k++) {
+    const a = Math.PI * (0.1 + k * 0.1), fx = Math.cos(a) * 250, fy = Math.sin(a) * 50 + 4;
+    marigold(fx, fy, 19, k % 2 ? SAFF : DIYA);
+  }
+  ctx.restore();
+}
+// A faceless hand with its sleeve. (x, y) = wrist; ang = direction the fingers point (0 = up, + = clockwise);
+// thumb = -1 (thumb on the left of the hand as drawn) or 1; arm = sleeve length back toward the screen edge.
+function hand(x, y, ang, s, o = {}) {
+  const { thumb = -1, arm = 520, curl = 0, cuff = SAFF } = o;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const sleeve = () => { ctx.beginPath(); ctx.moveTo(-46, 10); ctx.lineTo(-62, arm); ctx.lineTo(62, arm); ctx.lineTo(46, 10); ctx.closePath(); };
+  const palm = () => { ctx.beginPath(); ctx.roundRect(-38, -78, 76, 92, 30); };
+  const fingers = () => { ctx.beginPath(); ctx.roundRect(-36, -128 + curl * 40, 72, 80 - curl * 30, 28); };
+  const th = () => { ctx.beginPath(); ctx.ellipse(thumb * 42, -40, 15, 34, thumb * 0.5, 0, 7); };
+  for (const f of [th, fingers, palm]) { f(); ctx.lineWidth = 14; ctx.strokeStyle = INK; ctx.stroke(); }
+  for (const f of [th, fingers, palm]) { f(); ctx.fillStyle = SKIN; ctx.fill(); }
+  ctx.strokeStyle = SKIN_D; ctx.lineWidth = 3;                     // finger separations
+  for (const fx of [-12, 6, 22]) { ctx.beginPath(); ctx.moveTo(fx - 4, -126 + curl * 40); ctx.lineTo(fx - 4, -96 + curl * 20); ctx.stroke(); }
+  sleeve(); fillStroke(SLEEVE, 7);
+  rr(-50, 4, 100, 26, 10); fillStroke(cuff, 6);
+  ctx.restore();
+}
+// Flat granite breaking stone set into the temple floor. x, y = top-centre.
+function stone(x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(-230, 0); ctx.lineTo(-250, 90); ctx.lineTo(250, 90); ctx.lineTo(230, 0); ctx.closePath(); fillStroke(STONE_D, 8);
+  ctx.beginPath(); ctx.ellipse(0, 0, 232, 46, 0, 0, 7); fillStroke(STONE, 8);
+  ctx.fillStyle = rgba('#ffffff', 0.08); ctx.beginPath(); ctx.ellipse(-60, -10, 120, 18, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = STONE_HI; for (let k = 0; k < 9; k++) { ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.arc(-180 + rnd(k + 5) * 360, -20 + rnd(k + 15) * 40, 3, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+// One coconut half seen cut-side up (3/4 view): brown bowl, thick white kernel ring, glowing water. x, y = rim centre.
+function half(x, y, s, T, o = {}) {
+  const { water = 1, rot = 0 } = o;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(-120, 0); ctx.bezierCurveTo(-120, 120, 120, 120, 120, 0); ctx.closePath(); fillStroke(SHELL, 8);
+  ctx.save(); ctx.clip(); ctx.fillStyle = SHELL_D; ctx.beginPath(); ctx.ellipse(50, 60, 110, 70, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = rgba('#3a210e', 0.45); ctx.lineWidth = 3; for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(k * 40, 0); ctx.quadraticCurveTo(k * 30, 60, k * 10, 100); ctx.stroke(); }
+  ctx.restore();
+  ctx.beginPath(); ctx.ellipse(0, 0, 120, 40, 0, 0, 7); fillStroke(SHELL_L, 7);
+  ctx.beginPath(); ctx.ellipse(0, 0, 108, 34, 0, 0, 7); ctx.fillStyle = KERNEL; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, 3, 76, 22, 0, 0, 7); ctx.fillStyle = '#e9e1d2'; ctx.fill();
+  if (water > 0) {
+    ctx.save(); ctx.globalAlpha = water;
+    const g = ctx.createRadialGradient(-10, 2, 2, 0, 4, 74); g.addColorStop(0, '#fffbe8'); g.addColorStop(1, '#d9e8f0');
+    ctx.beginPath(); ctx.ellipse(0, 5, 68, 18, 0, 0, 7); ctx.fillStyle = g; ctx.fill();
+    ctx.fillStyle = rgba('#ffffff', 0.8 * (0.6 + 0.4 * Math.sin(T * 2))); ctx.beginPath(); ctx.ellipse(-22, 1, 18, 4, 0, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+// A piece of kernel (prasad): white wedge with a thin brown back.
+function piece(x, y, s, rot = 0) {      // an irregular chunk of white kernel with a thin brown skin along its outer curve
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.lineJoin = 'round';
+  const chunk = () => { ctx.beginPath(); ctx.moveTo(-38, 16); ctx.lineTo(-30, -14); ctx.quadraticCurveTo(0, -30, 32, -16); ctx.lineTo(40, 14); ctx.lineTo(8, 22); ctx.closePath(); };
+  chunk(); fillStroke(KERNEL, 5);
+  ctx.save(); chunk(); ctx.clip();
+  ctx.strokeStyle = SHELL; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(-30, -14); ctx.quadraticCurveTo(0, -30, 32, -16); ctx.stroke();
+  ctx.fillStyle = '#e6ddcc'; ctx.beginPath(); ctx.moveTo(8, 22); ctx.lineTo(40, 14); ctx.lineTo(32, -6); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  chunk(); ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.restore();
+}
+function bananaLeaf(x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(-420, 20); ctx.quadraticCurveTo(-380, -110, 0, -120); ctx.quadraticCurveTo(380, -110, 430, 0); ctx.quadraticCurveTo(380, 110, 0, 112); ctx.quadraticCurveTo(-380, 120, -420, 20); ctx.closePath(); fillStroke(LEAF, 8);
+  ctx.save(); ctx.clip();
+  ctx.fillStyle = rgba('#ffffff', 0.08); ctx.fillRect(-440, -120, 880, 80);
+  ctx.strokeStyle = LEAF_D; ctx.lineWidth = 3;
+  for (let k = -9; k <= 9; k++) { ctx.beginPath(); ctx.moveTo(k * 44, -4); ctx.lineTo(k * 44 + 30, -120); ctx.moveTo(k * 44, 4); ctx.lineTo(k * 44 + 30, 120); ctx.stroke(); }
+  ctx.restore();
+  ctx.strokeStyle = '#9fd08f'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(-420, 18); ctx.quadraticCurveTo(0, -2, 430, 0); ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- text helpers (kit caption + gold pills with gentle fades, from nandi-faces-shiva) ---------- */
+function fadeIO(lt, t0, t1, d = 0.35) { return clamp(prog(lt, t0, t0 + d)) * (t1 == null ? 1 : 1 - prog(lt, t1, t1 + 0.25)); }
+const LAYER = document.createElement('canvas'); LAYER.width = W; LAYER.height = H;
+const LCTX = LAYER.getContext('2d');
+function faded(a, fn) {
+  const total = a * ctx.globalAlpha; if (total <= 0) return;
+  if (total >= 0.999) { fn(); return; }
+  const main = ctx, m = main.getTransform();
+  LCTX.setTransform(1, 0, 0, 1, 0, 0); LCTX.globalAlpha = 1; LCTX.clearRect(0, 0, W, H); LCTX.setTransform(m);
+  ctx = LCTX; try { fn(); } finally { ctx = main; }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = total; ctx.drawImage(LAYER, 0, 0); ctx.restore();
+}
+function cap(text, lt, t0, t1, o = {}) {
+  const a = fadeIO(lt, t0, t1); if (a <= 0) return;
+  faded(a, () => caption(text, lt, t0, Object.assign({ scale: lerp(0.94, 1, eOut(prog(lt, t0, t0 + 0.4))) }, o)));
+}
+function gold(text, x, y, lt, t0, t1, o = {}) {
+  const a = fadeIO(lt, t0, t1); if (a <= 0) return;
+  faded(a, () => pill(text, x, y, Object.assign({ bg: GOLD, size: 50, maxW: 900, padX: 32, padY: 22, scale: lerp(0.9, 1, eOut(prog(lt, t0, t0 + 0.4))) }, o)));
+}
+// Tamil word with an ash fill and ink outline (Noto Sans Tamil from lib/font-tamil.js).
+function tamil(text, x, y, size, lt, t0, t1) {
+  const a = fadeIO(lt, t0, t1, 0.5); if (a <= 0) return;
+  faded(a, () => {
+    ctx.save(); ctx.font = `${size}px "Kit Tamil", ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.lineWidth = 12; ctx.strokeStyle = INK; ctx.strokeText(text, x, y); ctx.fillStyle = ASH; ctx.fillText(text, x, y);
+    ctx.restore();
+  });
+}
+function camera(z, cx, cy, fn) { ctx.save(); ctx.translate(cx, cy); ctx.scale(z, z); ctx.translate(-cx, -cy); fn(); ctx.restore(); }
+
+/* ---------- the opening / closing composition: temple at night, the thali offering in front ---------- */
+// The temple doorway holds only warm lamp light (a standing brass lamp), no image of any deity.
+function kuthuvilakku(x, y, s, T) {            // standing brass lamp, silhouetted in the doorway
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#7a3a1c';
+  ctx.beginPath(); ctx.ellipse(0, 0, 60, 14, 0, 0, 7); ctx.fill();
+  rr(-8, -170, 16, 170, 6); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, -172, 52, 12, 0, 0, 7); ctx.fill();
+  ctx.restore();
+  for (const dx of [-44, 0, 44]) {
+    const fl = 1 + 0.1 * Math.sin(T * 12 + dx);
+    glow(x + dx * s, y - 196 * s, 50 * s, GOLD, 0.7);
+    ctx.fillStyle = '#fff6dc'; ctx.beginPath(); ctx.ellipse(x + dx * s, y - 192 * s, 6 * s, 14 * s * fl, 0, 0, 7); ctx.fill();
+  }
+}
+function templeFront(T) {
+  sky(T);
+  moon(870, 330, 38);
+  shikhara(120, 1100, 230, 300, T, { col: '#221a4c', hi: '#271f55', flag: false, lw: 0, gold: false });
+  shikhara(960, 1100, 230, 300, T, { col: '#221a4c', hi: '#271f55', flag: false, lw: 0, gold: false });
+  floor(1100);
+  rr(190, 1072, 700, 44, 8); fillStroke(WALL_D, 7);
+  rr(230, 1040, 620, 40, 8); fillStroke(WALL, 7);
+  shikhara(540, 772, 480, 128, T, { flag: false });
+  rr(250, 760, 580, 26, 6); fillStroke(WALL_HI, 7);
+  rr(270, 784, 540, 260, 6); fillStroke(WALL, 7);
+  for (const px of [300, 380, 700, 780]) { rr(px - 14, 790, 28, 248, 4); ctx.fillStyle = WALL_HI; ctx.fill(); }
+  const dx = 455, dy = 836, dw = 170, dh = 208;
+  rr(dx - 18, dy - 18, dw + 36, dh + 18, 10); fillStroke(GOLD, 6);
+  ctx.save(); rr(dx, dy, dw, dh, 6); ctx.clip();
+  const ig = ctx.createRadialGradient(540, 990, 10, 540, 960, 200); ig.addColorStop(0, '#FFE3A0'); ig.addColorStop(0.45, DIYA); ig.addColorStop(1, '#7a3a1c');
+  ctx.fillStyle = ig; ctx.fillRect(dx, dy, dw, dh);
+  kuthuvilakku(540, 1036, 0.7, T);
+  ctx.restore();
+  rr(dx, dy, dw, dh, 6); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+  rays(540, 960, 900, 9, Math.sin(T * 0.25) * 0.05, 0.12, 1.5, Math.PI / 2);
+  glow(540, 960, 360, GOLD, 0.25 + 0.05 * Math.sin(T * 1.2));
+  diya(320, 1066, 0.42, T, 1); diya(400, 1066, 0.42, T, 2); diya(680, 1066, 0.42, T, 3); diya(760, 1066, 0.42, T, 4);
+  // foreground: the offering plate on a low step
+  rr(150, 1335, 780, 40, 10); fillStroke(WALL_D, 7);
+  thali(540, 1310, 0.95, T);
+  embers(T, 20);
+}
+
+/* ---------- scenes (lt = seconds since the scene started) ---------- */
+// The hook and the cta share one clock: the cta's last frame equals the hook's first frame (apart from the caption).
+function sHook(lt) {
+  const T = lt + T0.hook;
+  camera(lerp(1, 1.05, eInOut(clamp(lt / 3.9))), 540, 1050, () => templeFront(T));
+  vignette(0.45);
+  cap('Why do devotees break\na coconut at the temple?', lt, 0.02, 3.45);
+  const qa = fadeIO(lt, 0.9, 3.3, 0.6);
+  if (qa > 0) {
+    const qy = 1010 + Math.sin(lt * 1.6) * 8;
+    glow(860, qy, 120, GOLD, 0.45 * qa);
+    faded(qa, () => bigText('?', 860, qy, { size: 130, fill: GOLD, lw: 16, shadow: 8 }));
+  }
+}
+// common 3.9-10.1: faceless hands lift the thali in offering toward the temple light
+function sCommon(lt) {
+  const T = lt + T0.common;
+  const lift = eInOut(prog(lt, 0.6, 2.4)) * 60 - Math.sin(Math.max(0, lt - 2.4) * 1.2) * 6;
+  camera(lerp(1.0, 1.04, eInOut(clamp(lt / 6.2))), 540, 1100, () => {
+    sky(T);
+    floor(1250);
+    shikhara(540, 1000, 420, 330, T, { col: '#221a4c', hi: '#271f55', flag: false, lw: 0, gold: false });
+    rays(540, 860, 1000, 11, Math.sin(T * 0.2) * 0.06, 0.13);
+    glow(540, 880, 460, GOLD, 0.3);
+    const ty = 1220 - lift;
+    thali(540, ty, 1.05, T);
+    hand(235, ty + 66, 0.5, 0.8, { thumb: 1, arm: 560, curl: 0.5 });      // both hands support the plate from below its rim
+    hand(845, ty + 66, -0.5, 0.8, { thumb: -1, arm: 560, curl: 0.5 });
+    embers(T, 18, 0.8);
+  });
+  vignette(0.4);
+  cap('One of the most common\nacts of worship', lt, 0.3, 5.75);
+  gold('in Hindu temples', 540, 655, lt, 4.65, 5.75);
+  tamil('தேங்காய்', 540, 770, 60, lt, 1.2, 4.4);
+  tamil('thengai', 540, 838, 38, lt, 1.4, 4.4);
+}
+// shell 10.1-15.1: the coconut close up; the hard shell glows and a soft gold label "ego" appears
+function sShell(lt) {
+  const T = lt + T0.shell;
+  const CX = 540, CY = 1000, S = 2.2;
+  const hard = soft2(lt, 1.0, 0.8), ego = soft2(lt, 3.85, 0.4);
+  camera(lerp(1.0, 1.05, eInOut(clamp(lt / 5.0))), CX, CY, () => {
+    sky(T);
+    floor(1330);
+    glow(CX, CY, 620, GOLD, 0.28 + 0.1 * hard);
+    rays(CX, CY, 900, 12, T * 0.03, 0.1);
+    stoneShadow(CX, 1330 + 10, 260);
+    coconut(CX, CY + 40, S, T);
+    // the hard shell: a slow golden outline traced around it
+    if (hard > 0) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(GOLD, 0.75 * hard); ctx.lineWidth = 10; ctx.setLineDash([2400 * hard, 2400]);
+      ctx.beginPath(); ctx.ellipse(CX, CY + 40, 100 * S + 22, 120 * S + 22, 0, -Math.PI / 2, Math.PI * 1.5); ctx.stroke();
+      ctx.restore();
+    }
+    embers(T, 14, 0.6);
+  });
+  vignette(0.4);
+  cap('Its hard outer shell', lt, 0.3, 4.55);
+  gold('hard shell', 230, 760, lt, 1.0, 4.55, { size: 44 });
+  // soft gold label "ego" on the shell
+  if (ego > 0) {
+    glow(CX, CY + 40, 260, GOLD, 0.35 * ego);
+    faded(fadeIO(lt, 3.85, 4.72, 0.4), () => pill('ego', CX, CY + 60, { bg: GOLD, size: 72, padX: 40, padY: 18, scale: 0.92 + 0.08 * ego }));
+  }
+}
+function soft2(lt, t0, d) { return eOut(prog(lt, t0, t0 + d)); }
+function stoneShadow(x, y, w) { ctx.fillStyle = rgba('#000000', 0.25); ctx.beginPath(); ctx.ellipse(x, y, w, w * 0.16, 0, 0, 7); ctx.fill(); }
+// brk 15.1-21.0: both hands raise the coconut, then lower it calmly onto the breaking stone: one crack, a gentle splash
+const CRACK = 2.75;
+function sBreak(lt) {
+  const T = lt + T0.brk;
+  const SX = 540, SY = 1290, S = 1.15;
+  const up = eInOut(prog(lt, 0.3, 1.6)), down = eIn(prog(lt, 1.9, CRACK));
+  const ny = SY - 120 * S - lerp(0, 240, up) + lerp(0, 240, down);   // coconut centre
+  const split = eOut(prog(lt, CRACK, CRACK + 0.9));
+  const handsOff = eInOut(prog(lt, CRACK + 0.15, CRACK + 1.1));
+  camera(lerp(1.0, 1.04, eInOut(clamp(lt / 5.9))), SX, SY - 200, () => {
+    sky(T);
+    shikhara(540, 1050, 420, 300, T, { col: '#221a4c', hi: '#271f55', flag: false, lw: 0, gold: false });
+    floor(1240);
+    glow(SX, SY - 200, 560, GOLD, 0.24 + 0.2 * Math.max(0, 1 - Math.abs(lt - CRACK) * 1.5));
+    stone(SX, SY, 1.0);
+    // marigold petals placed around the stone with care
+    for (let k = 0; k < 5; k++) if (k !== 2) marigold(SX - 300 + k * 150, SY + 130 + (k % 2) * 16, 16, k % 2 ? SAFF : DIYA);
+    if (split <= 0) {
+      coconut(SX, ny, S, T, { kumkum: true });
+    } else {
+      // two halves part gently and settle cut-side up on the stone
+      const hy = lerp(SY - 120 * S, SY - 20, split);
+      half(SX - lerp(0, 150, split), hy, lerp(0.9, 1.0, split), T, { rot: lerp(-1.2, 0, split), water: split });
+      half(SX + lerp(0, 150, split), hy, lerp(0.9, 1.0, split), T, { rot: lerp(1.2, 0, split), water: split });
+    }
+    // the hands holding the coconut (both hands), then drawing back after the crack
+    const hy = (split > 0 ? SY - 120 * S : ny) + 30, hx = 100 * S + 34;
+    if (handsOff < 1) {     // the hands fade as they draw back, so they never sit detached at the frame corners
+      faded(1 - eInOut(prog(lt, CRACK + 0.35, CRACK + 0.95)), () => {
+        hand(SX - hx - handsOff * 420, hy + handsOff * 520, 0.95, 0.95, { thumb: 1, arm: 800 });
+        hand(SX + hx + handsOff * 420, hy + handsOff * 520, -0.95, 0.95, { thumb: -1, arm: 800 });
+      });
+    }
+    // the crack: a brief bright line of light, then a gentle splash of glowing water
+    const fl = Math.max(0, 1 - Math.abs(lt - CRACK) / 0.18);
+    if (fl > 0) glow(SX, SY - 120 * S, 300, '#fff3cf', 0.8 * fl);
+    const sp = prog(lt, CRACK, CRACK + 1.2);
+    if (sp > 0 && sp < 1) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let k = 0; k < 18; k++) {
+        const a = -Math.PI / 2 + (k / 17 - 0.5) * 2.4, v = 220 + rnd(k + 70) * 160;
+        const px = SX + Math.cos(a) * v * sp, py = SY - 120 * S + Math.sin(a) * v * sp + 380 * sp * sp;
+        const al = (1 - sp) * 0.9, r = 5 + rnd(k + 90) * 6;
+        ctx.fillStyle = rgba('#dff3ff', al * 0.35); ctx.beginPath(); ctx.arc(px, py, r * 2.4, 0, 7); ctx.fill();
+        ctx.fillStyle = rgba('#fffbe8', al); ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.fill();
+      }
+      ctx.restore();
+    }
+    embers(T, 14, 0.6);
+  });
+  vignette(0.4);
+  // the "ego" label stays on the shell until the crack, then dissolves into sparkles
+  const egoA = 1 - prog(lt, CRACK - 0.05, CRACK + 0.25);
+  if (egoA > 0) faded(egoA * fadeIO(lt, 0.0, null, 0.5), () => pill('ego', SX, ny + 20, { bg: GOLD, size: 50, padX: 28, padY: 12 }));
+  const sk = prog(lt, CRACK, CRACK + 1.4);
+  if (sk > 0 && sk < 1) for (let k = 0; k < 10; k++) {
+    const a = k * Math.PI / 5 + 0.3, r = 40 + 170 * eOut(sk);
+    star4(SX + Math.cos(a) * r, SY - 120 * S - 30 + Math.sin(a) * r * 0.7 - 60 * sk, 12 * (1 - sk), sk * 2, GOLD, 1 - sk);
+  }
+  cap('Breaking it: surrendering\nthat ego', lt, 0.3, 5.45);
+  gold('before the divine', 540, 655, lt, 4.85, 5.45);
+}
+// inside 21.0-28.3: the two halves close up: white kernel, sweet water, soft light rising from them
+function sInside(lt) {
+  const T = lt + T0.inside;
+  const heart = soft2(lt, 5.2, 1.0);
+  camera(lerp(1.0, 1.05, eInOut(clamp(lt / 7.3))), 540, 1050, () => {
+    sky(T);
+    floor(1240);
+    glow(540, 1080, 620, GOLD, 0.26 + 0.12 * heart);
+    rays(540, 1080, 950, 12, T * 0.03, 0.1 + 0.05 * heart);
+    stone(540, 1300, 1.25);
+    half(345, 1150, 1.45, T, { water: 1 });
+    half(735, 1150, 1.45, T, { water: 1 });
+    // soft light rising from the two halves (wisps), gathering into a calm glow
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 16; k++) {
+      const u = (T * 0.18 + k / 16) % 1, sx = k % 2 ? 345 : 735;
+      const px = lerp(sx + Math.sin(k * 2.1) * 50, 540, eInOut(u)), py = 1130 - u * 360;
+      const al = Math.sin(Math.PI * u) * 0.65;
+      ctx.fillStyle = rgba(GOLD, al * 0.25); ctx.beginPath(); ctx.arc(px, py, 18, 0, 7); ctx.fill();
+      ctx.fillStyle = rgba('#fff3cf', al); ctx.beginPath(); ctx.arc(px, py, 6, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+    if (heart > 0) {          // a gentle heart of light above the halves (no symbol of a deity)
+      ctx.save(); ctx.globalAlpha = heart; ctx.globalCompositeOperation = 'lighter';
+      const hx = 540, hy = 790 + Math.sin(T * 1.2) * 6, sc = 0.9 + 0.1 * heart;
+      glow(hx, hy, 220, GOLD, 0.45);
+      ctx.translate(hx, hy); ctx.scale(sc, sc);
+      ctx.beginPath(); ctx.moveTo(0, 70); ctx.bezierCurveTo(-120, -10, -80, -110, 0, -50); ctx.bezierCurveTo(80, -110, 120, -10, 0, 70); ctx.closePath();
+      ctx.fillStyle = rgba('#fff3cf', 0.5); ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = rgba(GOLD, 0.9); ctx.stroke();
+      ctx.restore();
+    }
+    embers(T, 14, 0.6);
+  });
+  vignette(0.4);
+  cap('Pure white kernel,\nsweet water inside', lt, 0.3, 6.8);
+  gold('kernel', 345, 1400, lt, 1.0, 6.8, { size: 44 });
+  gold('sweet water', 735, 1400, lt, 2.3, 6.8, { size: 44 });
+  gold('a clean, devoted heart', 540, 950, lt, 5.3, 6.8, { size: 52 });
+}
+// prasad 28.3-35.8: pieces on a banana leaf, shared among faceless right hands
+const PIECES = [[-250, 0.15], [-120, -0.2], [0, 0.1], [125, -0.15], [255, 0.2]];
+function sPrasad(lt) {
+  const T = lt + T0.prasad;
+  const LX = 540, LY = 1120, PS = 1.6;
+  camera(lerp(1.0, 1.04, eInOut(clamp(lt / 7.5))), 540, 1100, () => {
+    sky(T);
+    shikhara(540, 1000, 420, 330, T, { col: '#221a4c', hi: '#271f55', flag: false, lw: 0, gold: false });
+    floor(1000);
+    glow(LX, LY - 60, 600, GOLD, 0.28);
+    bananaLeaf(LX, LY, 1.08);
+    marigold(LX - 360, LY - 10, 20, DIYA); marigold(LX + 370, LY + 4, 20, SAFF);
+    diya(LX + 330, LY - 60, 0.55, T, 6);
+    // three hands, one after another, each gently takes a piece (right hands: thumb on the left as drawn)
+    const takers = [[1, 3.2, 120, 0.25], [3, 4.0, 960, -0.25], [2, 4.8, 540, 0]];   // piece index, time, hand start x, angle
+    const taken = {};
+    for (const [pi, t0, sx, ang] of takers) {
+      const reach = eInOut(prog(lt, t0, t0 + 0.8)), back = eInOut(prog(lt, t0 + 1.0, t0 + 1.9));
+      if (back > 0) taken[pi] = true;
+    }
+    PIECES.forEach(([dx, rot], i) => { if (!taken[i]) piece(LX + dx * 1.15, LY - 10 + (i % 2) * 30, PS, rot); });
+    for (const [pi, t0, sx, ang] of takers) {
+      const reach = eInOut(prog(lt, t0, t0 + 0.8)), back = eInOut(prog(lt, t0 + 1.0, t0 + 1.9));
+      if (reach <= 0 || back >= 1) continue;
+      const px = LX + PIECES[pi][0] * 1.15, py = LY - 10 + (pi % 2) * 30;
+      const k = reach * (1 - back);
+      const x = lerp(sx, px, k), y = lerp(1720, py + 70, k);
+      hand(x, y, ang, 0.9, { thumb: -1, arm: 700, curl: 0.4 * back });
+      if (back > 0) piece(x, y - 100, PS * 0.85, PIECES[pi][1]);
+    }
+    embers(T, 14, 0.6);
+  });
+  vignette(0.4);
+  cap('The pieces are\nshared as prasad', lt, 0.3, 6.95);
+  gold('a blessing', 540, 700, lt, 4.8, 6.95);
+  gold('received with gratitude', 540, 800, lt, 5.6, 6.95, { size: 44 });
+}
+// cta 35.8-40.8: back to the opening look; loops into the hook
+function sCta(lt) {
+  const d = DUR - T0.cta, T = lt - d + T0.hook;           // ends exactly on the hook's first frame clock
+  camera(lerp(1.05, 1.0, eInOut(clamp(lt / d))), 540, 1050, () => templeFront(T));
+  vignette(0.45);
+  gold('Follow for more\ntemple traditions', 540, 478, lt, 0.3, d - 0.55, { size: 54, maxW: 930, padX: 34, padY: 26 });
+}
+
+const SC = [
+  { a: 0,    b: 3.9,  f: sHook },                              // hook 3.15 s
+  { a: 3.9,  b: 10.1, f: sCommon, tr: 'fade', td: 0.5 },       // common 5.50 s
+  { a: 10.1, b: 15.1, f: sShell,  tr: 'fade', td: 0.5 },       // shell 4.34 s
+  { a: 15.1, b: 21.0, f: sBreak,  tr: 'fade', td: 0.5 },       // break 5.20 s
+  { a: 21.0, b: 28.3, f: sInside, tr: 'fade', td: 0.5 },       // inside 6.59 s
+  { a: 28.3, b: 35.8, f: sPrasad, tr: 'fade', td: 0.5 },       // prasad 6.80 s
+  { a: 35.8, b: DUR,  f: sCta,    tr: 'fade', td: 0.6 },       // cta 4.28 s
+];
+window.KIT_TAMIL_READY.then(() => startReel(SC, DUR));
+</script>
+</body>
+</html>
