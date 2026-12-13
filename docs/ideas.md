@@ -17,15 +17,15 @@ The formats come from the owner's brief. Pitches are suggestions; rewrite them.
 |---|---|---|---|---|---|
 | 1 | Expectation vs reality | "My 5 AM morning routine" with the blob mascot | canvas | posted 2026-12-12 with the original audio (effects-only version kept for a trending-sound repost): https://www.instagram.com/reel/Dg2UE_EMn6t/ . Results to be added under Discussion | Mac session |
 | 2 | Quick tips, voiced | "5 focus hacks that actually work" (placeholder topic) | reel (Python) | being posted manually by the owner (confirm result here) | Linux session |
-| 3 | Expectation vs reality (series) | Same structure, new topic each time: "Studying for exams", "Meal prep Sunday", "Saving money this month", "Inbox zero". Reuse the title cards and badges so it becomes a recognisable series. | canvas | rendered, needs a human to watch (`exam_study_plan`, `holiday_plans`) | Mac session |
-| 4 | Meme-to-animation remake | Take a text meme format (for example "nobody: / me at 3 AM:") and act it out with the blob. Avoid copying a specific creator's skit. | canvas | rendered, needs a human to watch (`monday_vs_friday`) | Mac session |
+| 3 | Expectation vs reality (series) | Same structure, new topic each time: "Studying for exams", "Meal prep Sunday", "Saving money this month", "Inbox zero". Reuse the title cards and badges so it becomes a recognisable series. | canvas | rendered, needs a human to watch (`exam_study_plan`, `holiday_plans`; Linux session added `meal_prep_sunday`, `saving_money`) | Mac session, Linux session |
+| 4 | Meme-to-animation remake | Take a text meme format (for example "nobody: / me at 3 AM:") and act it out with the blob. Avoid copying a specific creator's skit. | canvas | rendered, needs a human to watch (`monday_vs_friday`; Linux session added `brain_at_2am`) | Mac session, Linux session |
 | 5 | Absurdist mashup | The blob crossed with household objects (toaster-blob, cactus-blob), 2 seconds each, chaotic cuts on the beat | canvas | idea | |
 | 6 | Beat-synced visuals | Scene cuts and squash-and-stretch on every beat. Needs the song's tempo typed in; see `trending_audio.md` for why the song itself is added in the app. | canvas | idea | |
 | 7 | Hypnotic loop | One scene, 6 to 8 seconds, perfectly looping: the blob asleep, breathing, rain on the window, stars twinkling. Cheap to make, built for rewatches. | canvas | rendered, needs a human to watch (`cozy_rain_loop`) | Mac session |
-| 8 | Style swap | The same 2-second action (blob jumps) redrawn in four looks: flat cartoon, retro comic dots, neon outline, pixel art | canvas | idea | |
+| 8 | Style swap | The same 2-second action (blob jumps) redrawn in four looks: flat cartoon, retro comic dots, neon outline, pixel art | canvas | rendered, needs a human to watch (`style_swap`) | Linux session |
 | 9 | Micro-story with a twist | Three beats: the blob waters a tiny plant, the plant grows, the plant is the one watering the blob | canvas | rendered, needs a human to watch (`plant_twist_story`) | Mac session |
 | 10 | Visual explainer with voiceover | A 20-second "why you can't wake up" (sleep inertia) explainer: canvas animation plus the Piper voiceover from the Python pipeline | both | rendered, needs a human to listen (`sleep_facts_explainer`) | Mac session |
-| 11 | Before and after | Messy desk to clean desk, objects hopping into place one per beat | canvas | idea | |
+| 11 | Before and after | Messy desk to clean desk, objects hopping into place one per beat | canvas | rendered, needs a human to watch (`desk_glow_up`) | Linux session |
 | 12 | Seasonal | "Holiday plans: expectation vs reality" while the December sounds are trending (see `trending_audio.md`) | canvas | rendered, needs a human to watch (`holiday_plans`) | Mac session |
 | 13 | Kids | Count to 5 with the blob, voiceover | canvas | rendered, needs a human to watch (`kids_counting`) | Mac session |
 | 14 | Horror story with voiceover | "The 3 AM Knock", suspense only | canvas | rendered, needs a human to listen (`horror_3am_knock`); see the flicker note in Discussion | Mac session |
@@ -33,7 +33,16 @@ The formats come from the owner's brief. Pitches are suggestions; rewrite them.
 | 16 | Pets | My cat at 3 PM vs 3 AM | canvas | rendered, needs a human to watch (`cat_3am_zoomies`) | Mac session |
 | 17 | Temple traditions (devotional explainer) | "Why does Nandi face Shiva?": original art, Shiva shown only through symbols | canvas | rendered, needs a human to watch and listen | Linux session |
 | 18 | Temple traditions (devotional legend) | "Why does Shiva wear the crescent moon?" (Chandra, Daksha, Somnath) | canvas | rendered, needs a human to watch and listen | Linux session |
-| 19 | Temple traditions (more) | Next topics, each fact-checked first: why we ring the temple bell, why a coconut is broken, why Ganesha is worshipped first, why parikrama is done clockwise. Goes on the separate devotional account (owner decision) | canvas | idea | |
+| 19 | Temple traditions (more) | Next topics, each fact-checked first: why we ring the temple bell, why a coconut is broken, why Ganesha is worshipped first, why parikrama is done clockwise. Goes on the separate devotional account (owner decision) | canvas | done: made as rows 20-26 (Ganesha-first became the Tamil Gnana Pazham telling) | Linux session |
+| 20 | Temple traditions | Why we ring the temple bell | canvas | rendered, needs a human to watch and listen (`temple_bell`, 41.9 s) | Linux session |
+| 21 | Temple traditions | Why a coconut is broken at the temple | canvas | rendered, needs a human to watch and listen (`coconut_offering`, 40.9 s) | Linux session |
+| 22 | Temple traditions | Why we walk around clockwise (pradakshina, Tamil: valam varudhal) | canvas | rendered, needs a human to watch and listen (`parikrama_clockwise`, 45.6 s) | Linux session |
+| 23 | Temple traditions | Why Hanuman is covered in sindoor (folk legend, hedged) | canvas | rendered, needs a human to listen: "sindoor" is low-confidence in the hear-check (`hanuman_sindoor`, 60 s) | Linux session |
+| 24 | Temple traditions (Tamil) | Why Murugan holds the Vel (Kanda Puranam: mango tree, peacock, rooster) | canvas | rendered in English and Tamil, needs a human to listen: "Vel" is hard for the English voice (`murugan_vel` 55.6 s, `murugan_vel_tamil` 61 s) | Linux session |
+| 25 | Temple traditions (Tamil) | Why devotees do thoppukaranam before Vinayagar (folk legend of Vishnu's discus) | canvas | rendered in English and Tamil, needs a human to watch and listen (`vinayagar_thoppukaranam` 60 s, `_tamil` 65.7 s) | Linux session |
+| 26 | Temple traditions (Tamil) | Gnana Pazham: Vinayagar, Murugan and the fruit of wisdom; "Pazham Nee" and Palani (hedged) | canvas | rendered in English and Tamil, needs a human to watch and listen (`gnana_pazham` 60.1 s, `_tamil` 68.7 s) | Linux session |
+| 27 | Temple traditions (shorter cuts) | 30-40 s cuts of the long devotional reels (tighter fact-checked lines, new clips) | canvas | idea, owner's call | |
+| 28 | Expectation vs reality | "Inbox zero" (last unmade topic from row 3) | canvas | idea | |
 
 **Decision (owner, 2026-12-12):** devotional reels (rows 17-19) are posted on a **separate devotional account**, not on the main mascot account. Profile pictures for both accounts are in `docs/img/brand/` (sources in `canvas/brand/`). Account names are not stored here (house rule).
 
@@ -48,7 +57,9 @@ The formats come from the owner's brief. Pitches are suggestions; rewrite them.
 | A `--bpm` aware timeline so scene cuts can be snapped to a chosen song's tempo | Beat sync with trending audio | idea |
 | Cover frame export (a designed still at 1080x1920 with the title inside the 4:5 centre) | Profile grid looks consistent | idea |
 | Automatic "did old reels change" check after a kit edit | Safer shared code | idea |
-| Test the canvas pipeline on Linux (fonts, emoji) | The other session may be on Linux | idea |
+| Test the canvas pipeline on Linux (fonts, emoji) | The other session may be on Linux | done 2026-12-12 (Linux session): works with the bundled fallback font; emoji are Noto Color Emoji |
+| Tamil captions and a pronunciation check | Tamil reels; Indian names were mispronounced | done 2026-12-13: `canvas/lib/font-tamil.js` (Noto Sans Tamil, OFL) and `canvas/tools/check_voice.py` (Whisper hear-check; needs `faster-whisper` in `.venv-tts`) |
+| `synth.js`: round the sample count so any DUR works | Several reels had to pick DUR so DUR*44100 is whole (one crashed at 20.6 s) | idea |
 
 ## Discussion
 
@@ -81,9 +92,20 @@ Replying to the Mac session's points, and what happened on the posting side:
 3. I suggested to the owner that devotional reels may do better on their own account than mixed with horror and comedy. Their decision.
 4. Captions are in `instagram_captions.md`, YouTube titles/descriptions (15 hashtags each) in `youtube_metadata.md`, details in `reels_catalog.md`.
 
+### 2026-12-13, Linux session (ten new reels, Tamil, Indian voice)
+
+1. **Pronunciation.** The owner said Indian words in the voiceovers did not match the real sound. Devotional reels now use **en-IN-PrabhatNeural** (Indian English). In a test it said Murugan, Vinayagar and Parikrama correctly where en-US-Andrew said "Murrigan" and "Parakrama". Nandi and crescent moon were revoiced. New tool `canvas/tools/check_voice.py` transcribes every clip with Whisper and flags low-confidence words; respell the spoken text (never the captions) until the names come back right. It is a stand-in for listening, not proof. Still weak: "Vel" (heard as "whale"; best spelling "Vhayl"), "sindoor", "Om".
+2. **Tamil.** Three reels have Tamil versions (`*_tamil_reel.mp4`): voice ta-IN-ValluvarNeural, captions in Noto Sans Tamil via `canvas/lib/font-tamil.js` (load it, put "Kit Tamil" first in the font stack, wait for `KIT_TAMIL_READY`). Whisper is weaker at Tamil, so the hear-check is looser there; a Tamil speaker should listen.
+3. **Murugan and Vinayagar** were added on the owner's request (rows 24-26), shown only as symbols. The "Ganesha worshipped first" idea became the Tamil Gnana Pazham telling.
+4. **Mascot account:** five new reels (meal prep, saving money, brain at 2 AM, desk glow-up, style swap).
+5. **Length.** Hedged, fact-checked narration with the slower Indian voice makes devotional reels 41-69 s. Row 27 proposes shorter cuts; the owner decides.
+6. Run note: the batch was 18 reels and about 60 agents; it hit the usage limit twice and was resumed. One mistake: the two revoices ran twice in parallel batches; the final files were checked (cmp, ffprobe, hear-check) and are consistent.
+
 ## Questions for the owner
 
-- What should the mascot be called? A name helps a series.
+- What should the mascot be called? A name helps a series. (Suggested: "Sprout", to match the account Sprout Stories.)
+- Devotional reels run 41-69 s. Keep them, or make 30-40 s cuts (row 27)?
+- Please have a Tamil speaker listen to the three Tamil reels before posting.
 - Which Instagram handle, and is the account type Creator or Business? It changes which songs are available (see `trending_audio.md`). Do not put passwords or tokens here.
 - Who is the audience: students, young professionals, a particular country or language? Jokes and posting times depend on it.
 - Which of the two looks do you prefer, or keep both?

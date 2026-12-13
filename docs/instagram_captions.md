@@ -116,3 +116,165 @@ Save this and follow for more stories from our temples 🪔
 ```
 
 Pinned comment idea: Have you visited Somnath? Share your experience 🙏
+
+## Sprout Stories batch (2026-12-13, Linux session)
+
+Main account. Exactly 5 hashtags each.
+
+### meal_prep_sunday_reel.mp4
+
+```
+Meal prep Sunday: 7 boxes. Meal prep Wednesday: 0 boxes and 4 new fuzzy roommates 🦠
+Monday night ate three at once, no regrets 😋
+Plan B always wins 🍕
+Tag your meal-prep buddy who does this every week 😂
+#mealprep #expectationvsreality #relatable #funnyanimation #pizzanight
+```
+
+### saving_money_reel.mp4
+
+```
+Day 1: "I'm saving EVERY coin." Day 20: 🦋💸
+The piggy bank never stood a chance against "just one coffee" and a 70% OFF sale.
+Which one got you this month: the coffees or the cart? 👇
+Send this to your "saver" friend 😭
+#savingmoney #expectationvsreality #relatable #moneyhumor #animation
+```
+
+### brain_at_2am_reel.mp4
+
+```
+My brain waits until 2 AM to remember everything 🧠😴
+Awkward wave from 2014? Fish questions? Cymbals?
+Then it sleeps in and I get 0 hours 🙃
+What does YOUR brain bring up at 2 AM? Tell me in the comments, or send this to your fellow overthinker 👇
+#relatable #cantsleep #overthinking #animation #funny
+```
+
+### desk_glow_up_reel.mp4
+
+```
+Glowed up my desk in 8 beats... and it lasted 2 days.
+Every single thing hopped into place on the beat.
+Then Wednesday happened. It's a system, okay?
+Send this to your messy-desk friend (or tell us your record in the comments).
+#deskglowup #messydesk #relatable #beforeandafter #animation
+```
+
+### style_swap_reel.mp4
+
+```
+Same jump. Four completely different vibes. 👀
+Flat cartoon, retro comic, neon glow or pixel art?
+Watch it loop and pick your favourite.
+Comment 1, 2, 3 or 4, and send this to the friend who'd pick the other one!
+#animation #pixelart #artstyles #cartoon #satisfying
+```
+
+## Temple traditions series, batch 2 (2026-12-13, Linux session)
+
+Devotional account. The revoiced Nandi and crescent moon reels keep their captions above. Tamil versions have Tamil captions.
+
+### temple_bell_reel.mp4
+
+```
+Why do we ring the bell before entering a temple? 🔔
+In many temples, its ringing is said to invite the divine presence and announce our arrival.
+Its clear sound is said to push away distractions, with a reminder of Om in its echo.
+Next time you ring it, pause and let the sound settle your mind.
+Does your temple have a bell at the entrance? Tell us in the comments, and share this with someone who rings it every visit.
+#TempleBell #HinduTemple #TempleTraditions #SanatanDharma #Om
+```
+
+### coconut_offering_reel.mp4
+
+```
+Why do devotees break a coconut at the temple?
+Its hard shell is often said to stand for the ego, and breaking it is seen as surrendering that ego before the divine.
+The pure white kernel and sweet water inside are seen as a clean, devoted heart, shared as prasad.
+Does your family break a coconut at the temple? Tell us in the comments and share with someone who would love this.
+#coconutoffering #templetraditions #hinduculture #prasad #devotion
+```
+
+### parikrama_clockwise_reel.mp4
+
+```
+Why do we walk around the temple clockwise? 🙏
+It is called pradakshina, or parikrama. In Tamil it is valam varudhal (வலம் வருதல்).
+We usually keep the deity on our right-hand side as a gesture of respect.
+And a well-loved legend of Murugan and Vinayagar shows what it means to circle what is most sacred.
+Does your family do valam varudhal? Tell us in the comments, and share with someone who visits the temple with you.
+#Pradakshina #Parikrama #TempleTraditions #Murugan #Vinayagar
+```
+
+### hanuman_sindoor_reel.mp4
+
+```
+Why are so many Hanuman idols covered in bright orange sindoor?
+A popular folk legend, not found in Valmiki's Ramayana, links it to Sita and her sindoor for Rama's long life.
+Customs vary: many Tamil Anjaneyar temples use butter or vadai malai instead.
+Which offering do you see at your local Hanuman temple? Tell us in the comments and share with someone who loves temple stories.
+#Hanuman #Sindoor #TempleTraditions #HinduTraditions #Bajrangbali
+```
+
+### murugan_vel_reel.mp4
+
+```
+Why does Murugan always hold the Vel? 🔱
+In Tamil tradition, his mother Parvati is said to have given him this divine spear.
+As the story goes, it split the mango tree into a peacock and a rooster.
+Many devotees see it as wisdom that cuts through ignorance. Vetrivel Muruga!
+Share this with someone who loves Murugan, and comment which temple story we should tell next.
+#Murugan #Vetrivel #TempleTraditions #TamilTradition #HinduMythology
+```
+
+### vinayagar_thoppukaranam_reel.mp4
+
+```
+Why do devotees hold their ears and do sit-ups before Vinayagar? 🙏
+It is called thoppukaranam, a humble custom especially common in Tamil Nadu.
+One folk legend links it to little Vinayagar and Vishnu's discus, and tellings differ.
+Which version did you grow up with? Tell us in the comments and share with someone who does kuttu every morning.
+#Thoppukaranam #Vinayagar #Pillaiyar #TempleTraditions #TamilNadu
+```
+
+### gnana_pazham_reel.mp4
+
+```
+Why did Vinayagar win the fruit of wisdom, and not Murugan?
+A well-known Tamil legend about the Gnana Pazham, a peacock flight around the world, and devotion to one's parents.
+Many devotees say it is also how Palani got its name.
+Which version of this story did you grow up with? Tell us in the comments and share it with someone who loves temple stories.
+#Murugan #Vinayagar #GnanaPazham #Palani #TempleTraditions
+```
+
+### murugan_vel_tamil_reel.mp4
+
+```
+முருகன் ஏன் எப்போதும் வேல் ஏந்துகிறார்? 🙏
+தாய் பார்வதி தேவி வழங்கிய சக்திவேல், சூரபத்மனும் மாமரமும், மயிலும் சேவலும் பிறந்த கதை.
+அறியாமையை அறுக்கும் ஞானமே வேல் என்று பல பக்தர்கள் போற்றுகின்றனர்.
+வெற்றிவேல் முருகா! என்று கமெண்டில் எழுதுங்கள், முருக பக்தர்களுடன் பகிருங்கள்.
+#முருகன் #வெற்றிவேல்முருகா #Murugan #Vel #TempleTraditions
+```
+
+### vinayagar_thoppukaranam_tamil_reel.mp4
+
+```
+விநாயகர் முன் ஏன் காதுகளைப் பிடித்து தோப்புக்கரணம் போடுகிறோம்? 🙏
+குழந்தை விநாயகரும் திருமாலின் சக்கரமும் பற்றிய ஒரு பிரபலமான நாட்டுப்புறக் கதை.
+தலையில் குட்டிக்கொள்வதும் பணிவின் அடையாளம்.
+நீங்கள் தோப்புக்கரணம் போடுவீர்களா? கமெண்டில் சொல்லுங்கள், நண்பர்களுடன் பகிருங்கள்.
+#விநாயகர் #தோப்புக்கரணம் #Vinayagar #TempleTraditions #தமிழ்
+```
+
+### gnana_pazham_tamil_reel.mp4
+
+```
+ஞானப்பழத்தை விநாயகர் ஏன் வென்றார்? முருகன் ஏன் வெல்லவில்லை?
+நாரதர் கொண்டு வந்த ஞானப்பழமும், பெற்றோரே உலகம் என்ற பாடமும்.
+பழனி என்ற பெயர் பிறந்ததாகச் சொல்லப்படும் மரபுக் கதை இது.
+இந்தக் கதையை முதன்முதலில் யாரிடம் கேட்டீர்கள்? கமெண்டில் சொல்லுங்கள், அன்புள்ளவர்களுடன் பகிருங்கள்.
+#முருகன் #விநாயகர் #பழனி #ஞானப்பழம் #TempleTraditions
+```
+

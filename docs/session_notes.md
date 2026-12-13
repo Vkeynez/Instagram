@@ -235,3 +235,37 @@ A small workflow, one pipeline per reel: fact-check agent (web sources, hedged w
 ## Open
 - Owner: watch and listen to both; decide whether the 42.9 s moon reel needs a shorter cut; decide on a separate devotional account.
 - Next temple topics are in the backlog (row 19).
+
+---
+
+# Session notes: 10 new reels, Tamil versions, Indian-English voice (2026-12-13, Linux session)
+
+## Request
+"Create 5 each for both accounts and update the repo", then: include Murugan and Vinayagar, add Tamil voiceovers, and fix Indian words that the voiceover was saying wrongly.
+
+## What was built
+- Mascot account (5): `meal_prep_sunday` 20.5 s, `saving_money` 23 s, `brain_at_2am` 20 s, `desk_glow_up` 17 s, `style_swap` 20.5 s. No voice.
+- Devotional account, English (7): `temple_bell` 41.9 s, `coconut_offering` 40.9 s, `parikrama_clockwise` 45.6 s, `hanuman_sindoor` 60 s, `murugan_vel` 55.6 s, `vinayagar_thoppukaranam` 60 s, `gnana_pazham` 60.1 s.
+- Devotional account, Tamil (3): `murugan_vel_tamil` 61 s, `vinayagar_thoppukaranam_tamil` 65.7 s, `gnana_pazham_tamil` 68.7 s.
+- Revoiced with en-IN-PrabhatNeural: `nandi_faces_shiva` (now 41.9 s), `shiva_crescent_moon` (now 54 s).
+- Shared: `canvas/lib/font-tamil.js` + `canvas/lib/fonts/noto-sans-tamil-tamil-700-normal.woff2` (OFL), `canvas/tools/check_voice.py`.
+- Docs: catalog entries, Instagram captions (5 hashtags), YouTube metadata (15 unique hashtags each), ideas rows 20-28, discussion entry.
+
+## How
+Workflows, one pipeline per reel: fact-check (devotional; also wrote the Tamil narration) -> build -> fresh review -> Tamil build -> Tamil review (back-translation). About 60 agents in four batches; the usage limit stopped them twice and they were resumed from saved results.
+
+## Verified
+- All 17 new or changed mp4s: 1080x1920, 30 fps, H.264 + AAC; output files identical to the reviewed renders (cmp); mean about -15 to -17.5 dB, max -1 to -1.5 dB.
+- Hear-check (Whisper) on every voiced reel; I re-ran it on Nandi and crescent moon myself: all names heard correctly.
+- I viewed the Hanuman, parikrama and Tamil Gnana Pazham storyboards: no deity face or figure, Tamil glyphs render, text in the safe area.
+- Hashtag counts checked by script (YouTube 15 unique incl. #Shorts; Instagram 5).
+
+## Not verified
+- Nobody has listened to any audio or watched motion at full speed. Whisper is not an ear, and it is weaker at Tamil.
+- Fact-checks used web sources (temple sites, Wikipedia, Palani and Tiruchendur pages, Hinduism Today); a person who knows the traditions should approve.
+
+## Open
+- Owner: listen especially to "Vel" (Murugan), "sindoor" (Hanuman), "Om" (bell), and have a Tamil speaker check the Tamil reels.
+- Decide on shorter cuts for the 41-69 s devotional reels.
+- Nothing is scheduled or posted yet.
+

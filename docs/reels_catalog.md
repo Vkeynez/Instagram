@@ -239,32 +239,347 @@ Every reel has one file in `output/`: `<name>_reel.mp4`, with its music, sound e
 
 
 
+## Sprout Stories batch (added 2026-12-13, Linux session)
+
+Five new blob-mascot reels for the main account (Sprout Stories). No voiceover: synthesized music and effects only. Built by one agent and reviewed by a fresh one, like the rest.
+
+### Meal prep Sunday: expectation vs reality
+
+**Mascot, expectation vs reality** | 20.5 s | folder `canvas/reels/meal-prep-sunday/` | rebuild: `node reels/meal-prep-sunday/audio.js && node render.js reels/meal-prep-sunday` (run in `canvas/`)
+
+![Storyboard](img/meal_prep_sunday_storyboard.png)
+
+- **Timeline:**
+  - 0-2.4 Hook: bright kitchen, fridge shut. The blob in an apron hops and waves a wooden spoon. Caption "Meal prep Sunday: expectation vs reality 🥗" is on screen from frame 0. MON to SUN chips pop in (0.45-1.0), then a "7 days. 7 boxes. 💪" sticker (1.2).
+  - 2.4-3.2 EXPECTATION card: circle-iris transition, rotating sunburst.
+  - 3.2-5.4 SUN 10:00 AM, "Chop all the colourful veggies 🥕": 12 chops, slices hop into a bowl, "CHOP CHOP!".
+  - 5.4-7.5 SUN 12:00 PM, "7 neat boxes: MON to SUN 📦": boxes pop on and lids click shut, "7/7 READY ✅" stamp (7.15).
+  - 7.5-9.1 SUN 1:00 PM, "Stacked in the fridge. Perfect. ✨": boxes arc onto the shelves, the blob jumps and cheers (8.6).
+  - 9.1-10.3 REALITY card: grey glitch freeze, then "REALITY" slams in (9.3), "the actual week".
+  - 10.3-12.6 MON 11:30 PM, night kitchen, "Monday night: 3 boxes. At once. 😋": a held stack of three boxes is spooned empty (11.05 / 11.65 / 12.2), NOM bursts, "n/3 boxes gone" counter.
+  - 12.6-15.5 WED 7:00 PM, grey kitchen, "Wednesday: the boxes grew fuzzy little friends 🦠": cute mould puffs with faces pop up on the four boxes left, a "!" shock (13.15), then the blob closes the fridge slowly (14.1-15.25), sticker "*closes fridge slowly*".
+  - 15.5-17.9 WED 7:05 PM, "Plan B: order takeout 📱": phone sticker, tap ORDER (16.38), "ORDERED ✓" (16.5), "DING DONG! 🔔" (17.25).
+  - 17.9-20.5 End, 0.35 s cross-fade back to the bright kitchen: the blob hops with a steaming generic PIZZA box beside the open fridge of fuzzy boxes. Caption "Result: 0 boxes left to eat, 1 very happy pizza night 🍕" and the SUN tag pop at 18.26 / 18.30, after the fade. Then "4 fuzzy boxes 🦠" (18.5) and the call to action "Tag your meal-prep buddy 😂" (18.9). Loops into the hook's kitchen.
+- **Narration:** none (no voiceover).
+- **Sound:**
+  - Music, all synthesized and inside the MUSIC guard:
+    - 120 bpm C | Am | F | G groove with kick, snare, hats, octave bass, plucks and a bell melody (0-2.4 and 3.2-9.1).
+    - Chime arpeggio and riser at 2.4.
+    - Tritone tuba stab at 9.3, then a tuba "dun... dun".
+    - C-minor oom-pah on Monday.
+    - Sad tuba "wah wah waaah" on Wednesday (13.4-15.1).
+    - "Thinking" pluck on the phone.
+    - The groove returns from 16.5 and ends on G, leading into the hook's C.
+  - Effects, timed in code to the visuals:
+    - Pops on chips and stickers; whooshes on transitions; knife thunks on the chops; lid clicks; boxes landing on the shelves.
+    - Record scratch and sub drop at 9.1 / 9.3.
+    - Munching, gulps and NOM blips on Monday.
+    - Mould boings and the shock sting on Wednesday.
+    - Fridge creak and thunk (14.1-15.25).
+    - Phone tap, ordered chime and doorbell (16.38 / 16.5 / 17.25).
+    - Sparkles and pops at the ending.
+- **Pronunciation:** not applicable (no voice).
+- **Checked:**
+  - Code: scenes run 0 to 20.5 with no gaps, DUR matches in both files, no Date.now or Math.random, every effect time matches its visual event.
+  - Frames: 64 timestamps on three contact sheets plus full-size frames (11.3, 13.6), and a frame pulled from the mp4 at 18.1. All text sits between y 300 and 1450 and x 70 and 1010. The badge is at y 335.
+  - Review fixes:
+    - The ending's caption and tag were delayed past the cross-fade (it showed doubled captions and WED/SUN tags), with their sounds retimed.
+    - An apron was added in the Wednesday and takeout scenes so the outfit carries through.
+  - Final mp4: 20.5 s, 615 frames, 1080x1920, 30 fps, H.264 High, AAC 44.1 kHz stereo, 6.44 MB. Sound: mean -17.2 dB, max -1.1 dB, no silent gaps (-40 dB, 0.25 s).
+- **Not verified:** nobody has listened to it or watched it at speed (mix, sync feel, loop seam). Emoji come from the Linux colour-emoji font. The Fredoka fallback font was used.
+- **Known issues:**
+  - DUR is 20.5 rather than 20.6 because synth.js has a rounding crash at 20.6.
+  - The mould faces are small at phone size.
+  - The pizza steam is faint against the light tiles.
+  - The fridge is open at the end and shut in the hook, so the loop seam is not identical.
+  - The bright and dull kitchens blend muddily during the 0.35 s fade.
+  - out/old_voice_attempt/ still holds the earlier Tamil voice version.
+
+### Saving money this month: expectation vs reality
+**Mascot skit, no voiceover | 23.0 s | canvas/reels/saving-money | `node reels/saving-money/audio.js && node render.js reels/saving-money`**
+
+![Storyboard](img/saving_money_storyboard.png)
+
+- **Timeline:**
+  - 0–2.6 hook, peach room: "Me, saving money this month:" and the bubble "This month I'm saving EVERY coin. 💪" types in; the blob raises a sparkling coin next to a happy piggy bank.
+  - 2.6 EXPECTATION card (iris).
+  - 3.4 12 coins arc into the piggy, which plumps up; a counter runs to 300; the blob wears sunglasses.
+  - 5.6 "MY SAVINGS" chart climbs, then "+300% 🚀".
+  - 7.9 greyscale glitch, then the REALITY slam.
+  - 8.7 "Just ONE coffee…": five cups stack up, a winged coin flies out of the piggy per cup, counter ×1–×5.
+  - 13.0 "70% OFF?!" phone (plain SALE banner, no brand), cart fills with emoji items, boxes stack.
+  - 17.1 "Day 20. Piggy bank check:": the piggy is shaken upside down, an EMPTY stamp lands, a moth flutters out.
+  - 20.3 fade back to the hook pose: "Me, 20 days later:", "Okay. NEXT month. For real. 💪", "coins left: 1", CTA "Send this to your “saver” friend 😭" at 22.3.
+- **Concept:** expectation vs reality of saving money; the ending mirrors the hook so the reel loops.
+- **Sound:**
+  - Music (all synthesized): a plucky C-major home theme at 100 BPM at both ends, an upbeat 120 BPM C/F/G loop for the expectation, and a lazy C-minor oom-pah for the reality.
+  - Effects: speech blips, coin clinks rising in pitch, a record scratch and sub drop, wing flaps per cup, phone buzz, cart pops, box thuds, a hollow rattle, the stamp thud, moth flutter and a sad wah-wah.
+- **Pronunciation:** none (no voice).
+- **Checked:** about 69 contact-sheet frames and 5 full-size frames read (all scenes and transitions); text inside y 300–1450; ffprobe 1080x1920, 30 fps, 690 frames, 23.0 s, AAC; volumedetect mean −17.4 dB, max −1.0 dB; no silences. The end crossfade no longer doubles captions.
+- **Not verified:** nobody has listened to it or watched it at speed (sync, loop seam, music taste).
+- **Known issues:** the hook and ending are about 4 dB quieter (RMS) than the middle; the sprout overlaps the chart card edge; there is no package.json script; the bundled fallback font is used on Linux.
+
+### Me trying to sleep vs my brain at 2 AM
+
+**Mascot relatable skit (no voiceover)** | 20 s | folder `canvas/reels/brain-at-2am/` | rebuild: `node reels/brain-at-2am/audio.js && node render.js reels/brain-at-2am` (run in `canvas/`)
+
+![Storyboard](img/brain_at_2am_storyboard.png)
+
+- **Timeline** (night bedroom, kit bed at 0.82 scale, nightstand with a digital clock):
+  - 0-2.3 Hook: blob asleep with zzz, clock 1:59. Caption "Me: finally falling asleep 😴" is up from frame 0.
+  - 2.3-4.3 Hard cut and punch-in: yellow caption "My brain at 2 AM:", clock 2:00. The pink brain buddy pops onto the headboard at 2.5 (squash and stretch, stars), then rubs its hands with a sly grin from 3.1.
+  - 4.3-6.8 Thought cloud "Remember that awkward wave in 2014? 👋" (4.4). The blob's eyes snap open at 5.45 (jolt, red "!", burst), then it blushes with a wavy mouth from 6.05.
+  - 6.8-8.8 The brain clashes cymbals at 7.0, 7.5, 8.0, 8.25 and 8.5: "CLANG!" / "CLANG!!", burst, shake, drawn yellow music notes. The blob winces.
+  - 8.8-11.3 Thought cloud "Do fish get thirsty? 🐟". The blob stares at the ceiling, blinks, and three dots appear (9.7, 9.95, 10.2).
+  - 11.3-13.3 Big readout and nightstand clock flip 2:00 to 4:37 while emoji thoughts stream out of the brain. Lands pink on 4:37 with a "still awake 😐" pill (12.86) and eye bags.
+  - 13.3-17.4 Circle iris to morning, caption "7:00 AM:". The alarm rings 13.5-16.4 with "RING!". The brain sleeps on the pillow (snot bubble, zzz) while the blob sits up wide-eyed with eye bags. Pills "Brain: fully rested 😴" (13.9) and "Me: 0 hours of sleep 🙃" (15.1).
+  - 17.4-20 0.3 s fade to "The next night:" (17.7), clock 11:58 PM. The blob dozes off, the brain peeks up at 18.55, and the "Psst… you awake?" cloud appears at 18.95. Loops into the hook.
+- **Concept:** No voiceover. Expectation vs reality skit: the blob wants sleep, its brain wants a party.
+- **Sound** (all synthesized):
+  - Music, all inside the MUSIC guard:
+    - music-box lullaby over a C/G drone at 0-2.3 and 17.4-20 (same phrase at both ends for the loop)
+    - sneaky D minor theme at 120 bpm, 2.3-13.3 (kick, snare, hat, bass, plucks, reed riff), down to bass only in the fish scene
+    - sad trombone 15.2-16.9
+  - Effects:
+    - pop 0.02; whoosh and pop 2.3; boing and chimes 2.5; hand-rub rustles 3.1-3.8
+    - thought bloops and blips 4.42 and 8.92
+    - eye-snap squeak and stab 5.45; cringe wobble 6.05
+    - cymbal crashes at each clash
+    - bubble bloops 9.5 and 9.75; crickets 9.8-11.0; dot pops
+    - flip clicks 11.65-12.76 with a rising glide; tuba stab 12.85
+    - iris whoosh 13.25; double-beep alarm 13.5-16.4; snores 13.4, 15.25 and 17.1; pill pops 13.9 and 15.1
+    - fade whoosh 17.36; caption pop 17.72; peek boing 18.55; "psst" 18.95
+- **Pronunciation:** none (no voice).
+- **Checked:**
+  - Code: scenes contiguous 0 to 20, DUR 20 in both files, no Date.now or Math.random, every effect time matches its visual event.
+  - Frames: about 54 contact-sheet frames plus 5 full-size frames, then re-checks after the fixes and frames pulled from the final mp4. All text is within y 415-1330 and x 75-1005, with no double captions in the fade.
+  - Reviewer fixes:
+    - the music notes are now drawn shapes, because the font glyph rendered dark grey
+    - the sleeping brain now faces the camera on the pillow
+    - the muddy 🌌 emoji was swapped for 🦆
+  - Final mp4: 20.00 s, 600 frames, 1080x1920, 30 fps, H.264 High, AAC 44.1 kHz stereo; mean -17.3 dB, peak -1.0 dB; no silences.
+- **Not verified:** Nothing was heard or watched at speed: beat sync, how harsh the alarm is, whether the snores read, how smooth the motion is, and how the loop feels. Emoji were rendered as Noto on Linux. Not checked in the real Instagram interface.
+- **Known issues:**
+  - The fish-scene bubble bloops have no drawn bubbles.
+  - The 7:00 pills overlap the window frame.
+  - The last frame is not identical to frame 0; the loop works through story continuity.
+  - The emoji cloud in the clock montage is busy at phone size.
+
+### Desk glow-up: before and after
+**Mascot skit, no voice | 17.0 s | `canvas/reels/desk-glow-up` | `node reels/desk-glow-up/audio.js && node render.js reels/desk-glow-up`**
+
+![Storyboard](img/desk_glow_up_storyboard.png)
+
+- **Timeline:**
+  - 0-2.5: messy grey desk with the slumped blob under a rain cloud. The BEFORE badge and the "My desk: before" hook are on screen from frame 0.
+  - 2.5-3.5: GLOW-UP title card ("8 beats. 8 things.").
+  - 3.5-8.0: eight objects hop into place, one per beat at 120 BPM, landing at 4.0, 4.5 ... 7.5 s: papers, pens, cable, mugs, sock, plant, lamp, notes. A wall counter goes 0/8 to 8/8 and the room brightens by an eighth each time.
+  - 8-11: sunny "AFTER".
+  - 11-12.5: "2 days later...", calendar flips MON > TUE > WED.
+  - 12.5: the mess snaps back in one frame (flash plus shake).
+  - 12.5-17: shrug with "It's a system." and the CTA "Send this to your messy-desk friend". The blob flops back into the opening slump, and the badge, hook and cloud return while the calendar shrinks away, so it loops.
+- **Concept:** before/after glow-up where every fix lands on the beat, and the punchline is that the mess comes back.
+- **Sound:**
+  - Synthesized 120 BPM music in C, inside the `MUSIC` guard. The same lazy tuba groove plays at the start and the end.
+  - Snare build on the card. Kick on every hop landing, with a pop and a note climbing C5 to C6 on each.
+  - Effects per object (tinks, zip, clinks, slide whistle, boing, lamp click, sparkle chimes). Bells for "2 days later".
+  - Crash at the snap, then a wah-wah tuba.
+- **Pronunciation:** none (no voice).
+- **Checked:**
+  - Contact sheets covering every scene, both transitions, the snap, and the first and last frames; full-size frames at 0, 5.3, 8.5, 13.9 and 16.9.
+  - ffprobe 17.000 s, 1080x1920, 30 fps, 510 frames, AAC. Mean -17.0 dB, max -1.0 dB, no silent gaps.
+  - Sound times match the visual events.
+- **Not verified:** nobody has listened to it or watched it at speed (hop bounciness, the one-frame snap, the music mix).
+- **Known issues:** the tipped mug reads only loosely as a mug. The CTA overlaps the desk drawer. Fast 0.3 s hop arcs may blur. Fallback font used.
+
+### Same jump, four styles: which one is your favourite?
+
+**Mascot style-comparison loop** | 20.5 s | folder `canvas/reels/style-swap/` | rebuild (in `canvas/`): `node reels/style-swap/audio.js && node render.js reels/style-swap` | file: `output/style_swap_reel.mp4`
+
+![Storyboard](img/style_swap_storyboard.png)
+
+- **Scenes:** 0-1.7 hook: 2x2 grid of all four looks, caption "Same jump, four styles. / Which is your favourite? 👀" visible from frame 0, the badges hop in turn | 1.7 flat cartoon (iris): sky, rotating sunburst, hills | 5.1 retro comic (push): halftone, thick outline and offset shadow, "BOING!" burst, motion and impact lines | 8.5 neon (iris): glowing outline blob on a magenta perspective grid, spin trail, landing ring | 11.9 pixel art (push): 90x160 canvas scaled 12x, fixed palette, 1 px outline, 45° rotation steps | 15.3-20.5 grid (slide up): all four jump in sync twice (land 17.65, 19.65), caption "Which style is your favourite? / 1, 2, 3 or 4? 👇", then the blobs settle to idle so the last frame matches frame 0. Each style scene has the same 2 s jump: crouch +0.85, take-off +1.27, spin +1.47 to +2.15, land +2.35.
+- **Concept:** one action drawn four ways; the comment prompt asks viewers to pick 1-4. No voiceover.
+- **Sound:** 141 bpm, one 8-beat C-Am-F-G tune played in each style's own sound: triangle plucks (flat), tuba and reed with swung snare (comic), detuned pads with arpeggio echo (neon), square-wave chiptune (pixel); a mix of all four in the grid, plus a soft tag that leads back into the hook. Effects per style: creak, slide whistle, whoosh, thud and ta-da (flat); squish, spring BOING, whip, crash (comic); charge hum, laser zap, bell shimmer, echoing bwom (neon); tick, jump bleep, arpeggio, 8-bit thump and jingle (pixel). Risers and whooshes on the transitions. Music inside the MUSIC guard (`--sfx-only` available).
+- **Pronunciation:** none (no voice).
+- **Checked:** scenes contiguous to DUR 20.5 in both files; no Date.now or Math.random; effect times match the visual events; 70 contact-sheet timestamps (every scene, every transition, first and last frame), 4 full-size frames, 3 frames from the mp4; 20.5 s, 1080x1920, 30 fps, AAC stereo; mean -15.1 dB, max -1.1 dB; no silences. Review fixes: no arm snap between the two grid jumps, last frame matches frame 0, jump height lowered to clear the caption, less neon bloom mid-spin.
+- **Not verified:** nobody has heard it or watched it at speed (mix, sync by feel, loop seam); not tested in the Instagram app.
+- **Known issues:** the neon mid-spin is a busy glowing tangle for about 0.5 s; the pixel blob's eyes are tiny in the grid; the loop differs only in the caption text; 20.5 s instead of 20.4 because of a synth.js buffer limit.
+
 ## Temple traditions series (added 2026-12-12, Linux session)
 
-A new, separate look for respectful devotional explainers, inspired by the format of a popular Hindu-traditions reel the owner shared (question hook, short explanation of a custom, illustrated art, voiceover, "follow for more"). Topics, wording and art are original. Series rules: no comedy, no blob mascot, **no face drawn for Shiva** (only the Shivling with tripundra and red dot, trishul with damaru, crescent moon), night-indigo and temple-gold palette, synthesized tanpura-style drone with temple bells, voice en-US-AndrewNeural at -5%. Built on Linux (first canvas reels made there). Each reel's narration was fact-checked against sources before production, then built by one agent and reviewed by a fresh one.
+A new, separate look for respectful devotional explainers, inspired by the format of a popular Hindu-traditions reel the owner shared (question hook, short explanation of a custom, illustrated art, voiceover, "follow for more"). Topics, wording and art are original. Series rules: no comedy, no blob mascot, **no face drawn for Shiva** (only the Shivling with tripundra and red dot, trishul with damaru, crescent moon), night-indigo and temple-gold palette, synthesized tanpura-style drone with temple bells, voice en-IN-PrabhatNeural at -5% (the first two reels were made with en-US-AndrewNeural and revoiced on 2026-12-13 because Indian words did not sound right). Tamil versions use ta-IN-ValluvarNeural with Noto Sans Tamil captions (`canvas/lib/font-tamil.js`). Every voiced reel is hear-checked with `canvas/tools/check_voice.py` (Whisper speech-to-text): a stand-in for listening, not a replacement. Deities other than Shiva follow the same rule: symbols only (Vinayagar: modak, mouse, durva; Murugan: Vel, peacock, rooster flag; Hanuman: mace, saffron flag; Rama: bow and arrow; Sita: sindoor box). Built on Linux (first canvas reels made there). Each reel's narration was fact-checked against sources before production, then built by one agent and reviewed by a fresh one.
 
 ### Why does Nandi face Shiva?
 
-**Devotional explainer** | 34.4 s | folder `canvas/reels/nandi-faces-shiva/` | rebuild: `node reels/nandi-faces-shiva/audio.js && node render.js reels/nandi-faces-shiva` (run in `canvas/`)
+**Devotional explainer** | 41.9 s | folder `canvas/reels/nandi-faces-shiva/` | rebuild: `node reels/nandi-faces-shiva/audio.js && node render.js reels/nandi-faces-shiva` (run in `canvas/`)
 
 ![Storyboard](img/nandi_faces_shiva_storyboard.png)
 
-- **Scenes:** hook 0 (night temple, glowing Shivling in the doorway, Nandi from behind) | temple 3.9 (side view, golden line of sight from Nandi to the linga) | who 10.1 (Nandi with garland and bell, Mount Kailash) | gaze 16.8 (close on Nandi's calm eye, "Calm. Patient. Focused.") | whisper 24.2 (faceless devotee at Nandi's ear, lights travel to the Shivling) | cta 30.1 (hook composition, "Follow for more temple traditions").
-- **Narration (fact-checked):** "Ever noticed that Nandi almost always sits facing Shiva?" / "In most Shiva temples, the bull Nandi rests outside the sanctum, gazing toward the Shivling." / "Nandi is Shiva's vahana, his mount, and is revered as the guardian of his home on Mount Kailash." / "His steady gaze is said to show the ideal devotee: calm, patient, and always focused on the divine." / "Many devotees also whisper their wishes into Nandi's ear, trusting he will carry them to Shiva." / "Did you know this? Follow for more temple traditions."
-- **Fact-check changes:** "always" to "almost always" and "most temples" (some Nandis sit in separate pavilions or off-axis); "revered as" guardian; removed an unsupported "that is why" link between the gaze and the whispering custom; which ear is left out (sources disagree). Sources: Wikipedia (Nandi; Iconography of Shiva temples in Tamil Nadu), EBSCO Research Starters, Google Arts & Culture (Kailasanatha Nandi Mandapa), Daily Jagran.
-- **Checked:** about 50 frames before and 48 after fixes, several full-size frames, frames from the mp4; scenes contiguous, DUR 34.4 in both files; voice about 6.5-7 dB above the music-only gaps; mean -17.5 dB, max -1.5 dB. Fixed in review: muddy pill fades (now drawn on a layer), ghosted double captions at scene changes, temple ornament poking under the caption, trishul/Shivling/diya edges past the safe area, wish lights still flying at the scene end.
-- **Not verified:** nobody has heard it (pronunciation of vahana, Shivling, Kailash; how the drone and bells sound) or watched it at speed.
-- **Known issues:** the damaru may read as a bow tie at phone size; the devotee's joined hands blend with the robe; diya flames lean slightly.
+- **Scenes:** hook 0 (night temple, glowing Shivling in the doorway, Nandi from behind, trishul, crescent) | temple 5.0 (side view, golden line of sight from Nandi's mandapa to the sanctum, "Nandi" and "Sanctum" tags) | who 12.4 (Nandi before snowy Mount Kailash, "Vahana = sacred mount") | gaze 20.5 (close on Nandi's eye, beam to the Shivling, "Calm. Patient. Focused.") | whisper 28.9 (faceless robed devotee at Nandi's ear, lights travel to the Shivling) | cta 36.6 (hook composition, "Follow for more temple traditions", text fades to the opening look).
+- **Narration (fact-checked, voiced):** "Ever noticed that Nandi almost always sits facing Shiva?" / "In most Shiva temples, the bull Nandi rests outside the sanctum, gazing toward the Shivling." / "Nandi is Shiva's vahana, his mount, and is revered as the guardian of his home on Mount Kailash." / "His steady gaze is said to show the ideal devotee: calm, patient, and always focused on the divine." / "Many devotees also whisper their wishes into Nandi's ear, trusting he will carry them to Shiva." / "Did you know this? Follow for more temple traditions."
+- **Fact-check changes:** "almost always" and "most temples" (some Nandis sit in separate pavilions or off-axis); "revered as" guardian; no causal link between the gaze and the whispering custom; which ear is left out (sources disagree). Sources: Wikipedia (Nandi; Iconography of Shiva temples in Tamil Nadu), EBSCO Research Starters, Google Arts & Culture (Kailasanatha Nandi Mandapa), Daily Jagran.
+- **Sound:** synthesized tanpura-style drone in D (Pa-Sa'-Sa'-Sa pluck cycle), damaru roll and bell on the hook, temple bells at every scene change, chimes on reveals (pills, wish lights), voice ducks music to 0.3.
+- **Pronunciation:** revoiced 2026-12-12 with en-IN-PrabhatNeural at -5% (was en-US-AndrewNeural). Spoken-only respellings: Kailash as "Kai-laash" (plain spelling was heard as "Kalash"), Nandi's ear as "Nun-dee's ear" (was "Nandeseer"), and "calm; patient; and" with semicolons (was "come"). The strict Whisper hear-check now hears every Indian word right: Nandi, Shiva, vahana, Kailash, and Shivling (flagged at low confidence 0.41).
+- **Checked:** scenes contiguous, DUR 41.9 in both files; every clip ends 0.48-0.76 s before its scene ends; captions gone before every cross-fade; reviewer re-ran the hear-check (identical transcript) and confirmed audio.wav rebuilds byte-identical. Looked at 48 timestamps plus 5 full-size frames: nothing clipped or overlapping, everything in the safe zone, no deity figure. mp4 41.92 s H.264 1080x1920 30 fps, AAC 192 kb/s; mean -17.1 dB, max -1.5 dB.
+- **Not verified:** nobody has heard it (how Prabhat's Indian names, the drone and the bells sound) or watched it at speed.
+- **Known issues:** Whisper loses the comma in "his mount, and"; the damaru may read as a bow tie at phone size; the devotee's joined hands blend with the robe.
 
 ### Why does Shiva wear the crescent moon?
 
-**Devotional explainer (legend)** | 42.9 s | folder `canvas/reels/shiva-crescent-moon/` | rebuild: `node reels/shiva-crescent-moon/audio.js && node render.js reels/shiva-crescent-moon` (run in `canvas/`)
+**Devotional explainer (legend, voiced)** | 54.0 s | folder `canvas/reels/shiva-crescent-moon/` | rebuild: `node reels/shiva-crescent-moon/audio.js && node render.js reels/shiva-crescent-moon` (run in `canvas/`)
 
 ![Storyboard](img/shiva_crescent_moon_storyboard.png)
 
-- **Scenes:** hook 0 | wives 3.1 (27 nakshatra stars around the full moon) | rohini 10.8 (one star turns warm and bright) | curse 15.4 (crowned silhouette of Daksha raises a palm, the moon dims) | prayer 21.9 (pale crescent over the sea, Somnath silhouette) | boon 27.6 (phase strip wanes then grows) | crest 32.5 (crescent settles above the Shivling, "Chandrashekhar") | cta 39.8. The last frame matches the first (shared clock).
-- **Narration (fact-checked):** "Why does Shiva wear a crescent moon on his head?" / "One famous legend says the moon god Chandra married twenty seven daughters of Daksha, the nakshatras, or lunar mansions." / "But he loved only one of them, Rohini, and neglected the rest." / "After repeated warnings, Daksha cursed Chandra with a wasting illness, and his light began to fade." / "Chandra is said to have prayed to Shiva at Prabhas, where the Somnath temple stands today." / "Shiva softened the curse: the moon would wane, and then grow full again." / "In this telling, Shiva kept the crescent in his hair, and devotees call him Chandra Shekhar, the one who wears the moon." / "Follow for more stories from our temples."
-- **Fact-check changes:** "stars of the sky" to "the nakshatras"; Daksha warns first and the curse is a wasting illness (Shiva Purana, Mahabharata); "is said to have prayed"; "In this telling" because the Shiva Purana Somnath chapter does not itself say Shiva put the moon on his head, and the name Chandrashekhar has more than one explanation. Versions differ (in Mahabharata Shalya Parva 35 Daksha softens the curse and Shiva has no role). Sources: Wikipedia (Chandra, Shiva, Somnath, Daksha), Shiva Purana Kotirudra Samhita translation (greenmesg.org), ISKCON Educational Services, Drik Panchang.
-- **Checked:** 49+ timestamps before fixes, full-size frames, a frame-diff of the loop seam (PSNR 46 dB below the caption); voice about 7 dB above music-only gaps; mean -17.5 dB, max -1.5 dB. Fixed in review: Daksha's raised hand (now a proper palm), the Somnath roof (now tiered with a kalash), the loop seam.
-- **Not verified:** nobody has heard it (pronunciation of Daksha, nakshatras, Prabhas, Somnath, "Chandra Shekhar") or watched it at speed.
-- **Known issues:** 42.9 s, above the 25-35 s target, because the hedged, accurate narration is long. A shorter cut would need tighter lines and new clips; owner's call.
+- **Scenes:** hook 0 (Shivling with tripundra, trishul with damaru, crescent rising, "?") | wives 4.2 (27 nakshatra stars around the full moon; pill "27 nakshatras" 10.6) | rohini 13.7 (one star turns warm; pill "Rohini" 16.2) | curse 19.4 (crowned faceless outline of Daksha raises a palm, cold wind, moon wanes; pill "a wasting illness" 23.5) | prayer 27.4 (pale crescent over the sea at Prabhas, temple silhouette; pill "Somnath" 32.1) | boon 35.0 (phase strip wanes then grows; pill 37.6) | crest 40.9 (crescent settles on the Shivling; pill "Chandrashekhar" 46.4) | cta 50.1 (gold "Follow for more stories from our temples"). 0.5-0.6 s fades. The last frame matches the first (shared shrine clock), so the reel loops.
+- **Narration (fact-checked):** "Why does Shiva wear a crescent moon on his head?" / "One famous legend says the moon god Chandra married twenty seven daughters of Daksha, the nakshatras, or lunar mansions." / "But he loved only one of them, Rohini, and neglected the rest." / "After repeated warnings, Daksha cursed Chandra with a wasting illness, and his light began to fade." / "Chandra is said to have prayed to Shiva at Prabhas, where the Somnath temple stands today." / "Shiva softened the curse: the moon would wane, and then grow full again." / "In this telling, Shiva kept the crescent in his hair, and devotees call him Chandrashekhar, the one who wears the moon." / "Follow for more stories from our temples." Hedges ("one famous legend", "is said to", "in this telling") are kept because versions differ (Shiva Purana Kotirudra Samhita; in Mahabharata Shalya Parva 35, Daksha softens the curse himself).
+- **Sound:** code-synthesized tanpura-style drone in D (Sa/Pa bed, Pa-Sa'-Sa'-Sa plucks every 0.8 s). Bell and damaru roll at 0, temple bells on every scene change, 27 star tinkles 5.5-8.2, warm tone for Rohini, wind 21.7-26.7, Somnath bell 32.1, falling then rising notes 37.3-40.1, big bell and shimmer 44.4. Voice ducks the music (mixWav, duck 0.3).
+- **Pronunciation:** en-IN-PrabhatNeural, -5%, silence trimmed at -38 dB. Respellings (spoken only): Somnath -> "Som nath" (as written it was heard as "Sonnath"); Chandrashekhar -> "Chandra Shekhar" (heard as "Chandrasekhar"). Strict Whisper hear-check heard Shiva, Chandra, Daksha, nakshatras, Rohini, Prabhas, Somnath and Chandrasekhar correctly; the only low-confidence words are "twenty", "and" and "temple" at comma pauses, all transcribed correctly.
+- **Checked:** scene timing = 0.3 s lead + clip + about 0.5 s tail, every clip inside its scene; 50-timestamp review sheets plus full-size frames (no double captions, nothing clipped, inside the safe area); loop seam; ffprobe 54.0 s, 1080x1920, 30 fps, AAC 44.1 kHz; mean -17.1 dB, max -1.5 dB; no silent gaps; voice about 7-8 dB above music-only gaps.
+- **Not verified:** nobody has listened to it (accent and stress judged only by Whisper), and the motion has not been watched at full speed.
+- **Known issues:** 54 s, well over the 25-40 s target, because of the long hedged narration and the slower Indian voice; a shorter cut would need tighter lines (owner's call). "Chandrashekhar" is heard as "Chandrasekhar" (accepted near-miss). The artwork sits in the upper part of the frame.
+
+### Batch 2 (added 2026-12-13, Linux session)
+
+Seven new English reels, then Tamil versions of the three Tamil-tradition reels (Murugan, Vinayagar, Gnana Pazham). Each English script was fact-checked first (sources in each reel's notes); the Tamil narration was translated in the fact-check step and back-translated by a separate reviewer. Most run 40-69 s because the hedged, fact-checked narration is long; shorter cuts are the owner's call.
+
+### Why do we ring the bell before entering a temple?
+
+**Devotional explainer (custom)** | 41.9 s | folder `canvas/reels/temple-bell/` | rebuild: `node reels/temple-bell/audio.js && node render.js reels/temple-bell` (run in `canvas/`)
+
+![Storyboard](img/temple_bell_storyboard.png)
+
+- **Scenes:** hook 0 (temple entrance at evening aarti, big brass bell in the doorway, generic sanctum lamp glow with no murti, niches with modak + durva for Vinayagar and a Vel for Murugan; hook caption from frame 0, ripples 0.5, "?" 1.0) | where 3.8 (gopuram from outside, dashed rings mark the entrance bell, then an inner bell before the sanctum) | arrive 10.0 (faceless right hand rings the bell at 11.5, 12.3, 14.4, 15.2; sanctum glow swells) | clear 18.7 (bell against the night sky, five rings; grey wisps drift away, symbolic and unlabelled; gold pill "...and negative thoughts") | om 25.1 (sparks gather into a golden line-art Om, drawn 27.5-29.5, fades by 31.7) | pause 31.8 (faceless robed devotee from behind, barefoot) | cta 37.4 (opening look, gold pill "Follow for more on the meaning behind temple traditions"). Last frame matches the first apart from the caption (shared clock), so the reel loops.
+- **Narration (fact-checked):** "Why do we ring the bell before entering a temple?" / "Many Hindu temples hang a bell at the entrance, or just before the sanctum." / "Its ringing is said to invite the divine presence, and some devotees also see it as announcing their arrival." / "Tradition also says the clear sound pushes away distractions and negative thoughts." / "Many devotees hear in its echo a reminder of Om, calling the mind to the present." / "So next time you ring it, pause, and let the sound settle your mind." / "Follow for more on the meaning behind temple traditions."
+- **Sound:** synthesized tanpura-style drone in D (pluck cycle every 3.2 s); temple-bell strikes matched to the on-screen rings (0.5; 3.8, 7.7; 11.5, 12.3, 14.4, 15.2; 19.0-23.8; 25.4, 26.5; 32.0); shimmers on reveals; music ducked under the voice (mixWav, duck 0.3).
+- **Pronunciation:** en-IN-PrabhatNeural at -5%. The only respelling is "Om", spoken as "Ohm... calling". Rejected spellings: "Om," heard as "form", "Aum," as "Aam", "Ommm," as "form"; "Ohm," was heard as Om but at 0.29. "Hindu" needed no change. Heard transcript (Whisper, no prompt): every line comes back word for word, with "Om" at low confidence (0.48) and "hear" written as "here".
+- **Checked:** 50 contact-sheet timestamps plus first and last frames; full-size frames at 2.0, 8.6, 12.0/12.6, 29.6, 30.5, 35.5; scenes back to back, DUR 41.9 in both files; every voice clip inside its scene; no double captions in the cross-fades; mean -17.3 dB, max -1.5 dB; voice about 6.5 dB above music-only gaps; mp4 cmp-identical to the output file. Fixed in build/review: ripples moved behind the bell, bells lowered clear of captions, hand redrawn as a fist on the clapper, head details that could read as a face removed, Om fades before the cross-fade, DUR 41.8 to 41.9 (floating-point sample count).
+- **Not verified:** nobody has heard it (voice, "Om", bell timbre, drone balance) or watched the motion at speed.
+- **Known issues:** 41.9 s, over the 40 s target (fixed narration); "Om" recognised at low confidence; floor diyas reach about y 1500; the cross-fades at 18.95 and 25.35 show the bell briefly semi-transparent.
+
+### Why is a coconut broken at the temple?
+**Animated voiced reel | 40.9 s | canvas/reels/coconut-offering | `node reels/coconut-offering/audio.js && node render.js reels/coconut-offering`**
+
+![storyboard](img/coconut_offering_storyboard.png)
+
+- **Scenes:** 0-3.9 hook: temple at night, doorway shows only lamp light, thali with coconut and lit diya, gold "?" at 0.9 | 3.9-10.1 common: faceless hands lift the thali, Tamil தேங்காய் "thengai", pill "in Hindu temples" | 10.1-15.1 shell: close-up coconut, "hard shell", "ego" label at 13.95 | 15.1-21.0 break: hands lower the coconut onto a granite breaking stone, one calm crack at 17.85 with a soft splash, "ego" dissolves, pill "before the divine" | 21.0-28.3 inside: halves, "kernel", "sweet water", heart of light and "a clean, devoted heart" | 28.3-35.8 prasad: pieces on a banana leaf, three faceless right hands take pieces, "a blessing", "received with gratitude" | 35.8-40.9 cta: back to the opening look, gold "Follow for more / temple traditions", loops to the first frame.
+- **Narration (voiced):** fact-checked hedged lines ("often said to stand for the ego", "many devotees see...", "in many temples... shared as prasad").
+- **Sound:** synthesized tanpura-style drone in D, soft temple bells on scene changes and reveals, a calm wooden crack with droplets at 17.85, chimes. Voice ducks the music (mixWav). All original.
+- **Pronunciation:** en-IN-PrabhatNeural at -5%. No respellings needed; Whisper heard "Hindu" and "prasad" correctly. The only flag is the common word "Its" (0.60).
+- **Checked:** about 68 sheet timestamps plus full frames; scenes contiguous; voice clips inside their scenes; last frame matches first; ffprobe 1080x1920, 30 fps, 40.9 s; volumedetect mean -17.2 dB, max -1.6 dB; no silent gaps; output identical to the render (cmp).
+- **Not verified:** nobody has listened to the audio or watched it at full speed; the Tamil word is checked only as rendered text.
+- **Known issues:** 40.9 s, just over the 40 s target; withdrawing hands look slightly detached around 18.6 s; prasad sleeves cross the lower frame.
+
+### Why do we walk around the temple clockwise?
+**Devotional explainer (voiced)** | 45.6 s | folder `canvas/reels/parikrama-clockwise/` | rebuild: `node reels/parikrama-clockwise/audio.js && node render.js reels/parikrama-clockwise` (run in `canvas/`)
+
+![Storyboard](img/parikrama_clockwise_storyboard.png)
+
+- **Scenes:** hook 0: night temple; faceless barefoot devotees circle a glowing sanctum clockwise.
+  - name 3.5: top-down courtyard with bare golden footprints, a clockwise arrow and the Tamil pill "வலம் வருதல்".
+  - right 11.5: zoom in; a dotted arrow runs from the devotee's right side to the sanctum.
+  - auspicious 17.3: side view; a devotee with folded hands bows at the shrine (lamp, bell, rays).
+  - centre 26.0: legend. Part A: a peacock carrying a Vel circles a globe. Part B, 31.0: Mooshika circles the Shivling, trishul, crescent and lotus.
+  - cta 36.2: back to the opening view, "Follow for more temple traditions". The last frame matches the first.
+- **Narration (fact-checked):** "Why do we walk around a temple clockwise?" / "This walk is called pradakshina or parikrama; in Tamil, valam varudhal, a circle around the sacred." / "It is usually done clockwise, keeping the deity on our right-hand side." / "In Hindu tradition, the right side is considered auspicious, so keeping the deity there is a gesture of respect." / "A well-loved legend says Murugan flew around the world on his peacock, while Vinayagar circled Shiva and Parvati as his whole world." / "Many devotees see it as keeping the divine at the centre of life. Follow for more temple traditions."
+- **Sound:** synthesized tanpura drone in D, ducked under the voice (duck 0.3); temple bells on every scene change, the bow and the circle closing; soft chimes on reveals. No copyrighted audio.
+- **Pronunciation:** en-IN-PrabhatNeural, rate -5%. No respellings were needed. The strict Whisper hear-check returned Pradakshina, Parikrama, Valam Varudhal, Murugan, Vinayagar, Shiva and Parvati correctly. Low-confidence flags were only on plain English words (keeping, deity, centre, temple).
+- **Checked:** contact sheets of every scene and transition, plus a 46-frame review sheet taken from the final mp4; full-size frames. No deity face or figure appears; the devotees are faceless and barefoot; the clockwise direction agrees across arrows, footprints and the mouse; the Shivling spout is hidden. ffprobe: 1080x1920, 30 fps. Audio: mean -17.1 dB, max -1.5 dB.
+- **Not verified:** nobody has heard the audio or watched it at speed.
+- **Known issues:** 45.6 s, above the 25-40 s target, because of the narration length. The trishul tip reaches about x 40 in the legend scene. The Tamil pill overlaps the ring edge. The top-down devotees are small. The Tamil voice-over is not done yet (same ids).
+
+### Why are so many Hanuman idols covered in sindoor?
+
+**Devotional explainer (folk legend)** | 60.0 s | folder `canvas/reels/hanuman-sindoor/` | rebuild: `node reels/hanuman-sindoor/audio.js && node render.js reels/hanuman-sindoor` (run in `canvas/`)
+
+![Storyboard](img/hanuman_sindoor_storyboard.png)
+
+- **Scenes:** hook 0 (night temple niche, sindoor-orange gada, saffron flag, lit diya and sindoor bowl, glowing "?") | saw 5.4 (palm-leaf manuscript, "Folk legend", then Sita's sindoor box with bangles and mirror, gold gada at right, the lid opens) | why 16.1 (opens on the same tableau, the gada fades, the box moves to the centre and then aside as Rama's bow glows in, arrow upright) | more 23.4 (gold gada between a small dish, "a little", and a big brass bowl, "much more") | covered 30.4 (powder swirl, the gada turns sindoor-orange from top to bottom, "From head to toe") | blessed 36.6 (golden beam from the bow to the gada, sparkles) | today 42.4 (shrine with a faceless robed devotee) | cta 53.6 (same shrine, gold "Follow for more temple traditions", medallions: gada Hanuman, vel and peacock feather Murugan, modaks Vinayagar). The last frame matches the opening look. No deity faces or figures.
+- **Narration (fact-checked):** "Why are so many Hanuman idols covered in bright orange sindoor?" / "One popular folk legend, not found in Valmiki's Ramayana, says Hanuman once saw Sita applying sindoor in her hair parting." / "When he asked why, she is said to have replied that it was for Rama's long life." / "If a little sindoor helps Rama, Hanuman thought, then much more would help even more." / "So, the story goes, he covered himself in sindoor from head to toe." / "Moved by his simple devotion, Rama is said to have blessed him." / "Remembering this story, many devotees offer sindoor to Hanuman, often on Tuesdays and Saturdays, though customs vary from region to region." / "Follow for more temple traditions, from Hanuman to Murugan and Vinayagar."
+- **Sound:** synthesized tanpura drone in D (Sa, Pa, Sa with a pluck every 0.8 s), temple bells at every scene start and on reveals, a soft powder-swirl noise with rising chimes, voice mixed with mixWav (music ducked to 0.3). Nothing copyrighted.
+- **Pronunciation:** en-IN-PrabhatNeural at -5%. Respellings (spoken text only): "Raamaayana" (heard "Ramayana"); "sin-door" in the saw line (heard "cindore"). Plain "sindoor" elsewhere was heard as sindoor, Sindhur and cindur; "sindhoor" was rejected because it was heard as "Sindhu". Hanuman, Valmiki, Sita, Rama, Murugan and Vinayagar were all heard correctly.
+- **Checked:** 58 contact-sheet frames, 5 full-size frames and frames taken from the mp4. Scenes run back to back and DUR is 60.0 in both files. Mean -17.2 dB, max -1.5 dB. Fixed in review: the hook caption is now hedged to match the narration ("so many Hanuman idols"), a caption now says "would" instead of "will", and the doubled tableau in the saw-to-why cross-fade is gone.
+- **Not verified:** nobody has heard it (especially Prabhat's "sindoor") or watched it at speed.
+- **Known issues:** 60 s is long for the series (the narration is fixed); Whisper flags "sindoor" as low-confidence; medallion labels and small notes are 36-40 px; the 26 MB file is at CRF 16; the CTA names Murugan and Vinayagar, so change it if reels on them don't follow.
+
+### Why does Murugan hold the Vel? (temple traditions)
+**Devotional voiced explainer | 55.6 s | canvas/reels/murugan-vel | `node reels/murugan-vel/audio.js && node render.js reels/murugan-vel`**
+
+![storyboard](img/murugan_vel_storyboard.png)
+
+- **Timeline:** hook 0-5.3 (glowing Vel before a lamp-lit hill shrine, question caption by 0.35 s); gift 5.3-13.6 (a lotus for Parvati, the Vel rises from its light, "Shakti Vel" pill); war 13.6-20.8 (seashore, gathering golden lights for the gods, the Vel's light pushes into a dark storm, "Surapadman" pill); tree 20.8-28.4 (a mango tree rises from the sea, note "Kanda Puranam"); split 28.4-35.4 (the Vel strikes with a golden flash, a line-art peacock and rooster form); grace 35.4-42.6 (peacock as mount, Seval Kodi rooster flag); meaning 42.6-50.4 (Vel close-up with vibhuti stripes and kumkum dot, mist parts, "Vetrivel Muruga!"); cta 50.4-55.6 ("Follow for more temple traditions", drifts back to the opening frame so the reel loops). No deity figure or face, no people, no battle drawn.
+- **Narration (voiced):** hedged lines from the fact-check ("In Tamil tradition... is said to", "As the story goes", "In the Kanda Puranam telling", "Many devotees see"). Each clip starts 0.3 s into its scene; timing.js builds the scenes from out/vo/durs.json.
+- **Sound:** synthesized tanpura-style drone in D with a pluck cycle, temple bells on every scene change and reveal, sea swells, a strike shimmer, voice ducked via mixWav. No copyrighted audio.
+- **Pronunciation:** en-IN-PrabhatNeural at rate -5%. Spoken respellings: Vel -> "Vale" (split line -> "Vhayl"), Shakti Vel -> "Shakti-Vayl", Surapadman -> "Soorapadman", Vetrivel -> "Vetri-vale". Strict Whisper heard "veil" (= VAYL), "Shakti Veil", "Surapadman", "Kanda Puranam", "Murugan", "Parvati", "Vithri Vail Muruga", and "vahail" on the split line. The table is in voice.js.
+- **Checked:** ffprobe 1080x1920, 30 fps, 1668 frames, H.264 + AAC 44.1 kHz; mean -17.3 dB, max -1.5 dB, no silences over 0.5 s; about 60 sheet frames plus 4 full-size frames read; no double captions; text within y 300-1450.
+- **Not verified:** nobody has listened (the "Vhayl" and "Vetri-vale" sounds, mix balance); motion at speed not watched; on-device safe zones not tested.
+- **Known issues:** 55.6 s is over the 25-40 s target because of the fixed narration; the split line uses a different Vel spelling from the other lines; Vinayagar needs his own reel.
+
+### Why do we do thoppukaranam before Vinayagar?
+
+**Devotional explainer (folk legend, voiced)** | 60.0 s | folder `canvas/reels/vinayagar-thoppukaranam/` | rebuild: `node reels/vinayagar-thoppukaranam/audio.js && node render.js reels/vinayagar-thoppukaranam` (run in `canvas/`)
+
+![Storyboard](img/vinayagar_thoppukaranam_storyboard.png)
+
+- **Scenes:** hook 0 (roadside Vinayagar shrine under a peepal at dusk, doorway shows only light and a lamp, modaks, durva, mouse; faceless devotee from behind doing sit-ups) | name 5.6 (front-facing devotee, arms crossed, hands on opposite ear lobes; gold "Thoppukaranam" and Tamil pill) | legend 12.1 ("FOLK LEGEND" badge; Vishnu shown only as conch and discus; the discus glides into the shrine glow and fades softly) | trick 21.2 (conch bows, rings of light go to the shrine; pills "Arms crossed / Ears held / Sit-ups") | laugh 29.0 (golden rays, sparkles, bells swing; the discus returns) | tap 34.2 (close devotee, knuckles lightly at the sides of the forehead, no count; "Kuttu" with Tamil pill) | meaning 43.4 (roadside shrine, slow push in) | cta 52.2 (opening composition, "Follow for more temple traditions", badges modak/Vinayagar, Vel/Murugan, trishul/Shiva; the text fades and the last frame matches the first).
+- **Narration (voiced, fact-checked):** "Why do many devotees hold their ears and do sit-ups before Vinayagar?" / "This humble act is called thoppukaranam, and it is especially common in Tamil Nadu." / "One popular folk legend says little Vinayagar playfully took Lord Vishnu's discus; some tellings say he swallowed it." / "In this telling, Vishnu crossed his arms, held his ears and did sit-ups to make the child laugh." / "Vinayagar burst out laughing, and the discus came back to Vishnu." / "Many devotees also gently knock the sides of their forehead with their knuckles, called kuttu, as a sign of humility." / "For many, it means setting aside our pride before the remover of obstacles and coming to him like a child." / "Follow for more temple traditions and stories of Vinayagar, Murugan and other deities." The discus story has no Purana citation, so the "folk legend" and "in this telling" wording stays. Murugan appears only in the CTA. No health claims.
+- **Sound:** synthesized tanpura-style drone in D, temple bells on every scene change and on "remover of obstacles", chimes on reveals, a cluster of tiny bells for the laugh, soft knuckle ticks for kuttu; voice ducks the music (mixWav, duck 0.3). No samples.
+- **Pronunciation:** en-IN-PrabhatNeural, -5%. One respelling: thoppukaranam is spoken as "thoppu-karanam" (as written it was heard as "[?Thopukranam 0.54]"; respelled it comes back as "Thopukarnaam", not flagged, accepted as a near-miss). Heard correctly as written: Vinayagar, Vishnu, Tamil Nadu, Kuttu, Murugan. "discus" comes back as "discuss" (homophone). The table is in voice.js.
+- **Checked:** 56 contact-sheet timestamps (every scene and transition, first and last frames), 6 full-size frames plus frames from the mp4. Scenes are back to back and DUR is 60.0 in both files. Captions never double up. Text is inside the safe area. No deity face or figure. ffprobe 60.0 s, 1800 frames. Mean -17.3 dB, max -1.5 dB. No silence over 0.4 s. Fixed in review: conch redrawn as a shankha, the trick scene now shares the legend set (no doubled shrine in fades), CTA badges moved off the dome, kuttu fists moved up from the ears to the sides of the forehead.
+- **Not verified:** nobody has heard it (especially "thoppukaranam") or watched the sit-up, tap and discus motion at speed.
+- **Known issues:** 60 s, well over target, because the hedged narration is 53 s of speech. The trick scene has no posture figure (Vishnu is not drawn); the posture is shown in the name scene. The ground diya's flame peeks out at the devotee's hip in the opening and closing shot. The CTA badges sit over the leaves.
+
+### Vinayagar, Murugan and the fruit of wisdom (Gnana Pazham)
+**Voiced devotional story | 60.1 s | `canvas/reels/gnana-pazham/` | `node reels/gnana-pazham/audio.js && node render.js reels/gnana-pazham`**
+
+![storyboard](img/gnana_pazham_storyboard.png)
+
+- **Timeline:** hook 0-5.4 (glowing mango on a lotus leaf; Vinayagar's modaks, durva and mouse on the left; Murugan's peacock and Vel on the right) / gift 5.4-15.9 (trishul and lotus for Shiva and Parvati; a veena glow for Sage Narada brings the Gnana Pazham) / contest 15.9-22.1 (mouse, peacock, glowing globe) / peacock 22.1-27.1 (peacock carrying a Vel circles a rotating globe) / parents 27.1-36.3 (the mouse circles the trishul and lotus three times; the fruit settles by the modaks) / palani 36.3-47.5 (night hill with a lamp stairway, hilltop shrine and Vel; trishul and lotus light from above; "Pazham Nee" and பழம் நீ) / name 47.5-54.4 (Pazham Nee -> Palani, with பழனி and a "popular traditional explanation" badge) / cta 54.4-60.1 (returns to the hook look for the loop). The timeline is in timing.js, built from out/vo/durs.json.
+- **Narration (voiced):** "Why did Vinayagar win the fruit of wisdom, and not his brother Murugan?" ... Narada brings Shiva and Parvati the Gnana Pazham, often told as a mango; the fruit goes to the son who circles the world first; Murugan sets off on his peacock; Vinayagar circles his parents (often said to be three times), saying they are his whole world, and wins; the hurt Murugan withdraws to a hill where, it is said, Shiva and Parvati comfort him: "Pazham Nee"; many devotees say this is how Palani got its name. Fact-checked and hedged.
+- **Sound:** synthesized tanpura-style drone in D, temple bells on each scene change, a veena-like phrase for Narada, chimes on reveals, three small bells for the three turns, ducked under the voice (duck 0.3). No samples.
+- **Pronunciation:** en-IN-PrabhatNeural, rate -5%. Respelled in the spoken text only: Naarada; "Nyaana Pazham" (with commas); "Pazham Neee." Heard by Whisper (strict): Vinayagar, Murugan, Shiva, Parvati, Narada, Palani and Tamil correct. Gnana Pazham heard as "Nyanapajam" and Pazham Nee as "Pajhamni" (low confidence), close misses. The full table is in voice.js.
+- **Checked:** 65-frame contact sheets plus full frames. Safe area kept (the peacock orbit was narrowed in review). No deity faces or figures. Captions never overlap in cross-fades. Loop frame matches. ffprobe 1080x1920, 30 fps, 1803 frames. Mean -17.3 dB, max -1.5 dB. No silences.
+- **Not verified:** nobody has listened to the audio or watched it at speed, including the "Pazham Nee" and zh sounds and the bell timbres.
+- **Known issues:** 60.1 s, over the 25-40 s target, because of the fact-checked narration length. The cross-fades at 16 s and 22 s are a little busy. The globe's land shapes are simple.
+
+### முருகன் ஏன் வேல் ஏந்துகிறார்? (Why does Murugan hold the Vel? - Tamil version)
+
+**Devotional explainer (legend), Tamil cut of the English reel "Why does Murugan hold the Vel?"** | 61.0 s | folder `canvas/reels/murugan-vel-tamil/` | rebuild: `node reels/murugan-vel-tamil/audio.js && node render.js reels/murugan-vel-tamil` (run in `canvas/`)
+
+![Storyboard](img/murugan_vel_tamil_storyboard.png)
+
+- **Timeline:** hook 0 | gift 6.0 | war 15.4 | tree 24.2 | split 31.4 | grace 39.4 | meaning 47.3 | cta 54.7. Visuals are the same as the English reel; on-screen text is in Tamil script ("Kit Tamil" font via lib/font-tamil.js), and the cue times follow the Tamil word order (measured with Whisper word times). The last frame loops back to the opening look.
+- **Narration (voiced, Tamil, translated from the fact-checked English):** முருகப் பெருமான் ஏன் எப்போதும் தன் தெய்வீக ஈட்டியான வேலை ஏந்தியிருக்கிறார்? / தமிழ் மரபில், அவரது தாய் பார்வதி தேவி அவருக்கு வேலை வழங்கியதாகக் கூறப்படுகிறது; இதைச் சக்திவேல் என்றும் அழைப்பதுண்டு. / கதையின்படி, அந்த வேலைக் கொண்டு முருகன் தேவர்களை வழிநடத்தி, வலிமைமிக்க அசுரன் சூரபத்மனை எதிர்த்தார். / கந்த புராணத்தின்படி, சூரபத்மன் கடலில் மறைந்து, ஒரு பெரிய மாமரமாக உருவெடுத்தான். / வேல் அந்த மரத்தை இரண்டாகப் பிளந்தது; ஒரு பாதி மயிலாகவும், மற்றொரு பாதி சேவலாகவும் மாறியது. / தன் கருணையால், முருகன் மயிலைத் தன் வாகனமாகவும், சேவலைத் தன் கொடியின் சின்னமாகவும் ஏற்றுக்கொண்டார். / அறியாமையை அறுக்கும் ஞானமாகவே வேலைப் பல பக்தர்கள் காண்கின்றனர். வெற்றிவேல் முருகா! / மேலும் கோவில் மரபுகளையும் அவற்றின் பின்னணிக் கதைகளையும் அறிய, பின்தொடருங்கள். The hedges ("it is said", "according to the story", "according to the Kanda Puranam", "many devotees") are kept.
+- **Sound:** same as the English reel: synthesized tanpura-style drone in D, temple bells on scene changes and reveals, sea swells, a strike shimmer at the split, and the voice ducked over the music (mixWav). Only the cue times moved. Mean -17.7 dB, max -1.5 dB, with no silent gaps.
+- **Pronunciation:** ta-IN-ValluvarNeural at -5%, with no respellings. The Whisper medium hear-check (--lang ta) is very close and returns every name as written (முருகன், பார்வதி, சக்திவேல், சூரபத்மன், மயில், சேவல், வெற்றிவேல்). The only differences are Whisper's usual vowel-length and v/b slips (ஈட்டி heard as எட்டி, வாகன as வாதன, கோவில் as கோபில்).
+- **Checked:** a back-translation of every line and caption against the English; 69 contact-sheet timestamps plus 6 full-size frames, including frames taken from the mp4; Tamil conjuncts and vowel signs render with no boxes; captions stay inside x 70-1010 and never double up during cross-fades; the loop seam. Fixed in review: the end-card caption (made more natural and kept to 2 lines), and the "அவரது வாகனம்" pill moved off the Vel shaft.
+- **Not verified:** a Tamil speaker has not listened (naturalness, stress, music balance), and nobody has watched it at speed.
+- **Known issues:** 61 s, well above the 25-40 s aim, because the hedged Tamil lines take 54 s to speak (the English reel is 55 s). The gift note overlaps the rising Vel tip but stays readable, the same as in the English reel.
+
+### Why do we do thoppukaranam before Vinayagar? (Tamil version)
+
+**Devotional explainer (legend), Tamil cut of the English reel `vinayagar-thoppukaranam`** | 65.7 s | folder `canvas/reels/vinayagar-thoppukaranam-tamil/` | rebuild: `node reels/vinayagar-thoppukaranam-tamil/audio.js && node render.js reels/vinayagar-thoppukaranam-tamil` (run in `canvas/`)
+
+![Storyboard](img/vinayagar_thoppukaranam_tamil_storyboard.png)
+
+- **Scenes:** hook 0 (night shrine with modaks, mouse and durva; faceless devotee does sit-ups) | name 6.1 (devotee with crossed arms holding ears, gold "தோப்புக்கரணம்") | legend 13.9 ("நாட்டுப்புறக் கதை" badge; discus glides beside a conch into the shrine light) | trick 25.7 (step labels கை குறுக்கே / காதைப் பிடித்து / தோப்புக்கரணம்) | laugh 34.3 (burst of rays and bells, discus returns) | tap 40.6 (devotee knocks the forehead with knuckles, gold "குட்டு") | meaning 50.5 | cta 58.8 (gold "மேலும் கோவில் மரபுகளுக்குப் பின்தொடருங்கள்", badges விநாயகர் / முருகன் / சிவன; ends on the opening look). Cue points re-measured on the Tamil clips are in `cues.js`.
+- **Narration (Tamil, same facts and hedging as the English reel):** விநாயகர் முன் பல பக்தர்கள் ஏன் காதுகளைப் பிடித்துக்கொண்டு உட்கார்ந்து எழுகிறார்கள்? / இந்தப் பணிவான வழிபாடு தோப்புக்கரணம் என்று அழைக்கப்படுகிறது; தமிழ்நாட்டில் இது மிகவும் பரவலானது. / ஒரு பிரபலமான நாட்டுப்புறக் கதையின்படி, குழந்தை விநாயகர் விளையாட்டாகத் திருமாலின் சக்கரத்தை எடுத்துக்கொண்டார்; அவர் அதை விழுங்கிவிட்டார் என்றும் சிலர் சொல்வார்கள். / இந்தக் கதையில், திருமால் கைகளைக் குறுக்காக வைத்துக் காதுகளைப் பிடித்துக்கொண்டு, குழந்தையைச் சிரிக்க வைக்கத் தோப்புக்கரணம் போட்டார். / விநாயகர் கலகலவென்று சிரித்தார்; சக்கரம் மீண்டும் திருமாலிடம் வந்து சேர்ந்தது. / பல பக்தர்கள் பணிவின் அடையாளமாக, விரல் முட்டிகளால் நெற்றியின் இருபுறமும் மெதுவாகக் குட்டிக்கொள்வார்கள்; இதைக் குட்டு என்பார்கள். / பலருக்கு, இது தடைகளை நீக்கும் விநாயகர் முன் அகந்தையை விட்டு, ஒரு குழந்தையைப் போல் அவரிடம் வருவதைக் குறிக்கிறது. / விநாயகர், முருகன் கதைகளுக்கும், மேலும் கோவில் மரபுகளுக்கும் பின்தொடருங்கள்.
+- **Sound:** same synthesized tanpura-style drone in D, temple bells on scene changes, soft chimes on reveals; voice clips start 0.3 s into each scene, music ducked by mixWav. No samples.
+- **Pronunciation:** ta-IN-ValluvarNeural, rate -5%. One respelling: "இந்தப்" is given to the voice as "இந்த" (Whisper heard "எங்க"). Final hear-check (faster-whisper medium, --lang ta) is close on every line; தோப்புக்கரணம், திருமால், சக்கரம், குட்டு, முருகன் come back exactly; differences are ந/ன, க/த ("வினாய்தர்"), ப/வ ("பந்து") Whisper spellings.
+- **Checked:** review pass with 52-timestamp contact sheets covering every cross-fade (no double captions) and 6 full-size frames with native crops (Tamil conjuncts and vowel signs correct, no tofu, lines broken only at spaces, text inside x 70-1010, y 300-1450); 1080x1920 30 fps, aac 44.1 kHz, 65.700 s; mean -17.1 dB, max -1.5 dB, no silence of 0.8 s or more below -45 dB.
+- **Not verified:** nobody has heard it (Tamil prosody, drone and bells) or watched it at speed.
+- **Known issues:** 65.7 s, over the 25-40 s target (the English original is 60 s); the folk-story badge stays on through the trick and laugh scenes, as in the English reel.
+
+### Why did Vinayagar win the Gnanapazham? (Tamil version)
+
+**Devotional explainer (legend, Tamil cut of the English "gnana-pazham" reel)** | 68.7 s | folder `canvas/reels/gnana-pazham-tamil/` | rebuild: `node reels/gnana-pazham-tamil/audio.js && node render.js reels/gnana-pazham-tamil` (run in `canvas/`)
+
+![Storyboard](img/gnana_pazham_tamil_storyboard.png)
+
+- **Scenes:** hook 0 (glowing mango on a lotus leaf, modak and mouse left, Vel and peacock right) | gift 7.1 (veena of Narathar, trishul and lotus, the fruit descends) | contest 19.3 (globe rises) | peacock 25.3 (peacock circles the globe) | parents 30.4 (mouse circles trishul and lotus three times, fruit settles) | palani 40.6 (hill shrine, "பழம் நீ") | name 52.9 ("பழம் நீ" to "பழனி") | cta 61.8 (back to the hook layout, loops). The drawings are the same as the English reel; captions are in Tamil script.
+- **Narration (Tamil, same fact-checked content as the English reel):** ஞானப்பழத்தை விநாயகர் ஏன் வென்றார்? அவருடைய தம்பி முருகன் ஏன் வெல்லவில்லை? / புகழ்பெற்ற ஒரு தமிழ் மரபுக் கதையில், நாரத முனிவர் சிவபெருமானுக்கும் பார்வதி தேவிக்கும் ஞானப்பழத்தைக் கொண்டு வந்தார்; அது மாம்பழம் என்றே பெரும்பாலும் சொல்லப்படுகிறது. / உலகத்தை முதலில் சுற்றி வரும் மகனுக்கே அந்தப் பழம் என்று சிவபெருமான் சொன்னார். / முருகன் உடனே தன் மயில் மீது ஏறி உலகைச் சுற்றப் புறப்பட்டார். / விநாயகரோ, பெற்றோரே என் உலகம் என்று சொல்லி, அவர்களைச் சுற்றி வந்து பழத்தை வென்றார்; மூன்று முறை சுற்றினார் என்று பலர் சொல்வர். / மனம் வருந்திய முருகன் ஒரு மலைக்குச் சென்றார்; அங்கே சிவபெருமானும் பார்வதி தேவியும், நீயே அந்தப் பழம், பழம் நீ என்று ஆறுதல் சொன்னதாகக் கூறப்படுகிறது. / பழனி என்ற பெயர் இப்படித்தான் வந்தது என்று பல பக்தர்கள் சொல்வர்; இது பரவலாகச் சொல்லப்படும் ஒரு மரபு விளக்கம். / மேலும் கோவில் மரபுகளையும் அவற்றின் பின்னணிக் கதைகளையும் அறிய பின்தொடருங்கள்.
+- **Sound:** same synthesized tanpura-style drone in D and temple bells as the English reel; the music ducks under the voice; mean -17.6 dB, max -1.5 dB.
+- **Pronunciation:** ta-IN-ValluvarNeural at -5%. No respellings; only commas in the spoken text (after "பழம் நீ" and "மேலும்") so the voice pauses there. Whisper medium (ta) heard every line closely; the remaining slips are single letters (ழ/ள, ற/ர, m/p onset, vowel length).
+- **Checked:** 46-frame and 31-frame cross-fade contact sheets; 5 full-size caption crops, with Tamil conjuncts and vowel signs rendering cleanly; captions inside x 70-1010; no double captions. Review rewrote the name and cta captions in more natural Tamil. The final mp4 is identical to out/reel.mp4 (cmp).
+- **Not verified:** nobody has heard the Tamil voice or watched it at speed; no native-speaker read-through.
+- **Known issues:** 68.7 s, well over the 25-40 s target (the English cut is about 60 s, and Tamil runs longer); small name labels may be hard to read on a phone.
