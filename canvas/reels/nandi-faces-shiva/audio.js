@@ -3,16 +3,16 @@
 //
 //   node reels/nandi-faces-shiva/audio.js     music + sound effects + voiceover -> out/audio.wav
 //
-// Scenes: hook 0 | temple 3.9 | who 10.1 | gaze 16.8 | whisper 24.2 | cta 30.1 | end 34.4
+// Scenes: hook 0 | temple 5.0 | who 12.4 | gaze 20.5 | whisper 28.9 | cta 36.6 | end 41.9  (revoiced with en-IN-PrabhatNeural, 2026-12-12)
 // Each scene = 0.3 s lead + trimmed voice clip (out/vo/durs.json) + about 0.5 s tail.
 const path = require('path');
-const DUR = 34.4;   // must equal DUR in reel.html (DUR * 44100 = 1517040, a whole number as lib/synth needs)
+const DUR = 41.9;   // must equal DUR in reel.html (DUR * 44100 = 1847790, a whole number as lib/synth needs)
 const S = require('../../lib/synth')(DUR);
 const { n, tone, noise, chime } = S;
 
 /* ---- voiceover: each clip starts 0.3 s into its scene ---- */
 const durs = require('./voice')();
-const VO = { hook: 0, temple: 3.9, who: 10.1, gaze: 16.8, whisper: 24.2, cta: 30.1 };
+const VO = { hook: 0, temple: 5.0, who: 12.4, gaze: 20.5, whisper: 28.9, cta: 36.6 };
 for (const id in VO) S.mixWav(path.join(__dirname, 'out', 'vo', id + '.wav'), VO[id] + 0.3, { vol: 0.9 });
 console.log('voice clips', durs);
 
@@ -60,21 +60,21 @@ tone(0.6, 0.25, 230, { f1: 150, vol: 0.22, decay: 16, a: 0.001 }); noise(0.6, 0.
 
 /* ---- bells on scene changes and key reveals ---- */
 bell(0.62, n('D5'), 0.06);                     // hook: with the damaru accent
-bell(3.9, n('A4'), 0.07, -0.2);                // -> temple
-noise(7.9, 1.2, { vol: 0.02, decay: 1.5, lp: 0.05, lp1: 0.4, hp: 0.2 });   // temple: the golden beam draws 8.2 - 9.2
-soft(8.25, ['D6', 'F#6', 'A6'], 0.035, 0.14);
-bell(10.1, n('D5'), 0.07, 0.2);                // -> who
-soft(12.2, ['A5', 'D6'], 0.04, 0.12);          // gold pill "Vahana = sacred mount" 12.17
-soft(13.1, ['F#5', 'A5'], 0.03, 0.12);         // caption swaps to "Guardian of Mount Kailash" 13.1
-bell(16.8, n('A4'), 0.07, -0.2);               // -> gaze
-chime(20.3, n('D6'), 0.04, -0.3);              // "Calm."
-chime(21.08, n('F#6'), 0.04, 0);               // "Patient."
-chime(21.92, n('A6'), 0.04, 0.3);              // "Focused."
-bell(24.2, n('D5'), 0.07, 0.2);                // -> whisper
-// whisper: glowing wishes leave the ear 25.5 - 27.6 and reach the Shivling 27.7 - 29.8 (its glow swells 27.7 - 28.5)
-['D6', 'E6', 'F#6', 'A6', 'B6', 'D7', 'B6', 'A6'].forEach((s, i) => chime(25.5 + i * 0.32, n(s), 0.022, -0.6 + i * 0.17));
-bell(28.4, n('A5'), 0.05, 0.4);
-bell(30.1, n('A4'), 0.07, -0.2);               // -> cta
-soft(31.7, ['D6', 'F#6', 'A6'], 0.04, 0.1);    // gold pill "Follow for more temple traditions"
+bell(5.0, n('A4'), 0.07, -0.2);                // -> temple
+noise(9.9, 1.2, { vol: 0.02, decay: 1.5, lp: 0.05, lp1: 0.4, hp: 0.2 });   // temple: the golden beam draws 10.2 - 11.3
+soft(10.25, ['D6', 'F#6', 'A6'], 0.035, 0.14);
+bell(12.4, n('D5'), 0.07, 0.2);                // -> who
+soft(14.85, ['A5', 'D6'], 0.04, 0.12);         // gold pill "Vahana = sacred mount" 14.85
+soft(15.9, ['F#5', 'A5'], 0.03, 0.12);         // caption swaps to "Guardian of Mount Kailash" 15.9
+bell(20.5, n('A4'), 0.07, -0.2);               // -> gaze
+chime(24.8, n('D6'), 0.04, -0.3);              // "Calm."
+chime(25.35, n('F#6'), 0.04, 0);               // "Patient."
+chime(26.8, n('A6'), 0.04, 0.3);               // "Focused."
+bell(28.9, n('D5'), 0.07, 0.2);                // -> whisper
+// whisper: glowing wishes leave the ear 31.3 - 33.4 and reach the Shivling 33.5 - 35.6 (its glow swells 33.5 - 34.3)
+['D6', 'E6', 'F#6', 'A6', 'B6', 'D7', 'B6', 'A6'].forEach((s, i) => chime(31.3 + i * 0.32, n(s), 0.022, -0.6 + i * 0.17));
+bell(34.2, n('A5'), 0.05, 0.4);
+bell(36.6, n('A4'), 0.07, -0.2);               // -> cta
+soft(38.5, ['D6', 'F#6', 'A6'], 0.04, 0.1);    // gold pill "Follow for more temple traditions"
 
 S.write(path.join(__dirname, 'out', 'audio.wav'), { duck: 0.3 });

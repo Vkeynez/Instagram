@@ -18,6 +18,8 @@
 // Respectful devotional explainer: Shiva is never given a face, only symbols (Shivling with tripundra, trishul with
 // damaru, crescent moon). No mascot, no gags. Slow, graceful motion; fades between scenes.
 // Scene length = 0.3 s lead + measured voice clip (out/vo/durs.json, see voice.js) + about 0.5 s tail.
+// Retimed 2026-12-12 for the Indian English voice (en-IN-PrabhatNeural, slower than the old US voice): scene and pill
+// times follow Whisper word timings of the new clips (e.g. 'Somnath' is said 4.9 s into the prayer scene).
 // Render with: node render.js reels/shiva-crescent-moon
 
 /* ---------- palette ---------- */
@@ -310,9 +312,9 @@ function note(text, x, y, lt, t0, size = 46) {        // small ash-white line wi
 /* ---------- the shared shrine set (hook, crest, cta) ---------- */
 const LX = 540, LY = 1425, LS = 0.9;               // Shivling base and scale
 const CROWN_Y = LY - 470 * LS - 62;                 // crescent centre when it rests on top of the linga
-// The hook and the cta draw the shrine background at the same clock: the cta's last frame (lt = 3.1) shows exactly the
+// The hook and the cta draw the shrine background at the same clock: the cta's last frame (lt = CTA_LEN) shows exactly the
 // stars, embers, rays and flames of the hook's first frame, so the reel loops without a jump (only the caption differs).
-const LOOP_T = 20, CTA_LEN = 3.1;
+const LOOP_T = 20, CTA_LEN = 3.9;
 function shrine(lt, o = {}) {
   bgNight(lt, { gx: LX, gy: 960, gr: 560, glow: o.glow || 1 });
   trishul(172, 1440, 0.78, lt);
@@ -321,9 +323,9 @@ function shrine(lt, o = {}) {
 }
 
 /* ---------- scenes (lt = seconds since the scene started) ---------- */
-// hook 0-3.1: "Why does Shiva wear a crescent moon on his head?"
+// hook 0-4.2: "Why does Shiva wear a crescent moon on his head?"
 function sHook(lt) {
-  const u = eInOut(prog(lt, 0.15, 2.7));
+  const u = eInOut(prog(lt, 0.15, 3.4));
   shrine(lt + LOOP_T, { glow: 1 + 0.15 * Math.sin(lt * 2) });
   crescent(LX, lerp(CROWN_Y, 760, u) + Math.sin(lt * 1.4) * 4, lerp(62, 90, u), -0.3, { glow: 1 });
   const q = soft(lt, 1.0, 0.8);
@@ -335,7 +337,7 @@ function sHook(lt) {
   caption('Why does Shiva wear\na crescent moon?', lt, -0.15);
   vignette(0.35);
 }
-// wives 3.1-10.8 and rohini 10.8-15.4 share one sky: the full moon ringed by the 27 nakshatras
+// wives 4.2-13.7 and rohini 13.7-19.4 share one sky: the full moon ringed by the 27 nakshatras
 const MX = 540, MY = 920, RING_X = 385, RING_Y = 300, ROHINI = 3;   // ROHINI = index of the star that turns warm
 function starPos(k, lt) {
   const a = -Math.PI / 2 + k * 2 * Math.PI / 27 + lt * 0.012;
@@ -360,32 +362,32 @@ function nakshatras(lt, show, rohini = 0, dim = 0) {
   }
 }
 function sWives(lt) {
-  bgNight(lt + 3.1, { gx: MX, gy: MY, gr: 520, glow: 0.7, rays: 0.4 });
+  bgNight(lt + 4.2, { gx: MX, gy: MY, gr: 520, glow: 0.7, rays: 0.4 });
   moon(MX, MY + Math.sin(lt * 0.9) * 5, 150, 1, 'right', { disc: 0, glow: 1.2 });
-  nakshatras(lt + 3.1, lt);
+  nakshatras(lt + 4.2, lt - 0.8);                    // stars appear 1.3-4.0, over "twenty seven daughters"
   caption("Chandra married Daksha's\n27 daughters", lt, 0.5);
-  goldPill('27 nakshatras', 1310, lt, 4.9);
-  note('the lunar mansions', 540, 1408, lt, 6.0);
+  goldPill('27 nakshatras', 1310, lt, 6.4);
+  note('the lunar mansions', 540, 1408, lt, 7.7);
   vignette(0.35);
 }
 function sRohini(lt) {
-  const L = lt + 7.7;                                // continue the wives sky's motion
-  bgNight(L + 3.1, { gx: MX, gy: MY, gr: 520, glow: 0.7, rays: 0.4 });
+  const L = lt + 9.5;                                // continue the wives sky's motion
+  bgNight(L + 4.2, { gx: MX, gy: MY, gr: 520, glow: 0.7, rays: 0.4 });
   moon(MX, MY + Math.sin(L * 0.9) * 5, 150, 1, 'right', { disc: 0, glow: 1.2 });
-  nakshatras(L + 3.1, 99, prog(lt, 1.6, 3.0), eInOut(prog(lt, 2.8, 3.8)));
+  nakshatras(L + 4.2, 99, prog(lt, 2.2, 3.5), eInOut(prog(lt, 3.6, 4.6)));
   caption('He loved only one of them', lt, 0.5);
-  goldPill('Rohini', 1310, lt, 1.95);
-  note('and neglected the rest', 540, 1408, lt, 2.9);
+  goldPill('Rohini', 1310, lt, 2.5);
+  note('and neglected the rest', 540, 1408, lt, 3.6);
   vignette(0.35);
 }
-// curse 15.4-21.9: Daksha raises a hand, a cold wind, the moon wanes and dims
+// curse 19.4-27.4: Daksha raises a hand, a cold wind, the moon wanes and dims
 function sCurse(lt) {
-  const fade = eInOut(prog(lt, 4.3, 6.2));
+  const fade = eInOut(prog(lt, 5.5, 7.6));
   bgNight(lt, { gx: 720, gy: 880, gr: 480, glow: 0.55 * (1 - 0.6 * fade), rays: 0.25 });
   const f = lerp(1, 0.16, fade);
   moon(720, 880, 150, f, 'left', { bright: 1 - 0.45 * fade, glow: 1.1 * (1 - 0.5 * fade), disc: 0.55 });
   // cold wind from the raised hand toward the moon
-  const wind = prog(lt, 1.9, 2.6) * (1 - prog(lt, 5.8, 6.5));
+  const wind = prog(lt, 2.3, 3.0) * (1 - prog(lt, 7.2, 7.9));
   if (wind > 0) {
     ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = ASH; ctx.lineWidth = 5;
     for (let i = 0; i < 8; i++) {
@@ -395,13 +397,13 @@ function sCurse(lt) {
     }
     ctx.restore();
   }
-  daksha(255, 1440, 1.0, eInOut(prog(lt, 1.8, 2.5)), lt);
+  daksha(255, 1440, 1.0, eInOut(prog(lt, 2.2, 2.9)), lt);
   caption('After repeated warnings,\nDaksha cursed Chandra', lt, 0.5);
-  goldPill('a wasting illness', 655, lt, 3.2);
-  note('his light began to fade', 720, 1130, lt, 4.5, 44);
+  goldPill('a wasting illness', 655, lt, 4.1);
+  note('his light began to fade', 720, 1130, lt, 5.6, 44);
   vignette(0.4 + 0.1 * fade);
 }
-// prayer 21.9-27.6: a thin pale crescent over the sea at Prabhas; the Somnath temple on the shore
+// prayer 27.4-35.0: a thin pale crescent over the sea at Prabhas; the Somnath temple on the shore
 function sPrayer(lt) {
   bgNight(lt, { gx: 760, gy: 760, gr: 420, glow: 0.45, rays: 0.2, temples: false, floor: false, embers: 0.6 });
   // sea
@@ -426,17 +428,17 @@ function sPrayer(lt) {
   somnath(400, 1152, 0.88, lt);
   diya(620, 1212, 0.62, lt, 2);
   caption('Chandra prayed to Shiva\nat Prabhas', lt, 0.5);
-  goldPill('Somnath', 1330, lt, 3.5);
+  goldPill('Somnath', 1330, lt, 4.7);
   vignette(0.35);
 }
-// boon 27.6-32.5: wane, then grow full again
+// boon 35.0-40.9: wane, then grow full again
 const PH_X0 = 150, PH_DX = 97.5, PH_Y = 1160;
 function phaseAt(i) {                       // i: 0 (full) .. 4 (new) .. 8 (full)
   if (i <= 4) return [(1 + Math.cos(Math.PI * i / 4)) / 2, 'left'];
   return [(1 - Math.cos(Math.PI * (i - 4) / 4)) / 2, 'right'];
 }
 function sBoon(lt) {
-  const u = lt < 2.0 ? 0 : lt < 3.3 ? 4 * eInOut(prog(lt, 2.0, 3.3)) : 4 + 4 * eInOut(prog(lt, 3.3, 4.6));
+  const u = lt < 2.3 ? 0 : lt < 3.6 ? 4 * eInOut(prog(lt, 2.3, 3.6)) : 4 + 4 * eInOut(prog(lt, 3.8, 5.1));
   const [f, side] = phaseAt(u);
   bgNight(lt, { gx: 540, gy: 860, gr: 520, glow: 0.35 + 0.45 * f, rays: 0.4 });
   moon(540, 860, 165, f, side, { glow: 1.1, disc: 0.55 });
@@ -444,32 +446,32 @@ function sBoon(lt) {
   for (let k = 0; k <= 8; k++) {
     const [fk, sk] = phaseAt(k), x = PH_X0 + k * PH_DX, e = soft(lt, 0.5 + k * 0.06, 0.5);
     if (e <= 0) continue;
-    const near = Math.max(0, 1 - Math.abs(u - k) * 1.6) * (lt >= 2.0 ? 1 : 0);
+    const near = Math.max(0, 1 - Math.abs(u - k) * 1.6) * (lt >= 2.3 ? 1 : 0);
     ctx.save(); ctx.globalAlpha = e * (0.55 + 0.45 * Math.max(near, u >= k ? 1 : 0));
     moon(x, PH_Y, 36, fk, sk, { glow: 0.5 + near, disc: 0.8, lw: 5 });
     if (near > 0) { ctx.globalAlpha = near; ctx.strokeStyle = GOLD; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, PH_Y, 47, 0, 7); ctx.stroke(); }
     ctx.restore();
   }
   caption('Shiva softened the curse', lt, 0.5);
-  goldPill('Wane, then grow again', 1320, lt, 2.2);
+  goldPill('Wane, then grow again', 1320, lt, 2.6);
   vignette(0.35);
 }
-// crest 32.5-39.8: the crescent floats down and settles on the linga; "Chandrashekhar"
+// crest 40.9-50.1: the crescent floats down and settles on the linga; "Chandrashekhar"
 function sCrest(lt) {
-  const u = eInOut(prog(lt, 0.4, 3.0)), settle = soft(lt, 2.9, 0.9) * (1 - 0.6 * prog(lt, 3.8, 5.0));
-  shrine(lt + LOOP_T - CTA_LEN - 7.3, { glow: 1 + 0.5 * settle });   // same shrine clock as the cta, so the fade between them has no doubled rays
+  const u = eInOut(prog(lt, 0.4, 3.6)), settle = soft(lt, 3.5, 0.9) * (1 - 0.6 * prog(lt, 4.4, 5.6));
+  shrine(lt + LOOP_T - CTA_LEN - 9.2, { glow: 1 + 0.5 * settle });   // same shrine clock as the cta, so the fade between them has no doubled rays
   const y = lerp(640, CROWN_Y, u) + Math.sin(lt * 1.4) * 4 * u;
   crescent(LX + Math.sin(lt * 0.8) * 16 * (1 - u), y, lerp(80, 62, u), -0.3 + 0.25 * (1 - u) * Math.sin(lt * 0.9), { glow: 1 + 0.8 * settle });
   if (settle > 0) for (let k = 0; k < 8; k++) {
-    const a = k * Math.PI / 4 + lt * 0.3, rr2 = 95 + 50 * soft(lt, 2.9, 1.2);
+    const a = k * Math.PI / 4 + lt * 0.3, rr2 = 95 + 50 * soft(lt, 3.5, 1.2);
     star4(LX + Math.cos(a) * rr2, CROWN_Y + Math.sin(a) * rr2 * 0.7, 10 * settle, 0, GOLD, settle);
   }
   caption('Shiva kept the crescent\nin his hair', lt, 0.5);
-  goldPill('Chandrashekhar', 680, lt, 4.4, { size: 64 });
-  note('the one who wears the moon', 560, 785, lt, 5.6, 42);
+  goldPill('Chandrashekhar', 680, lt, 5.5, { size: 64 });
+  note('the one who wears the moon', 560, 785, lt, 7.0, 42);
   vignette(0.35);
 }
-// cta 39.8-42.9: calm shrine with the crescent resting on top; loops into the hook's opening look
+// cta 50.1-54.0: calm shrine with the crescent resting on top; loops into the hook's opening look
 function sCta(lt) {
   shrine(lt - CTA_LEN + LOOP_T);
   crescent(LX, CROWN_Y + Math.sin((lt - CTA_LEN) * 1.4) * 4, 62, -0.3, { glow: 1 });
@@ -478,16 +480,16 @@ function sCta(lt) {
 }
 
 const SC = [
-  { a: 0,    b: 3.1,  f: sHook },
-  { a: 3.1,  b: 10.8, f: sWives,  tr: 'fade', td: 0.6 },
-  { a: 10.8, b: 15.4, f: sRohini, tr: 'fade', td: 0.5 },
-  { a: 15.4, b: 21.9, f: sCurse,  tr: 'fade', td: 0.6 },
-  { a: 21.9, b: 27.6, f: sPrayer, tr: 'fade', td: 0.6 },
-  { a: 27.6, b: 32.5, f: sBoon,   tr: 'fade', td: 0.6 },
-  { a: 32.5, b: 39.8, f: sCrest,  tr: 'fade', td: 0.6 },
-  { a: 39.8, b: 42.9, f: sCta,    tr: 'fade', td: 0.6 },
+  { a: 0,    b: 4.2,  f: sHook },
+  { a: 4.2,  b: 13.7, f: sWives,  tr: 'fade', td: 0.6 },
+  { a: 13.7, b: 19.4, f: sRohini, tr: 'fade', td: 0.5 },
+  { a: 19.4, b: 27.4, f: sCurse,  tr: 'fade', td: 0.6 },
+  { a: 27.4, b: 35.0, f: sPrayer, tr: 'fade', td: 0.6 },
+  { a: 35.0, b: 40.9, f: sBoon,   tr: 'fade', td: 0.6 },
+  { a: 40.9, b: 50.1, f: sCrest,  tr: 'fade', td: 0.6 },
+  { a: 50.1, b: 54.0, f: sCta,    tr: 'fade', td: 0.6 },
 ];
-startReel(SC, 42.9);
+startReel(SC, 54.0);
 </script>
 </body>
 </html>

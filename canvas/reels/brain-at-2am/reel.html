@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Me trying to sleep vs my brain at 2 AM</title>
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; height: 100vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/font-fallback.js"></script>
+<script src="../../lib/kit.js"></script>
+<script>
+'use strict';
+// Reel: "Me trying to sleep vs my brain at 2 AM" (20 s, no voiceover, loops back into the opening).
+// Render with: node render.js reels/brain-at-2am   (audio first: node reels/brain-at-2am/audio.js)
+// Scene times are copied into audio.js; retime both together.
+
+/* ---------- the brain buddy (copied from sleep-facts-explainer, plus armLen for the cymbals) ---------- */
+const PINK = '#FF9EBB', PINK_D = '#E0668F';
+const LOBES = [[-70, -95, 52], [-30, -150, 50], [30, -150, 50], [70, -95, 52], [-45, -70, 50], [45, -70, 50], [0, -110, 60], [-88, -125, 34], [88, -125, 34]];
+// About 240 wide and 200 tall at s = 1; x, y is the point between its feet.
+function brain(o) {
+  const { x, y, s = 1, rot = 0, sx = 1, sy = 1, eyes = 'open', mouth = 'smile', armL = -0.6, armR = -0.6, armLen = 44, legs = true, lookX = 0, lookY = 0, t = 0 } = o;
+  if (s <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s * sx, s * sy);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (legs) { limb(-32, -40, -36, -4, 16, PINK); limb(32, -40, 36, -4, 16, PINK); }
+  limb(-104, -92, -104 - Math.cos(armL) * armLen, -92 - Math.sin(armL) * armLen, 14, PINK);
+  limb(104, -92, 104 + Math.cos(armR) * armLen, -92 - Math.sin(armR) * armLen, 14, PINK);
+  ctx.strokeStyle = INK; ctx.lineWidth = 16;
+  for (const [cx, cy, r] of LOBES) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke(); }
+  ctx.fillStyle = PINK;
+  for (const [cx, cy, r] of LOBES) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = PINK_D; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(0, -196); ctx.quadraticCurveTo(-10, -170, 0, -146); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-96, -128); ctx.bezierCurveTo(-76, -150, -62, -112, -44, -136); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(96, -128); ctx.bezierCurveTo(76, -150, 62, -112, 44, -136); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-50, -176); ctx.quadraticCurveTo(-36, -166, -40, -152); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(50, -176); ctx.quadraticCurveTo(36, -166, 40, -152); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(-62, -172, 20, 10, -0.6, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,70,120,0.45)';
+  ctx.beginPath(); ctx.ellipse(-62, -72, 15, 9, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(62, -72, 15, 9, 0, 0, 7); ctx.fill();
+  for (const sd of [-1, 1]) {
+    const ex = sd * 32, ey = -96;
+    ctx.strokeStyle = INK; ctx.lineWidth = 7;
+    if (eyes === 'open') {
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(ex + lookX, ey + lookY, 12, 16, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex + lookX - 4, ey + lookY - 6, 4.5, 0, 7); ctx.fill();
+    } else if (eyes === 'happy') { ctx.beginPath(); ctx.moveTo(ex - 15, ey + 6); ctx.quadraticCurveTo(ex, ey - 17, ex + 15, ey + 6); ctx.stroke(); }
+    else if (eyes === 'calm') { ctx.beginPath(); ctx.moveTo(ex - 15, ey - 3); ctx.quadraticCurveTo(ex, ey + 13, ex + 15, ey - 3); ctx.stroke(); }
+    else if (eyes === 'wide') {
+      ctx.beginPath(); ctx.arc(ex, ey, 19, 0, 7); fillStroke('#fff', 5);
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(ex + lookX, ey + lookY, 6, 0, 7); ctx.fill();
+    } else if (eyes === 'sly') {   // half-lidded mischievous look
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(ex + lookX, ey + 3, 12, 12, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = PINK; ctx.fillRect(ex - 18, ey - 22, 36, 20);
+      ctx.beginPath(); ctx.moveTo(ex - 16, ey - 1 + sd * 3); ctx.lineTo(ex + 16, ey - 1 - sd * 3); ctx.stroke();
+    }
+  }
+  ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  if (mouth === 'smile') { ctx.beginPath(); ctx.moveTo(-14, -70); ctx.quadraticCurveTo(0, -54, 14, -70); ctx.stroke(); }
+  else if (mouth === 'grin') { ctx.beginPath(); ctx.moveTo(-24, -72); ctx.quadraticCurveTo(0, -46, 24, -72); ctx.closePath(); fillStroke('#fff', 6); }
+  else if (mouth === 'open') { ctx.beginPath(); ctx.moveTo(-17, -74); ctx.lineTo(17, -74); ctx.bezierCurveTo(17, -44, -17, -44, -17, -74); ctx.closePath(); fillStroke('#5a1f3a', 5); }
+  else if (mouth === 'o') { ctx.fillStyle = '#5a1f3a'; ctx.beginPath(); ctx.ellipse(0, -64, 8, 10, 0, 0, 7); ctx.fill(); }
+  else if (mouth === 'flat') { ctx.beginPath(); ctx.moveTo(-12, -66); ctx.lineTo(12, -66); ctx.stroke(); }
+  ctx.restore();
+}
+
+/* ---------- set and props ---------- */
+// The kit bed is drawn smaller (0.82, anchored at its bottom right) to leave room for the nightstand and the brain.
+const BS = 0.82, BAX = 980, BAY = 1434;
+const bxy = (x, y) => [BAX + (x - BAX) * BS, BAY + (y - BAY) * BS];   // kit bed coords -> screen
+const HEAD = bxy(BX + 23, BY - 240);           // top of the headboard: the brain stands here
+const BRX = HEAD[0], BRY = HEAD[1] + 4;
+function bedGroup(mode, f) { ctx.save(); ctx.translate(BAX, BAY); ctx.scale(BS, BS); ctx.translate(-BAX, -BAY); f(); ctx.restore(); }
+function nightstand(mode) {
+  const wood = ROOM[mode].wood;
+  rr(78, 1236, 200, 160, 18); fillStroke(wood);
+  rr(98, 1262, 160, 52, 12); fillStroke(mode === 'night' ? '#6c5cc0' : '#E0A475', 6);
+  ctx.beginPath(); ctx.arc(178, 1288, 9, 0, 7); fillStroke('#FFD23F', 5);
+  rr(96, 1392, 26, 26, 6); fillStroke(wood, 6); rr(234, 1392, 26, 26, 6); fillStroke(wood, 6);
+}
+function digiClock(cx, cy, label, s = 1, glow = 0, ap = 'AM') {
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+  if (glow > 0) { ctx.fillStyle = `rgba(140,255,181,${0.18 * glow})`; ctx.beginPath(); ctx.ellipse(0, 0, 150, 90, 0, 0, 7); ctx.fill(); }
+  ctx.fillStyle = INK; rr(-92, -46 + 8, 184, 92, 22); ctx.fill();
+  rr(-92, -46, 184, 92, 22); fillStroke('#2f2a52', 7);
+  setFont(56); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#8CFFB5'; ctx.fillText(label, -12, 3);
+  setFont(20); ctx.fillText(ap, 66, 20);
+  ctx.restore();
+}
+function alarmClock(cx, cy, sc, label, ringing, lt) {
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc);
+  if (ringing) { ctx.translate(Math.sin(lt * 60) * 6, 0); ctx.rotate(Math.sin(lt * 75) * 0.09); }
+  limb(-58, 70, -80, 104, 14, '#FF4D5E'); limb(58, 70, 80, 104, 14, '#FF4D5E');
+  for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * 66, -88, 36, 0, 7); fillStroke('#FFD23F', 7); }
+  limb(0, -100, 0, -128, 10, '#FFD23F');
+  ctx.beginPath(); ctx.arc(0, 0, 104, 0, 7); fillStroke('#FF4D5E', 8);
+  ctx.beginPath(); ctx.arc(0, 0, 80, 0, 7); fillStroke('#fff', 6);
+  setFont(54); ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, 0, -4);
+  setFont(24); ctx.fillText('AM', 0, 40);
+  ctx.restore();
+  if (ringing) {
+    ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    const k = (Math.sin(lt * 30) + 1) * 6;
+    for (const sd of [-1, 1]) for (const r of [100, 128]) {
+      ctx.beginPath();
+      if (sd > 0) ctx.arc(cx, cy - 10, r * sc / 0.62 * 0.62 + k, -0.8, -0.1); else ctx.arc(cx, cy - 10, r * sc / 0.62 * 0.62 + k, Math.PI + 0.1, Math.PI + 0.8);
+      ctx.stroke();
+    }
+  }
+}
+// Cartoon thought cloud: scalloped edge, solid ink shadow, three trailing puffs toward (tx, ty).
+function thought(text, cx, cy, w, scale, tx, ty, o = {}) {
+  if (scale <= 0.01) return;
+  // w is the outer width including the scallops (52 px each side)
+  const size = o.size || 52, lines = wrap(text, size, w - 150), lh = size * 1.22;
+  w -= 104;
+  const h = lines.length * lh + 50, x0 = cx - w / 2, y0 = cy - h / 2;
+  const puffs = [];
+  const nx = Math.max(3, Math.round(w / 95)), ny = Math.max(2, Math.round(h / 95));
+  for (let i = 0; i <= nx; i++) { puffs.push([x0 + w * i / nx, y0, 52]); puffs.push([x0 + w * i / nx, y0 + h, 52]); }
+  for (let j = 1; j < ny; j++) { puffs.push([x0, y0 + h * j / ny, 52]); puffs.push([x0 + w, y0 + h * j / ny, 52]); }
+  const shape = (dy) => { ctx.beginPath(); ctx.roundRect(x0, y0 + dy, w, h, 50); for (const [px, py, r] of puffs) { ctx.moveTo(px + r, py + dy); ctx.arc(px, py + dy, r, 0, 7); } };
+  ctx.save(); ctx.translate(tx, ty); ctx.scale(scale, scale); ctx.translate(-tx, -ty);
+  // trailing puffs
+  for (let k = 0; k < 3; k++) {
+    const u = 0.2 + k * 0.3, px = lerp(cx - w * 0.3, tx, u), py = lerp(y0 + h + 50, ty, u), r = 28 - k * 6;
+    ctx.beginPath(); ctx.arc(px, py, r, 0, 7); fillStroke('#fff', 6);
+  }
+  ctx.fillStyle = INK; shape(10); ctx.fill();
+  ctx.lineWidth = 14; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; shape(0); ctx.stroke();
+  ctx.fillStyle = '#fff'; shape(0); ctx.fill();
+  setFont(size); ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  lines.forEach((l, i) => ctx.fillText(l, cx, cy + (i - (lines.length - 1) / 2) * lh + size * 0.06));
+  ctx.restore();
+}
+function burst(x, y, s, rot, alpha, fill = '#FFD23F') {
+  if (alpha <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.globalAlpha = alpha;
+  ctx.beginPath(); for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10, rad = i % 2 ? 62 : 118; ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); } ctx.closePath();
+  fillStroke(fill, 7); ctx.restore();
+}
+function zzz(x, y, lt, n = 3, sc = 1, col = '#fff') {
+  for (let i = 0; i < n; i++) {
+    const p = (lt * 0.55 + i / n) % 1;
+    ctx.save(); ctx.globalAlpha = Math.sin(p * Math.PI);
+    bigText('z', x + p * 70 + Math.sin(p * 9) * 12, y - p * 200 * sc, { size: (46 + p * 46) * sc, fill: col, lw: 12, shadow: 6, rot: 0.2 });
+    ctx.restore();
+  }
+}
+function musicNote(x, y, s, dbl, rot) {   // drawn note (the font has no music glyphs), yellow with ink outline
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const heads = dbl ? [[-18, 0], [18, -8]] : [[0, 0]];
+  const path = () => {
+    ctx.beginPath();
+    for (const [hx, hy] of heads) { ctx.moveTo(hx + 13, hy - 40); ctx.lineTo(hx + 13, hy); }
+    if (dbl) { ctx.moveTo(-5, -40); ctx.lineTo(31, -48); } else { ctx.moveTo(13, -40); ctx.quadraticCurveTo(30, -30, 26, -14); }
+  };
+  ctx.strokeStyle = INK; ctx.lineWidth = 16; path(); ctx.stroke();
+  for (const [hx, hy] of heads) { ctx.beginPath(); ctx.ellipse(hx, hy, 15, 11, -0.4, 0, 7); fillStroke('#FFE27A', 6); }
+  ctx.strokeStyle = '#FFE27A'; ctx.lineWidth = 6; path(); ctx.stroke();
+  ctx.restore();
+}
+function eyeBags(x, y, s, rot) {   // purple bags under the mascot's eyes (blob-local coordinates)
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  ctx.strokeStyle = 'rgba(90,70,150,0.7)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  for (const ex of [-58, 58]) for (const d of [0, 14]) { ctx.beginPath(); ctx.moveTo(ex - 24, -130 + d); ctx.quadraticCurveTo(ex, -116 + d, ex + 24, -130 + d); ctx.stroke(); }
+  ctx.restore();
+}
+function camPunch(lt, amt = 0.07, d = 0.3) {
+  const k = 1 + amt * (1 - eOut(prog(lt, 0, d)));
+  ctx.translate(W / 2, 1000); ctx.scale(k, k); ctx.translate(-W / 2, -1000);
+}
+// The mascot lying in bed (inside bedGroup). jolt: 0..1 squash-and-jump.
+function sleeper(lt, o = {}) {
+  const j = o.jolt || 0;
+  drawBlob(Object.assign({ x: BX + 520, y: BY - 168 - Math.sin(j * Math.PI) * 30, s: 0.85, rot: -Math.PI / 2, sx: 1 + Math.sin(j * Math.PI) * 0.08, sy: 1 - Math.sin(j * Math.PI) * 0.1 + Math.sin(lt * 2.4) * 0.012,
+    arms: false, legs: false, eyes: 'calm', mouth: 'smile', sprout: 0.45 + Math.sin(lt * 2) * 0.06 }, o.blob || {}));
+}
+function nightSet(lt, clock, blobOpts, extra, ap = 'AM') {
+  bgRoom('night', { t: lt });
+  nightstand('night');
+  bedGroup('night', () => { bedBack('night'); sleeper(lt, blobOpts); if (extra) extra(); bedFront('night', 1); });
+  digiClock(178, 1182, clock, 0.92, 1, ap);
+}
+const SLEEPER_FACE = bxy(BX + 520 - 176 * 0.85, BY - 168);   // approximate centre of the lying mascot's face
+
+/* ---------- scenes ---------- */
+function sHook(lt) {
+  nightSet(lt, '1:59', {});
+  zzz(SLEEPER_FACE[0] + 40, SLEEPER_FACE[1] - 170, lt, 3, 1);
+  vignette(0.3);
+  caption('Me: finally falling asleep 😴', lt, -0.3, { size: 58 });   // already up on frame 0 (cover frame / loop point)
+}
+function brainIdle(lt, o = {}) {
+  const bob = Math.abs(Math.sin(lt * 6.3)) * 10;
+  brain(Object.assign({ x: BRX, y: BRY - bob, s: 1, sy: 1 + Math.sin(lt * 12.6) * 0.03, eyes: 'open', mouth: 'smile', lookX: 5, armL: 0.5 + Math.sin(lt * 9) * 0.3, armR: 0.5 - Math.sin(lt * 9) * 0.3 }, o));
+}
+function sBrainIn(lt) {
+  ctx.save(); camPunch(lt);
+  nightSet(lt, '2:00', {});
+  const T = 0.2, ps = pop(lt, T, 0.35);
+  const stretch = Math.sin(prog(lt, T, T + 0.35) * Math.PI);
+  if (lt > T) {
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.2, p = prog(lt, T, T + 0.5); star4(BRX + Math.cos(a) * (90 + p * 120), BRY - 100 + Math.sin(a) * (90 + p * 110), 24 * Math.sin(p * Math.PI), lt * 3 + i, i % 2 ? '#fff' : '#FFD23F'); }
+    const rub = lt > 0.8;
+    brainIdle(lt, { s: ps, sx: 1 - stretch * 0.15, sy: 1 + stretch * 0.25, eyes: rub ? 'sly' : 'open', mouth: rub ? 'grin' : 'open',
+      armL: rub ? 2.4 + Math.sin(lt * 22) * 0.2 : 0.9, armR: rub ? 2.4 - Math.sin(lt * 22) * 0.2 : 0.9, armLen: rub ? 70 : 44, lookX: 6 });
+    if (rub) for (let i = 0; i < 3; i++) star4(BRX - 10 + i * 12, BRY - 210 - ((lt * 1.6 + i / 3) % 1) * 60, 10, lt * 4 + i, '#FFE27A', 1 - ((lt * 1.6 + i / 3) % 1));
+  }
+  zzz(SLEEPER_FACE[0] + 40, SLEEPER_FACE[1] - 170, lt, 3, 1);
+  ctx.restore();
+  vignette(0.3);
+  caption('My brain at 2 AM:', lt, 0.0, { size: 62, bg: '#FFD23F' });
+}
+const BRAIN_CAP = lt => caption('My brain at 2 AM:', lt, -1, { size: 62, bg: '#FFD23F' });
+function sWave(lt) {
+  const SNAP = 1.15, snapped = lt >= SNAP, j = prog(lt, SNAP, SNAP + 0.3);
+  nightSet(lt, '2:00', { jolt: j, blob: snapped ? { eyes: 'wide', mouth: lt > SNAP + 0.6 ? 'wavy' : 'o', lookX: 6, blush: lt > SNAP + 0.6 ? 1 : 0.55, sprout: Math.sin(lt * 30) * 0.15 * (1 - prog(lt, SNAP, SNAP + 0.6)) } : {} });
+  brainIdle(lt, { mouth: Math.sin(lt * 24) > 0 && lt < 1.0 ? 'open' : 'grin', eyes: 'open', lookX: -4, armR: 1.6 + Math.sin(lt * 16) * 0.5, armL: -0.4, armLen: 52 });
+  if (!snapped) zzz(SLEEPER_FACE[0] + 40, SLEEPER_FACE[1] - 170, lt, 3, 1);
+  else {
+    bigText('!', SLEEPER_FACE[0] + 40, SLEEPER_FACE[1] - 215, { size: 150, fill: '#FF4D5E', stroke: '#fff', lw: 18, scale: pop(lt, SNAP, 0.18), rot: 0.15 });
+    if (lt < SNAP + 0.18) burst(SLEEPER_FACE[0], SLEEPER_FACE[1] - 40, 0.6 + (lt - SNAP) * 4, 0.3, 1 - (lt - SNAP) / 0.18, '#fff');
+  }
+  thought('Remember that awkward wave in 2014? 👋', 540, 720, 920, pop(lt, 0.1, 0.32), BRX + 30, BRY - 220, { size: 54 });
+  vignette(0.3);
+  BRAIN_CAP(lt);
+}
+const CLASH = [0.2, 0.7, 1.2, 1.45, 1.7];
+function sCymbals(lt) {
+  let c = 0; for (let i = 0; i < CLASH.length; i++) { const d = lt - CLASH[i]; if (d > -0.14 && d < 0.2) c = d < 0 ? eIn(1 + d / 0.14) : 1 - eOut(d / 0.2); }
+  const k = CLASH.filter(s => lt >= s).length, since = k ? lt - CLASH[k - 1] : 9;
+  const fr = Math.floor(lt * 30), sh = since < 0.15 ? 1 - since / 0.15 : 0;
+  ctx.save(); ctx.translate((rnd(fr) - 0.5) * 24 * sh, (rnd(fr + 5) - 0.5) * 24 * sh);
+  nightSet(lt, '2:00', { jolt: since < 0.25 ? since / 0.25 : 0, blob: { eyes: 'wide', mouth: 'frown', lookX: 8, sprout: since < 0.3 ? -0.3 : 0.1 } });
+  const arm = lerp(0.95, Math.PI - 1.0, c), bob = Math.abs(Math.sin(lt * 6.3)) * 8, by = BRY - bob;
+  brain({ x: BRX, y: by, s: 1, eyes: since < 0.15 ? 'happy' : 'open', mouth: 'open', armL: arm, armR: arm, armLen: 110, sy: 1 - sh * 0.06 });
+  // cymbals at the hands (brain-local hand point -> screen)
+  const hx = 104 + Math.cos(arm) * 110, hy = -92 - Math.sin(arm) * 110;
+  for (const sd of [-1, 1]) {
+    ctx.save(); ctx.translate(BRX + sd * hx, by + hy); ctx.rotate(sd * lerp(0.5, 0.05, c));
+    ctx.beginPath(); ctx.ellipse(sd * 6, 0, lerp(26, 16, c), 52, 0, 0, 7); fillStroke('#FFD23F', 6);
+    ctx.beginPath(); ctx.ellipse(sd * 6, 0, lerp(9, 6, c), 16, 0, 0, 7); fillStroke('#E0A800', 5);
+    ctx.restore();
+  }
+  if (since < 0.22) {
+    burst(BRX, by - 190, 0.5 + since * 3, k, 1 - since / 0.22);
+    ctx.strokeStyle = '#FFE27A'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + k, r0 = 120 + since * 500; ctx.globalAlpha = 1 - since / 0.22; ctx.beginPath(); ctx.moveTo(BRX + Math.cos(a) * r0, by - 190 + Math.sin(a) * r0); ctx.lineTo(BRX + Math.cos(a) * (r0 + 50), by - 190 + Math.sin(a) * (r0 + 50)); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  }
+  if (k) bigText(k >= 4 ? 'CLANG!!' : 'CLANG!', 470 + (k % 2 ? -20 : 30), 770, { size: 130, fill: '#FFD23F', lw: 22, rot: (k % 2 ? -0.1 : 0.08), scale: 0.8 + 0.2 * eBack(prog(since, 0, 0.16)) });
+  for (let i = 0; i < 3; i++) { const p = (lt * 0.9 + i / 3) % 1; ctx.save(); ctx.globalAlpha = Math.sin(p * Math.PI); musicNote(520 + i * 80 + Math.sin(p * 8) * 20, 1000 - p * 160, 1, i % 2 === 0, 0.2); ctx.restore(); }
+  ctx.restore();
+  vignette(0.3);
+  BRAIN_CAP(lt);
+}
+function sFish(lt) {
+  const blink = (lt % 1.3) > 1.22;
+  nightSet(lt, '2:00', { blob: { eyes: blink ? 'calm' : 'open', mouth: 'flat', lookX: 14, lookY: -2, sprout: 0.9, blush: 0.3 } });
+  brainIdle(lt, { mouth: Math.sin(lt * 24) > 0 && lt < 0.9 ? 'open' : 'smile', eyes: lt > 1.0 ? 'wide' : 'open', lookX: 0, lookY: -4, armL: 1.1 + Math.sin(lt * 5) * 0.15, armR: 0.2, armLen: 52 });
+  thought('Do fish get thirsty? 🐟', 560, 730, 780, pop(lt, 0.1, 0.32), BRX + 30, BRY - 220, { size: 58 });
+  // a stare line from the mascot's eyes up to the ceiling, and floating dots
+  for (let i = 0; i < 3; i++) { const a = pop(lt, 0.9 + i * 0.25, 0.2); ctx.beginPath(); ctx.arc(SLEEPER_FACE[0] + 150 + i * 46, SLEEPER_FACE[1] - 160, 13 * a, 0, 7); fillStroke('#fff', 5); }
+  vignette(0.3);
+  BRAIN_CAP(lt);
+}
+const FLIPS = ['2:00', '2:09', '2:26', '2:51', '3:14', '3:38', '4:02', '4:21', '4:37'];
+const FLIP_T = [0, 0.35, 0.6, 0.8, 0.97, 1.12, 1.25, 1.36, 1.46];
+const THOUGHTS = ['🦕', '🍕', '🦆', '🧦', '🤔', '🐧', '🛸', '🍩'];
+function sClock(lt) {
+  const k = FLIP_T.filter(s => lt >= s).length - 1, since = lt - FLIP_T[k], done = k === FLIPS.length - 1;
+  nightSet(lt, FLIPS[k], { blob: { eyes: 'open', mouth: done ? 'wavy' : 'flat', lookX: done ? 0 : 10, lookY: done ? 8 : -2, sprout: 1.1, blush: 0.2 } }, null);
+  if (done) eyeBags(...bxy(BX + 520, BY - 168), 0.85 * BS, -Math.PI / 2);
+  brainIdle(lt, { mouth: Math.sin(lt * 26) > 0 ? 'open' : 'grin', eyes: 'open', lookX: 4, armL: 0.9 + Math.sin(lt * 14) * 0.4, armR: 0.9 - Math.sin(lt * 14) * 0.4 });
+  // thought icons streaming out of the brain
+  for (let i = 0; i < 8; i++) {
+    const p = (lt * 1.1 + i / 8) % 1, a = -1.9 + (i % 4) * 0.33;
+    emoji(THOUGHTS[i], BRX + Math.cos(a) * (60 + p * 330), BRY - 200 + Math.sin(a) * (60 + p * 330) * 0.6, 50 + p * 30, Math.sin(lt * 3 + i) * 0.3, Math.sin(p * Math.PI));
+  }
+  // the big readout
+  const sc = pop(lt, 0.0, 0.28) * (1 + (since < 0.12 ? 0.08 * (1 - since / 0.12) : 0)) * (done ? 1 + 0.05 * Math.abs(Math.sin(lt * 8)) : 1);
+  ctx.save(); ctx.translate(700, 760); ctx.rotate(0.05); ctx.scale(sc, sc);
+  ctx.fillStyle = INK; rr(-200, -86 + 12, 400, 172, 36); ctx.fill();
+  rr(-200, -86, 400, 172, 36); fillStroke('#2f2a52', 8);
+  setFont(116); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = done ? '#FF7A93' : '#8CFFB5'; ctx.fillText(FLIPS[k], -30, 6);
+  setFont(38); ctx.fillText('AM', 140, 34);
+  ctx.restore();
+  if (done) pill('still awake 😐', 700, 920, { size: 48, scale: pop(lt, FLIP_T[8] + 0.1, 0.25), rot: -0.04, padX: 26, padY: 16 });
+  vignette(0.3);
+  BRAIN_CAP(lt);
+}
+function sAlarm(lt) {
+  bgRoom('morning', { rise: eOut(prog(lt, 0, 2)) });
+  nightstand('morning');
+  const fr = Math.floor(lt * 30);
+  const BLOBX = bxy(BX + 450, BY - 28);
+  bedGroup('morning', () => {
+    bedBack('morning');
+    drawBlob({ x: BX + 450, y: BY - 28, s: 1.05, legs: false, eyes: 'wide', mouth: lt > 2.2 ? 'wavy' : 'flat', lookX: (rnd(Math.floor(lt * 8)) - 0.5) * 6, lookY: 2,
+      armL: -0.9, armR: -0.9, sprout: 1.3 + Math.sin(lt * 1.5) * 0.08, sy: 1 + Math.sin(lt * 5) * 0.01, blush: 0.25 });
+    bedFront('morning', 0);
+  });
+  eyeBags(BLOBX[0], BLOBX[1], 1.05 * BS, 0);
+  // the brain, asleep and snoring on the pillow
+  const P = bxy(BX + 170, BY - 92), snore = 0.5 + 0.5 * Math.sin(lt * 3.4);
+  brain({ x: P[0] + 40, y: P[1] + 24, s: 0.56, rot: -0.32, sx: 1 + snore * 0.04, sy: 1 - snore * 0.03, eyes: 'calm', mouth: snore > 0.5 ? 'o' : 'smile', legs: true, armL: -0.9, armR: -0.9 });
+  ctx.save(); ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(P[0] + 50, P[1] - 50 - snore * 12, 5 + snore * 15, 0, 7); fillStroke('#BFE6FF', 5); ctx.restore();
+  zzz(P[0] - 20, P[1] - 110, lt, 3, 0.9, '#C9B8FF');
+  // ringing alarm on the nightstand
+  const ringing = lt > 0.2 && lt < 3.1;
+  alarmClock(178, 1150, 0.62, '7:00', ringing, lt);
+  if (ringing && Math.floor(lt * 8) % 2 === 0) bigText('RING!', 250, 960, { size: 64, fill: '#FF4D5E', stroke: '#fff', lw: 14, rot: -0.15, scale: 0.9 + 0.1 * Math.sin(lt * 40) });
+  // all text shrinks away at the very start of the fade to the next night (this scene ends at lt 4.1), so captions never double up
+  const out = 1 - eIn(prog(lt, 4.1, 4.24));
+  pill('Brain: fully rested 😴', 590, 650, { size: 52, bg: '#C9B8FF', scale: pop(lt, 0.6, 0.3) * out, rot: -0.03, padX: 30, padY: 20 });
+  pill('Me: 0 hours of sleep 🙃', 590, 790, { size: 52, bg: '#FF4D5E', fg: '#fff', scale: pop(lt, 1.8, 0.3) * out, rot: 0.03, padX: 30, padY: 20 });
+  caption('7:00 AM:', lt, 0.05, { size: 62, scale: pop(lt, 0.05, 0.28) * out });
+  void fr;
+}
+function sNextNight(lt) {
+  const PEEK = 1.15;
+  nightSet(lt, '11:58', { blob: { eyes: lt < 0.6 ? 'open' : 'calm', mouth: 'smile' } }, null, 'PM');
+  if (lt < PEEK) zzz(SLEEPER_FACE[0] + 40, SLEEPER_FACE[1] - 170, lt, 3, 1);
+  if (lt > PEEK) {
+    const up = eBack(prog(lt, PEEK, PEEK + 0.35));
+    brain({ x: BRX, y: BRY + (1 - up) * 140, s: up, eyes: 'sly', mouth: 'grin', lookX: 6, armL: 2.4 + Math.sin(lt * 22) * 0.2, armR: 2.4 - Math.sin(lt * 22) * 0.2, armLen: 70 });
+    thought('Psst… you awake?', 580, 750, 680, pop(lt, PEEK + 0.4, 0.3), BRX + 30, BRY - 220, { size: 56 });
+  }
+  vignette(0.3);
+  caption('The next night:', lt, 0.3, { size: 62 });   // pops after the 0.3 s fade
+}
+
+const SC = [
+  { a: 0.0, b: 2.3, f: sHook },
+  { a: 2.3, b: 4.3, f: sBrainIn },
+  { a: 4.3, b: 6.8, f: sWave },
+  { a: 6.8, b: 8.8, f: sCymbals },
+  { a: 8.8, b: 11.3, f: sFish },
+  { a: 11.3, b: 13.3, f: sClock },
+  { a: 13.3, b: 17.4, f: sAlarm, tr: 'circle', td: 0.35 },
+  { a: 17.4, b: 20.0, f: sNextNight, tr: 'fade', td: 0.3 },
+];
+startReel(SC, 20.0);
+</script>
+</body>
+</html>

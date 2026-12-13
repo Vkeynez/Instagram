@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Desk glow-up: before and after</title>
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; height: 100vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/font-fallback.js"></script>
+<script src="../../lib/kit.js"></script>
+<script>
+'use strict';
+// "Desk glow-up: before and after" (17 s, loops back into the messy desk).
+// Messy desk -> GLOW-UP card -> 8 objects hop into place, one per beat at 120 BPM (landings at 4.0, 4.5 ... 7.5 s)
+// -> proud "after" -> "2 days later..." -> the mess snaps back in one frame (12.5 s), the blob shrugs and slumps again.
+// Render with: node render.js reels/desk-glow-up      (sound: audio.js, same timeline)
+
+/* ---------- timing ---------- */
+const BEAT0 = 4.0, BT = 0.5;                     // landing of hop i = BEAT0 + i * BT
+const beatOf = i => BEAT0 + i * BT;
+// hop order: 0 papers, 1 pens, 2 cable, 3 mugs, 4 sock, 5 plant, 6 lamp, 7 sparkle (crumpled notes vanish)
+const SNAP_T = 12.5;
+const hp = (T, i, snap, lead = 0.3) => snap ? 0 : prog(T, beatOf(i) - lead, beatOf(i));
+const landK = (T, i, snap, d = 0.14) => { if (snap) return 0; const u = (T - beatOf(i)) / d; return u >= 0 && u < 1 ? 1 - u : 0; };
+const arc = h => 4 * h * (1 - h);
+
+/* ---------- desk geometry ---------- */
+const DT = 1090, DF = 1180;                       // back edge and front edge of the desk top
+const BLX = 560;                                   // blob x (behind the desk)
+
+/* ---------- props ---------- */
+// a flat rectangle lying on the desk, seen from slightly above (y squashed)
+function flatQuad(x, y, w, h, rot, fill, lw = 5, lines = 0) {
+  const c = Math.cos(rot), s = Math.sin(rot), q = 0.42;
+  const pt = (u, v) => [x + u * c - v * s, y + (u * s + v * c) * q];
+  ctx.beginPath(); [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].forEach(([u, v]) => ctx.lineTo(...pt(u, v))); ctx.closePath();
+  fillStroke(fill, lw);
+  if (lines) {
+    ctx.strokeStyle = 'rgba(42,33,64,0.35)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    for (let k = 0; k < lines; k++) { const v = -h / 2 + 16 + k * 14, a = pt(-w / 2 + 14, v), b = pt(w / 2 - 22, v); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
+  }
+}
+const SHEETS = [   // messy [x, y, rot] -> tidy stack at x 285
+  [165, 1152, 0.5], [335, 1118, -0.45], [455, 1166, 0.9], [245, 1104, -1.1], [515, 1128, 0.25], [385, 1168, -0.7],
+];
+const SHEET_COL = ['#ffffff', '#FFF4C2', '#ffffff', '#D8F0FF', '#ffffff', '#FFE0EA'];
+function papers(T, snap) {
+  const h = hp(T, 0, snap), e = eInOut(h), lk = landK(T, 0, snap);
+  SHEETS.forEach(([mx, my, mr], k) => {
+    const tx = 285, ty = 1158 - k * 9 - lk * (k * 2);
+    const x = lerp(mx, tx, e), y = lerp(my, ty, e) - arc(h) * (90 + k * 22);
+    const r = lerp(mr, 0, e) + arc(h) * (k % 2 ? 1.2 : -1.2) + (snap || h === 0 ? Math.sin(T * 2 + k) * 0.02 : 0);
+    flatQuad(x, y, 128, 84, r, SHEET_COL[k], 5, k === 5 || h < 1 ? 3 : 0);
+  });
+}
+const PEN_COL = ['#FF4D5E', '#4D8BFF', '#FFD23F'];
+const PENS = [[615, 1170, 0.12], [705, 1122, -0.35], [178, 1174, -0.08]];
+function pens(T, snap) {
+  const h = hp(T, 1, snap);
+  PENS.forEach(([mx, my, mr], j) => {
+    const hj = snap ? 0 : prog(T, beatOf(1) - 0.3 + j * 0.03, beatOf(1) + j * 0.06), e = eInOut(hj);
+    const tx = 396 + j * 14, ty = 1062 - (j === 1 ? 12 : 0), tr = -Math.PI / 2 + (j - 1) * 0.22;
+    const x = lerp(mx, tx, e), y = lerp(my, ty, e) - arc(hj) * (150 + j * 30), r = lerp(mr, tr, e) + arc(hj) * Math.PI;
+    const dx = Math.cos(r) * 55, dy = Math.sin(r) * 55;
+    limb(x - dx, y - dy, x + dx, y + dy, 12, PEN_COL[j]);
+    ctx.beginPath(); ctx.arc(x - dx, y - dy, 8, 0, 7); ctx.fillStyle = INK; ctx.fill();
+  });
+  return h;
+}
+function penCup(T, snap) {
+  const lk = landK(T, 1, snap, 0.16);
+  ctx.save(); ctx.translate(410, 1160); ctx.scale(1 + lk * 0.12, 1 - lk * 0.14);
+  ctx.beginPath(); ctx.moveTo(-40, -96); ctx.lineTo(40, -96); ctx.lineTo(34, 0); ctx.lineTo(-34, 0); ctx.closePath(); fillStroke('#8ADBC0', 6);
+  ctx.fillStyle = 'rgba(255,255,255,0.5)'; rr(-24, -82, 12, 60, 6); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, -96, 40, 9, 0, 0, 7); fillStroke('#58C4A5', 5);
+  ctx.restore();
+}
+// cable: 48 points, tangle <-> neat coil
+const CN = 48;
+function cablePt(k, tidy) {
+  if (!tidy) {
+    if (k < 38) return [560 + 125 * Math.sin(k * 0.37) + 48 * Math.cos(k * 1.3), 1140 + 22 * Math.sin(k * 0.55) + 13 * Math.cos(k * 1.7)];
+    const u = (k - 37) / 10;
+    return [lerp(560 + 125 * Math.sin(37 * 0.37) + 48 * Math.cos(37 * 1.3), 700, u) + Math.sin(u * 6) * 18, lerp(1150, 1310, u)];
+  }
+  if (k < 40) { const a = k / 40 * 1.9 * Math.PI * 2, r = 64 - k * 1.2; return [600 + Math.cos(a) * r, 1150 + Math.sin(a) * r * 0.42]; }
+  const u = (k - 39) / 9; return [lerp(600 + 18, 668, u), lerp(1150, 1112, u)];
+}
+function cable(T, snap) {
+  const h = hp(T, 2, snap), e = eInOut(h);
+  const P = [];
+  for (let k = 0; k < CN; k++) {
+    const a = cablePt(k, false), b = cablePt(k, true);
+    const wob = snap || h === 0 ? Math.sin(T * 3 + k * 0.4) * 2 : 0;
+    P.push([lerp(a[0], b[0], e), lerp(a[1], b[1], e) - arc(h) * (60 + Math.sin(k * 0.5) * 30) + wob]);
+  }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const [lw, col] of [[17, INK], [9, '#6a6f8c']]) {
+    ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); P.forEach(p => ctx.lineTo(p[0], p[1])); ctx.stroke();
+  }
+  const [px, py] = P[CN - 1], [qx, qy] = P[CN - 2], ang = Math.atan2(py - qy, px - qx);
+  ctx.save(); ctx.translate(px, py); ctx.rotate(ang); rr(-4, -12, 30, 24, 6); fillStroke('#fff', 5);
+  ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(26, -6); ctx.lineTo(38, -6); ctx.moveTo(26, 6); ctx.lineTo(38, 6); ctx.stroke(); ctx.restore();
+}
+function mug(x, y, rot, col, sy = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(1 + (1 - sy) * 0.8, sy);
+  ctx.beginPath(); ctx.arc(36, -40, 18, -Math.PI / 2, Math.PI / 2); ctx.lineWidth = 17; ctx.strokeStyle = INK; ctx.stroke(); ctx.lineWidth = 7; ctx.strokeStyle = col; ctx.stroke();
+  rr(-34, -76, 68, 76, 12); fillStroke(col, 6);
+  ctx.fillStyle = 'rgba(255,255,255,0.45)'; rr(-22, -64, 10, 44, 5); ctx.fill();
+  ctx.restore();
+}
+const MUG_COL = ['#FFD23F', '#7FB2FF', '#FF7A93'];
+const MUGS = [[220, 1150, 1.45], [462, 1118, 0.28], [902, 1152, -0.22]];
+function mugs(T, snap) {
+  const tidyAll = 1 - hp(T, 3, snap);
+  // coffee puddle from the tipped mug
+  if (tidyAll > 0.01) { ctx.save(); ctx.globalAlpha = tidyAll; ctx.beginPath(); ctx.ellipse(330, 1162, 52, 13, 0, 0, 7); fillStroke('#9b6a45', 5); ctx.restore(); }
+  MUGS.forEach(([mx, my, mr], j) => {
+    const hj = snap ? 0 : prog(T, beatOf(3) - 0.3 + j * 0.025, beatOf(3) + j * 0.05), e = eInOut(hj);
+    const lk = snap ? 0 : Math.max(0, 1 - Math.abs(T - beatOf(3) - j * 0.05 - 0.05) / 0.07);
+    const tx = 728 + j * 80, ty = 1156;
+    mug(lerp(mx, tx, e), lerp(my, ty, e) - arc(hj) * (130 + j * 30), lerp(mr, 0, e) + arc(hj) * (j % 2 ? -2 : 2), MUG_COL[j], 1 - lk * 0.15);
+  });
+}
+function crumpled(x, y, r, sc) {
+  if (sc <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, rr2 = r * (0.85 + 0.15 * Math.sin(i * 2.7)); ctx.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2); }
+  ctx.closePath(); fillStroke('#F4F1E8', 5);
+  ctx.strokeStyle = 'rgba(42,33,64,0.45)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-r * 0.5, -r * 0.2); ctx.lineTo(0, r * 0.1); ctx.lineTo(r * 0.4, -r * 0.35); ctx.moveTo(-r * 0.2, r * 0.5); ctx.lineTo(r * 0.1, r * 0.15); ctx.stroke();
+  ctx.restore();
+}
+const BALLS = [[352, 1166, 24], [784, 1108, 22], [660, 1170, 26]];
+function balls(T, snap) {
+  const B = beatOf(7);
+  BALLS.forEach(([x, y, r], i) => {
+    const sc = snap ? 1 : 1 - eIn(prog(T, B - 0.12, B));
+    crumpled(x, y - (snap ? 0 : Math.sin(prog(T, B - 0.3, B) * Math.PI) * 30), r, sc + (snap ? 0 : 0));
+    if (!snap && T >= B && T < B + 0.4) {   // poof into sparkles
+      const p = prog(T, B, B + 0.4);
+      for (let k = 0; k < 6; k++) { const a = k * 1.047 + i; star4(x + Math.cos(a) * p * 70, y - 10 + Math.sin(a) * p * 50, 16 * (1 - p), p * 3, k % 2 ? '#FFD23F' : '#fff'); }
+    }
+  });
+}
+function plant(T, snap) {
+  if (snap) return;
+  const sc = eBack(prog(T, beatOf(5) - 0.08, beatOf(5) + 0.2));
+  if (sc <= 0.01) return;
+  const sway = Math.sin(T * 3) * 0.06;
+  ctx.save(); ctx.translate(935, 1162); ctx.scale(sc, sc);
+  ctx.save(); ctx.rotate(sway);
+  for (const [a, l] of [[-0.75, 70], [-0.25, 92], [0.3, 86], [0.8, 64]]) {
+    ctx.save(); ctx.translate(0, -70); ctx.rotate(a);
+    ctx.beginPath(); ctx.ellipse(0, -l / 2, 17, l / 2, 0, 0, 7); fillStroke('#5AD06E', 6);
+    ctx.strokeStyle = '#3FAE58'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(0, -l + 10); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+  ctx.beginPath(); ctx.moveTo(-40, -76); ctx.lineTo(40, -76); ctx.lineTo(31, 0); ctx.lineTo(-31, 0); ctx.closePath(); fillStroke('#E07A4F', 6);
+  rr(-46, -90, 92, 22, 8); fillStroke('#F0946A', 6);
+  ctx.restore();
+}
+function sock(T, snap) {
+  const B = beatOf(4);
+  let u = snap ? 0 : prog(T, B, B + 0.4);
+  if (u >= 1) return;
+  const wig = snap ? 0 : prog(T, B - 0.3, B);
+  const x = 176 - u * 520, y = 978 - u * 700 + u * u * 120, r = 0.25 + Math.sin(wig * 18) * 0.25 * wig - u * 9;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(r);
+  // a striped sock hanging over the lamp arm: cuff at the top, toe at the bottom right
+  const path = () => { ctx.beginPath(); ctx.moveTo(-22, -40); ctx.lineTo(20, -40); ctx.lineTo(22, 34); ctx.quadraticCurveTo(26, 52, 60, 52); ctx.quadraticCurveTo(80, 60, 74, 80); ctx.quadraticCurveTo(60, 92, 20, 84); ctx.quadraticCurveTo(-24, 80, -22, 40); ctx.closePath(); };
+  path(); fillStroke('#fff', 6);
+  ctx.save(); path(); ctx.clip(); ctx.fillStyle = '#FF7A93'; for (let k = 0; k < 4; k++) ctx.fillRect(-40, -30 + k * 30, 140, 12); ctx.restore();
+  path(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.restore();
+}
+// lamp: base at (150, 1140); straightens on the hop before beat 6, light turns on at the beat
+function lampOn(T, snap) { return snap ? 0 : (T >= beatOf(6) ? 1 : 0); }
+function lamp(T, snap, glowPass = false) {
+  const h = hp(T, 6, snap, 0.25), e = eBack(h), on = lampOn(T, snap);
+  const hx = 238, hy = 900;                                     // head pivot
+  const headR = lerp(1.25, 0.55, e) + (snap || h === 0 ? Math.sin(T * 1.5) * 0.03 : 0);
+  if (glowPass) {
+    if (!on) return;
+    const flick = T < beatOf(6) + 0.12 ? (Math.floor(T * 60) % 2 ? 0.5 : 1) : 1;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.32 * flick;
+    const mx = hx + Math.cos(headR) * 70, my = hy + Math.sin(headR) * 70;
+    const g = ctx.createRadialGradient(mx, my, 10, mx + 120, 1130, 420); g.addColorStop(0, 'rgba(255,214,120,1)'); g.addColorStop(1, 'rgba(255,190,90,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(mx - 30, my - 20); ctx.lineTo(mx + 30, my + 20); ctx.lineTo(560, 1175); ctx.lineTo(70, 1175); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    return;
+  }
+  limb(150, 1128, 116, 990, 14, '#FFD23F');
+  limb(116, 990, hx, hy, 14, '#FFD23F');
+  ctx.beginPath(); ctx.arc(116, 990, 13, 0, 7); fillStroke('#FFB020', 5);
+  ctx.beginPath(); ctx.ellipse(150, 1136, 60, 18, 0, 0, 7); fillStroke('#FFB020', 6);
+  ctx.save(); ctx.translate(hx, hy); ctx.rotate(headR);
+  if (on) { ctx.fillStyle = 'rgba(255,230,140,0.5)'; ctx.beginPath(); ctx.arc(68, 0, 46, 0, 7); ctx.fill(); }
+  ctx.beginPath(); ctx.arc(66, 0, 22, -Math.PI / 2, Math.PI / 2); fillStroke(on ? '#FFF2A8' : '#c9c9d6', 5);
+  ctx.beginPath(); ctx.moveTo(-14, -18); ctx.lineTo(-14, 18); ctx.lineTo(62, 46); ctx.lineTo(62, -46); ctx.closePath(); fillStroke('#FFD23F', 6);
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(hx, hy, 11, 0, 7); fillStroke('#FFB020', 5);
+}
+function deskBody() {
+  rr(84, DF + 30, 46, FLOOR - DF - 26, 10); fillStroke('#B07448', 7);
+  rr(950, DF + 30, 46, FLOOR - DF - 26, 10); fillStroke('#B07448', 7);
+  rr(640, DF + 36, 280, 96, 14); fillStroke('#C98B5E', 7);
+  rr(740, DF + 76, 80, 18, 9); fillStroke('#FFD23F', 5);
+}
+function deskTop() {
+  ctx.beginPath(); ctx.moveTo(96, DT); ctx.lineTo(984, DT); ctx.lineTo(1030, DF); ctx.lineTo(50, DF); ctx.closePath(); fillStroke('#E8B486', 7);
+  ctx.strokeStyle = 'rgba(160,100,60,0.25)'; ctx.lineWidth = 5;
+  for (const yy of [1118, 1148]) { ctx.beginPath(); ctx.moveTo(120, yy); ctx.lineTo(960, yy); ctx.stroke(); }
+  rr(40, DF, 1000, 44, 14); fillStroke('#C98B5E', 7);
+}
+// how "glowed up" the room is: one eighth per landed hop
+function glowAt(T, snap) {
+  if (snap) return 0;
+  let g = 0; for (let i = 0; i < 8; i++) g += eOut(prog(T, beatOf(i) - 0.05, beatOf(i) + 0.2));
+  return g / 8;
+}
+function room(T, snap) {
+  const g = glowAt(T, snap);
+  bgRoom('dull', { rug: false, gap: 16 });
+  if (g > 0) { ctx.save(); ctx.globalAlpha = g; bgRoom('morning', { rug: false, rise: g }); ctx.restore(); }
+  return g;
+}
+// LED counter on the wall
+function readout(text, lt, t0, bg = '#2f2a52', fg = '#8CFFB5', pulse = 0) {
+  const s = pop(lt, t0, 0.28) * (1 + pulse * 0.12);
+  pill(text, 250, 735, { size: 64, bg, fg, scale: s, rot: -0.05, padX: 30, padY: 18, radius: 26 });
+}
+// wall calendar that flips pages
+function calendar(day, flipP, lt, t0, prev = null, out = 1) {
+  const s = pop(lt, t0, 0.28) * out;
+  if (s <= 0.01) return;
+  ctx.save(); ctx.translate(250, 735); ctx.rotate(-0.05); ctx.scale(s, s);
+  const page = (txt) => {
+    ctx.fillStyle = INK; rr(-95, -80 + 9, 190, 160, 20); ctx.fill();
+    rr(-95, -80, 190, 160, 20); fillStroke('#fff', 6);
+    ctx.save(); rr(-95, -80, 190, 160, 20); ctx.clip(); ctx.fillStyle = '#FF4D5E'; ctx.fillRect(-95, -80, 190, 46); ctx.restore();
+    ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-95, -34); ctx.lineTo(95, -34); ctx.stroke();
+    rr(-95, -80, 190, 160, 20); ctx.lineWidth = 6; ctx.stroke();
+    setFont(62); ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 0, 26);
+  };
+  page(day);
+  if (prev && flipP < 1) {   // previous page lifting away
+    ctx.save(); ctx.translate(0, -80); ctx.scale(1, 1 - eIn(flipP)); ctx.translate(0, 80); page(prev); ctx.restore();
+  }
+  for (const sd of [-1, 1]) { rr(sd * 50 - 7, -96, 14, 34, 7); fillStroke('#c9c9d6', 5); }
+  ctx.restore();
+}
+function badge(text, bg, fg, s) {
+  pill(text, W / 2, 345, { size: 40, bg, fg, scale: s, padX: 32, padY: 18, radius: 44, shadow: 7, lw: 6 });
+}
+function gloomCloud(x, y, s, T) {
+  if (s <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.strokeStyle = '#8fb3ff'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  for (let i = 0; i < 4; i++) { const p = (T * 1.6 + i / 4) % 1, dx = -54 + i * 36; ctx.globalAlpha = 1 - p; ctx.beginPath(); ctx.moveTo(dx, 34 + p * 70); ctx.lineTo(dx - 4, 50 + p * 70); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.arc(-46, 6, 34, 0, 7); ctx.arc(0, -14, 44, 0, 7); ctx.arc(48, 6, 32, 0, 7); ctx.fillStyle = INK; ctx.fill();
+  ctx.lineWidth = 12; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.fillStyle = '#9ea3b8'; ctx.beginPath(); ctx.arc(-46, 6, 34, 0, 7); ctx.arc(0, -14, 44, 0, 7); ctx.arc(48, 6, 32, 0, 7); ctx.fill();
+  rr(-70, 4, 140, 34, 17); ctx.fill();
+  ctx.restore();
+}
+function sparkles(T, amt, seedOff = 0) {
+  for (let i = 0; i < 12; i++) {
+    const x = 110 + rnd(i + 3 + seedOff) * 860, y = 640 + rnd(i + 40 + seedOff) * 520;
+    const tw = Math.abs(Math.sin(T * 4 + i * 1.7));
+    star4(x, y, (12 + 20 * tw) * amt, T + i, i % 3 ? '#fff' : '#FFD23F', amt);
+  }
+}
+
+/* the whole desk set at global time T. snap = everything back to the mess */
+const ZOOM = 1.12;                                 // the desk set is drawn a little larger than the frame (text is not)
+function desk(T, snap, blobOpts, extra = {}) {
+  ctx.save(); ctx.translate(540, 1150); ctx.scale(ZOOM, ZOOM); ctx.translate(-540, -1150);
+  const g = room(T, snap);
+  if (extra.wall) extra.wall();
+  lamp(T, snap);
+  sock(T, snap);
+  drawBlob(Object.assign({ x: BLX, y: 1150, s: 0.95 }, blobOpts));
+  deskBody();
+  deskTop();
+  papers(T, snap);
+  balls(T, snap);
+  pens(T, snap);
+  penCup(T, snap);
+  cable(T, snap);
+  mugs(T, snap);
+  plant(T, snap);
+  lamp(T, snap, true);
+  // landing puffs: a ring of little stars where each hop lands
+  if (!snap) {
+    const LP = [[285, 1120], [410, 1050], [600, 1140], [805, 1090], [176, 960], [935, 1060], [238, 900]];
+    LP.forEach(([x, y], i) => {
+      const p = prog(T, beatOf(i), beatOf(i) + 0.3);
+      if (p <= 0 || p >= 1) return;
+      for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + (k - 2) * 0.55; star4(x + Math.cos(a) * (40 + p * 70), y + Math.sin(a) * (30 + p * 50), 18 * Math.sin(p * Math.PI), p * 2, k % 2 ? '#fff' : '#FFD23F'); }
+    });
+  }
+  ctx.restore();
+  return g;
+}
+
+/* ---------- blob poses ---------- */
+const slump = lt => ({ y: 1172, sy: 0.93 + Math.sin(lt * 2.2) * 0.012, rot: 0.07, eyes: 'tired', lookY: 6, mouth: 'frown', sprout: 1.25 + Math.sin(lt * 1.6) * 0.06, armL: -1.25, armR: -1.25, blush: 0.25 });
+
+/* ---------- scenes ---------- */
+function sBefore(lt) {
+  const sigh = Math.max(0, Math.sin(prog(lt, 1.1, 1.7) * Math.PI));
+  desk(lt, true, Object.assign(slump(lt), { sy: 0.93 + sigh * 0.04 - Math.sin(lt * 2.2) * 0.0, mouth: sigh > 0.3 ? 'o' : 'frown' }));
+  gloomCloud(BLX, 668 - Math.sin(lt * 2) * 6, 1, lt);
+  if (sigh > 0) { ctx.save(); ctx.globalAlpha = sigh * 0.8; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(BLX + 80 + sigh * 60, 1040 - sigh * 30, 16 + sigh * 14, 0, 7); ctx.fill(); ctx.restore(); }
+  badge('BEFORE', '#FF4D5E', '#fff', 1);   // already on screen at frame 0: it is the hook and the thumbnail
+  caption('My desk: before', lt, -1);
+}
+
+function sCard(lt) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#7FE0C3'); g.addColorStop(1, '#C2F5E4');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(W / 2, 900); ctx.rotate(lt * 0.6);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 1500, i * Math.PI / 6, i * Math.PI / 6 + Math.PI / 12); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  for (let i = 0; i < 14; i++) star4(90 + rnd(i + 3) * 900, 420 + rnd(i + 30) * 950, (18 + rnd(i + 9) * 30) * Math.abs(Math.sin(lt * 5 + i * 1.3)), lt + i, i % 2 ? '#fff' : '#FFD23F');
+  bigText('GLOW-UP', W / 2, 820, { size: 190, fitW: 900, scale: lerp(2.6, 1, eOut(prog(lt, 0.05, 0.2))) * (lt > 0.05 ? 1 : 0), rot: -0.05, fill: '#FFD23F', lw: 26, shadow: 16 });
+  pill('8 beats. 8 things.', W / 2, 1010, { size: 56, scale: pop(lt, 0.25, 0.28), rot: 0.03 });
+  const j = prog(lt, 0.3, 0.75), by = 1440 - arc(j) * 60 - eOut(prog(lt, 0.1, 0.35)) * 90 + 90;
+  const lk = Math.max(0, 1 - Math.abs(lt - 0.75) / 0.08);
+  drawBlob({ x: W / 2, y: by + 80, s: 0.9, eyes: 'sparkle', mouth: 'open', armL: 1.15 + Math.sin(lt * 14) * 0.2, armR: 1.15 - Math.sin(lt * 14) * 0.2, sx: 1 + lk * 0.1, sy: 1 - lk * 0.12, sprout: Math.sin(lt * 9) * 0.2 });
+}
+
+function lookAt(T) {
+  let idx = clamp(Math.floor((T - BEAT0 + 0.3) / BT), 0, 7);
+  const tx = [285, 410, 600, 805, 176, 935, 238, 560][idx];
+  return clamp((tx - BLX) / 30, -12, 12);
+}
+function sHops(lt) {
+  const T = 3.5 + lt;
+  const n = clamp(Math.floor((T - BEAT0) / BT) + 1, 0, 8);
+  const beatPh = (T - BEAT0) / BT, bob = T > BEAT0 - 0.5 ? Math.abs(Math.sin(beatPh * Math.PI)) * 14 : 0;
+  const g = glowAt(T, false);
+  desk(T, false, {
+    y: lerp(1172, 1150, eOut(prog(lt, 0.1, 0.5))) - bob, sy: lerp(0.93, 1, eOut(prog(lt, 0.1, 0.5))) + (bob < 3 ? -0.03 : 0.02),
+    eyes: g > 0.8 ? 'happy' : 'wide', lookX: lookAt(T), lookY: -4, mouth: g > 0.5 ? 'open' : 'o',
+    sprout: lerp(1.25, Math.sin(T * 6) * 0.15, eOut(prog(lt, 0.1, 0.6))), armL: lerp(-1.25, -0.5, g), armR: lerp(-1.25, -0.5, g),
+  });
+  gloomCloud(BLX, 668, 1 - eIn(prog(lt, 0.25, 0.5)), T);
+  const pulse = T >= BEAT0 ? Math.max(0, 1 - ((T - BEAT0) % BT) / 0.15) : 0;
+  readout(`${n}/8`, lt, 0.15, '#2f2a52', '#8CFFB5', pulse);
+  if (T >= beatOf(7)) sparkles(T, eOut(prog(T, beatOf(7), beatOf(7) + 0.3)));
+  badge('GLOWING UP...', '#7FE0C3', INK, pop(lt, 0.1, 0.25));
+  caption('Glow-up, one beat at a time', lt, 0.2);
+}
+
+function proud(lt) {
+  const ph = (lt % BT) / BT, hop = arc(ph) * 26, lk = Math.max(0, 1 - ph / 0.18);
+  return { y: 1146 - hop, sx: 1.03 + lk * 0.06, sy: 1.02 - lk * 0.08, eyes: 'sparkle', mouth: 'open', armL: 1.15 + Math.sin(lt * 12) * 0.18, armR: 1.15 - Math.sin(lt * 12) * 0.18, sprout: Math.sin(lt * 8) * 0.15 };
+}
+function sAfter(lt) {
+  const T = 8.0 + lt;
+  desk(T, false, proud(lt));
+  sparkles(T, 1);
+  readout('8/8', lt, -1, '#FFD23F', INK, Math.max(0, 1 - (lt % 1) / 0.2) * 0.6);
+  badge('AFTER', '#FFD23F', INK, pop(lt, 0, 0.25));
+  for (const sd of [-1, 1]) star4(W / 2 + sd * 150, 345 + Math.sin(lt * 6 + sd) * 6, 22 * pop(lt, 0.1, 0.3) * (0.8 + 0.2 * Math.abs(Math.sin(lt * 5 + sd))), lt * 2, '#FFD23F');
+  caption('My desk: after', lt, 0.05);
+}
+
+function sLater(lt) {
+  const T = 11.0 + lt;
+  desk(T, false, { y: 1150, sy: 1 + Math.sin(lt * 5) * 0.012, rot: Math.sin(lt * 3.2) * 0.04, eyes: 'happy', mouth: 'smile', armL: -0.6, armR: -0.6, sprout: Math.sin(lt * 3) * 0.2 },
+    { wall: () => {} });
+  sparkles(T, 1 - prog(lt, 0, 1.0));
+  const f1 = prog(lt, 0.35, 0.5), f2 = prog(lt, 0.85, 1.0);
+  if (lt < 0.85) calendar('TUE', f1, lt, 0.05, 'MON'); else calendar('WED', f2, lt, 0.05, 'TUE');
+  caption('2 days later...', lt, 0.05);
+}
+
+function sSnap(lt) {
+  const fr = Math.floor(lt * 30), sh = Math.max(0, 1 - lt / 0.35);
+  ctx.fillStyle = '#3b3e50'; ctx.fillRect(0, 0, W, H);   // behind the shake, so no edge shows
+  ctx.save(); ctx.translate((rnd(fr + 2) - 0.5) * 44 * sh, (rnd(fr + 9) - 0.5) * 44 * sh);
+  let b;
+  if (lt < 0.4) b = { y: 1150, eyes: 'wide', mouth: 'o', armL: 0.1, armR: 0.1, sprout: -0.2, sx: 1.04, sy: 1.04 };
+  else if (lt < 2.3) {   // the shrug: shoulders up on each beat, palms up
+    const u = lt - 0.4, up = Math.abs(Math.sin(u * Math.PI / 0.5 * 0.5)) ;
+    b = { y: 1150 - up * 10, sy: 1 + up * 0.03, rot: Math.sin(u * 2.5) * 0.06, eyes: 'calm', mouth: 'wavy', armL: 0.25 + up * 0.35, armR: 0.25 + up * 0.35, sprout: 0.3 + Math.sin(u * 4) * 0.2 };
+  } else {               // flop back into the slump (matches the first frame for the loop)
+    const p = eInOut(prog(lt, 2.3, 2.8)), s0 = slump(lt);
+    b = Object.assign({}, s0, { y: lerp(1150, s0.y, p), sy: lerp(1, s0.sy, p), rot: lerp(0, s0.rot, p), eyes: p > 0.5 ? 'tired' : 'calm', mouth: p > 0.5 ? 'frown' : 'wavy', sprout: lerp(0.3, s0.sprout, p), armL: lerp(0.25, -1.25, p), armR: lerp(0.25, -1.25, p) });
+  }
+  desk(SNAP_T + lt, true, b);
+  calendar('WED', 1, lt, -1, null, 1 - eIn(prog(lt, 2.8, 3.0)));   // shrinks away with the flop, so the wall matches frame 0
+  gloomCloud(BLX, 668 - Math.sin(lt * 2) * 6, pop(lt, 2.8, 0.3), lt);
+  ctx.restore();
+  if (lt >= 0.7 && lt < 2.4) bubble('It’s a system.', 99, 610, 840, 390, { size: 50, tail: [650, 905], scale: pop(lt, 0.7, 0.25) * (lt > 2.25 ? 1 - prog(lt, 2.25, 2.4) : 1) });
+  // after the flop the opening badge and hook caption come back, so the last frames match frame 0 for the loop
+  if (lt < 2.8) caption('2 days later...', lt, -1);
+  else { badge('BEFORE', '#FF4D5E', '#fff', pop(lt, 2.8, 0.25)); caption('My desk: before', lt, 2.85); }
+  pill('Send this to your messy-desk friend', W / 2, 1345, { size: 44, bg: '#FFD23F', scale: pop(lt, 1.3, 0.3) * (1 + Math.sin(lt * 7) * 0.02), rot: Math.sin(lt * 4) * 0.02, padX: 30, padY: 20, maxW: 900 });
+  if (lt < 0.1) { ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - lt / 0.1)})`; ctx.fillRect(0, 0, W, H); }
+}
+
+const SC = [
+  { a: 0, b: 2.5, f: sBefore },
+  { a: 2.5, b: 3.5, f: sCard, tr: 'push', td: 0.2 },
+  { a: 3.5, b: 8.0, f: sHops, tr: 'circle', td: 0.3 },
+  { a: 8.0, b: 11.0, f: sAfter },
+  { a: 11.0, b: SNAP_T, f: sLater },
+  { a: SNAP_T, b: 17.0, f: sSnap },
+];
+startReel(SC, 17.0);
+</script>
+</body>
+</html>

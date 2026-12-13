@@ -14,7 +14,7 @@
 <script src="../../lib/kit.js"></script>
 <script>
 'use strict';
-// Reel: "Why does Nandi always face Shiva?" (34.4 s, narrated by en-US-AndrewNeural, first "temple traditions" reel).
+// Reel: "Why does Nandi always face Shiva?" (41.9 s, narrated by en-IN-PrabhatNeural (revoiced 2026-12-12), first "temple traditions" reel).
 // Respectful devotional explainer: Shiva is shown ONLY through symbols (Shivling with tripundra, trishul with damaru,
 // crescent moon). No face is ever drawn for Shiva, and the comedy mascot is not used.
 // Scene lengths are 0.3 s lead + measured voice clip + about 0.5 s tail (clips: out/vo/durs.json, see voice.js).
@@ -25,8 +25,8 @@ const N1 = '#141033', N2 = '#2b1f5c', GOLD = '#F5C542', SAFF = '#FF9933', DIYA =
 const ASH_D = '#DDD3C3', MUZ = '#E3D6C4', HOOF = '#4a3f66';
 const STONE = '#4d4480', STONE_HI = '#6a5fa8', STONE_D = '#3a3266';
 const WALL = '#33296a', WALL_HI = '#3f3480', WALL_D = '#271f55', FLOORC = '#1d1744';
-const DUR = 34.4;
-const T0 = { hook: 0, temple: 3.9, who: 10.1, gaze: 16.8, whisper: 24.2, cta: 30.1 };
+const DUR = 41.9;
+const T0 = { hook: 0, temple: 5.0, who: 12.4, gaze: 20.5, whisper: 28.9, cta: 36.6 };
 
 /* ---------- atmosphere ---------- */
 function rgba(c, a) { const [r, g, b] = hex(c); return `rgba(${r},${g},${b},${a})`; }
@@ -431,11 +431,11 @@ function templeFront(T, lt) {
 /* ---------- scenes (lt = seconds since the scene started) ---------- */
 function sHook(lt) {
   const T = lt + T0.hook;
-  camera(lerp(1, 1.05, eInOut(clamp(lt / 3.9))), 540, 980, () => templeFront(T, lt));
+  camera(lerp(1, 1.05, eInOut(clamp(lt / 5.0))), 540, 980, () => templeFront(T, lt));
   vignette(0.45);
-  cap('Why does Nandi face Shiva?', lt, 0.05, 3.6);
+  cap('Why does Nandi face Shiva?', lt, 0.05, 4.7);
   // a soft glowing question mark beside the doorway
-  const qa = fadeIO(lt, 0.9, 3.3, 0.6);
+  const qa = fadeIO(lt, 0.9, 4.4, 0.6);
   if (qa > 0) {
     const qy = 905 + Math.sin(lt * 1.6) * 8;
     glow(745, qy, 120, GOLD, 0.45 * qa);
@@ -444,7 +444,7 @@ function sHook(lt) {
 }
 function sTemple(lt) {
   const T = lt + T0.temple;
-  camera(lerp(1.0, 1.04, eInOut(clamp(lt / 6.2))), 540, 1100, () => {
+  camera(lerp(1.0, 1.04, eInOut(clamp(lt / 7.4))), 540, 1100, () => {
     sky(T);
     floor(1250);
     // Nandi mandapa (pavilion), left: back pillars and roof only, so nothing hides the line of sight
@@ -466,19 +466,19 @@ function sTemple(lt) {
     diya(700, 1246, 0.36, T, 7); diya(980, 1246, 0.36, T, 8);
     nandiSide(300, 1252, 0.66, { T });
     // the line of sight
-    beam(300 + 296 * 0.66, 1252 - 228 * 0.66, 797, 1140, eInOut(prog(lt, 4.3, 5.4)), T);
+    beam(300 + 296 * 0.66, 1252 - 228 * 0.66, 797, 1140, eInOut(prog(lt, 5.2, 6.3)), T);
     embers(T, 16, 0.8);
   });
   vignette(0.4);
-  cap('In most Shiva temples', lt, 0.3, 1.55);
-  cap('Nandi rests outside\nthe sanctum', lt, 1.75, 4.1);
-  cap('...gazing toward the Shivling', lt, 4.3, 5.9);
-  gold('Nandi', 300, 1345, lt, 1.9, 5.9);
-  gold('Sanctum', 830, 1345, lt, 2.8, 5.9);
+  cap('In most Shiva temples', lt, 0.3, 1.95);
+  cap('Nandi rests outside\nthe sanctum', lt, 2.15, 5.0);
+  cap('...gazing toward the Shivling', lt, 5.2, 7.1);
+  gold('Nandi', 300, 1345, lt, 2.3, 7.1);
+  gold('Sanctum', 830, 1345, lt, 4.1, 7.1);
 }
 function sWho(lt) {
   const T = lt + T0.who;
-  camera(lerp(1.0, 1.045, eInOut(clamp(lt / 6.7))), 540, 1200, () => {
+  camera(lerp(1.0, 1.045, eInOut(clamp(lt / 8.1))), 540, 1200, () => {
     sky(T);
     moon(905, 815, 40);
     // Mount Kailash: snow-capped peak in moonlight (shifted down so the gold pill does not touch the summit)
@@ -503,14 +503,14 @@ function sWho(lt) {
     embers(T, 16, 0.7);
   });
   vignette(0.4);
-  cap("Nandi is Shiva's vahana", lt, 0.3, 2.8);
-  cap('Revered guardian of\nMount Kailash', lt, 3.0, 6.4);
-  gold('Vahana = sacred mount', 540, 655, lt, 2.07, 6.4);
+  cap("Nandi is Shiva's vahana", lt, 0.3, 3.3);
+  cap('Revered guardian of\nMount Kailash', lt, 3.5, 7.7);
+  gold('Vahana = sacred mount', 540, 655, lt, 2.45, 7.7);
 }
 function sGaze(lt) {
   const T = lt + T0.gaze;
   const ex = -287 + 294 * 2.3, ey = 1494 - 228 * 2.3;
-  camera(lerp(1.0, 1.06, eInOut(clamp(lt / 7.4))), ex, ey, () => {
+  camera(lerp(1.0, 1.06, eInOut(clamp(lt / 8.4))), ex, ey, () => {
     sky(T);
     floor(1230);
     shikhara(780, 980, 300, 160, T, { col: '#221a4c', hi: '#271f55', flag: false, lw: 0, gold: false });
@@ -521,21 +521,21 @@ function sGaze(lt) {
     embers(T, 14, 0.6);
   });
   vignette(0.45);
-  cap('His steady gaze', lt, 0.3, 1.45);
-  cap('The ideal devotee', lt, 1.65, 7.1);
-  gold('Calm.', 255, 650, lt, 3.5, 7.1);
-  gold('Patient.', 530, 650, lt, 4.28, 7.1);
-  gold('Focused.', 820, 650, lt, 5.12, 7.1);
+  cap('His steady gaze', lt, 0.3, 1.6);
+  cap('The ideal devotee', lt, 1.8, 8.0);
+  gold('Calm.', 255, 650, lt, 4.3, 8.0);
+  gold('Patient.', 530, 650, lt, 4.85, 8.0);
+  gold('Focused.', 820, 650, lt, 6.3, 8.0);
 }
 function sWhisper(lt) {
   const T = lt + T0.whisper;
   const NX = 360, NY = 1330, NS = 0.95;
   const ear = [NX + 214 * NS, NY - 256 * NS], lg = [850, 1330 - 230 * 0.55];
-  camera(lerp(1.0, 1.04, eInOut(clamp(lt / 5.9))), 540, 1150, () => {
+  camera(lerp(1.0, 1.04, eInOut(clamp(lt / 7.7))), 540, 1150, () => {
     sky(T);
     floor(1330);
     shikhara(850, 1100, 300, 170, T, { col: '#221a4c', hi: '#271f55', flag: false, lw: 0, gold: false });
-    const arrive = prog(lt, 3.5, 4.3) * (1 - prog(lt, 5.0, 5.8));
+    const arrive = prog(lt, 4.6, 5.4) * (1 - prog(lt, 6.1, 6.9));
     shivling(850, 1332, 0.55, { T, glowA: 0.9 + 0.5 * arrive });
     diya(990, 1400, 0.5, T, 14);
     nandiSide(NX, NY, NS, { T });
@@ -543,7 +543,7 @@ function sWhisper(lt) {
     // wishes: little glowing lights leave the ear and drift along the gaze to the Shivling
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (let k = 0; k < 14; k++) {
-      const u = prog(lt, 1.3 + k * 0.16, 1.3 + k * 0.16 + 2.2);
+      const u = prog(lt, 2.4 + k * 0.16, 2.4 + k * 0.16 + 2.2);
       if (u <= 0 || u >= 1) continue;
       const e = eInOut(u), cx = 720 + Math.sin(k * 2.3) * 30, cy = 930 + Math.cos(k * 1.7) * 30;
       const px = (1 - e) * (1 - e) * ear[0] + 2 * e * (1 - e) * cx + e * e * lg[0], py = (1 - e) * (1 - e) * ear[1] + 2 * e * (1 - e) * cy + e * e * lg[1];
@@ -556,8 +556,8 @@ function sWhisper(lt) {
     embers(T, 14, 0.6);
   });
   vignette(0.4);
-  cap("Devotees whisper wishes\ninto Nandi's ear", lt, 0.3, 5.6);
-  gold('Trusted to reach Shiva', 540, 660, lt, 3.48, 5.6);
+  cap("Devotees whisper wishes\ninto Nandi's ear", lt, 0.3, 7.2);
+  gold('Trusted to reach Shiva', 540, 660, lt, 4.85, 7.2);
 }
 function sCta(lt) {
   const T = lt + T0.cta, d = DUR - T0.cta;
@@ -565,18 +565,18 @@ function sCta(lt) {
   vignette(0.45);
   const out = 1 - prog(lt, d - 0.4, d - 0.02);
   ctx.save(); ctx.globalAlpha = out;
-  cap('Did you know this?', lt, 0.3, 1.38);
-  gold('Follow for more\ntemple traditions', 540, 478, lt, 1.58, null, { size: 54, maxW: 930, padX: 34, padY: 26 });
+  cap('Did you know this?', lt, 0.3, 1.7);
+  gold('Follow for more\ntemple traditions', 540, 478, lt, 1.9, null, { size: 54, maxW: 930, padX: 34, padY: 26 });
   ctx.restore();
 }
 
 const SC = [
-  { a: 0, b: 3.9, f: sHook },                                 // hook 3.10 s
-  { a: 3.9, b: 10.1, f: sTemple, tr: 'fade', td: 0.5 },       // temple 5.41 s
-  { a: 10.1, b: 16.8, f: sWho, tr: 'fade', td: 0.5 },         // who 5.84 s
-  { a: 16.8, b: 24.2, f: sGaze, tr: 'fade', td: 0.5 },        // gaze 6.55 s
-  { a: 24.2, b: 30.1, f: sWhisper, tr: 'fade', td: 0.5 },     // whisper 5.08 s
-  { a: 30.1, b: DUR, f: sCta, tr: 'fade', td: 0.6 },          // cta 3.19 s
+  { a: 0, b: 5.0, f: sHook },                                 // hook 4.16 s
+  { a: 5.0, b: 12.4, f: sTemple, tr: 'fade', td: 0.5 },       // temple 6.61 s
+  { a: 12.4, b: 20.5, f: sWho, tr: 'fade', td: 0.5 },         // who 7.32 s
+  { a: 20.5, b: 28.9, f: sGaze, tr: 'fade', td: 0.5 },        // gaze 7.63 s
+  { a: 28.9, b: 36.6, f: sWhisper, tr: 'fade', td: 0.5 },     // whisper 6.88 s
+  { a: 36.6, b: DUR, f: sCta, tr: 'fade', td: 0.6 },          // cta 4.24 s (longer tail: end hold + fade out; 41.9 because 41.8 * 44100 is not whole in floating point)
 ];
 startReel(SC, DUR);
 </script>

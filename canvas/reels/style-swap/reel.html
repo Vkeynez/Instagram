@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Same jump, four styles</title>
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; height: 100vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/font-fallback.js"></script>
+<script src="../../lib/kit.js"></script>
+<script>
+'use strict';
+// "Same jump, four styles: which one is your favourite?" (20.5 s, loops: the last scene is the same grid as the hook).
+// One 2-second action (crouch, jump, one spin, happy landing) drawn four ways: 1 flat cartoon, 2 retro comic,
+// 3 neon, 4 pixel art. Then all four in a 2x2 grid jumping in sync.
+// Music is 141 bpm (beat 0.425 s), so every scene starts on a bar line. Times are copied into audio.js.
+const B = 0.425;
+const T1 = 1.7, T2 = 5.1, T3 = 8.5, T4 = 11.9, TG = 15.3, DUR = 20.5;
+const ACT = 0.85;             // the jump starts 2 beats into each style scene
+const HJ = 400;               // jump height (px at full size; 400 keeps the upside-down peak clear of the caption)
+// grid only: armStart = where the crouch takes the arms from (so a second jump starts from the cheer, not a snap),
+// settle = seconds after landing when arms and eyes ease back to idle (so the last frame matches frame 0)
+const POSE = { armStart: -0.9, settle: Infinity };
+const FEET = 1360, BLOB_X = 560, BLOB_S = 1.05;
+
+/* ---------- the shared action ---------- */
+// u = seconds since the action started (negative = before). t = scene time, for idle motion.
+function jumpPose(u, t, hj = HJ) {
+  const o = { lift: 0, sx: 1, sy: 1 + Math.sin(t * 5) * 0.012, rot: 0, eyes: 'open', mouth: 'smile', armL: -0.9, armR: -0.9, sprout: Math.sin(t * 3) * 0.2, lookX: 0, lookY: 0, air: 0 };
+  if (u < 0) return o;
+  if (u < 0.42) {                                      // anticipation crouch
+    const c = eInOut(u / 0.42);
+    o.sy = 1 - 0.26 * c; o.sx = 1 + 0.16 * c; o.lookY = 8 * c; o.mouth = 'flat';
+    o.armL = o.armR = lerp(POSE.armStart, -1.45, c); o.sprout = 0.35 * c;
+  } else if (u < 1.5) {                                // airborne, one spin
+    const p = (u - 0.42) / 1.08;
+    o.lift = 4 * p * (1 - p) * hj; o.air = 1;
+    o.sy = 1 + 0.24 * Math.max(0, 1 - p * 3) + 0.08 * clamp((p - 0.72) / 0.28);
+    if (u < 0.5) o.sy = lerp(0.74, 1.24, eOut((u - 0.42) / 0.08));
+    o.sx = 1 / Math.sqrt(o.sy);
+    o.rot = eInOut(prog(u, 0.62, 1.3)) * Math.PI * 2;
+    o.eyes = u < 0.62 ? 'wide' : 'sparkle'; o.mouth = 'open';
+    o.armL = o.armR = 1.2 + Math.sin(u * 22) * 0.2; o.sprout = -0.5 * Math.cos(p * Math.PI);
+  } else {                                             // landing squash, then happy
+    const q = u - 1.5, d = Math.exp(-q * 9) * Math.cos(q * 26);
+    o.sy = 1 - 0.28 * d + (q > 0.5 ? Math.sin(t * 5) * 0.012 : 0); o.sx = 1 + 0.22 * d;
+    o.eyes = 'happy'; o.mouth = q < 0.9 ? 'open' : 'smile';
+    o.armL = lerp(-0.6, 1.15, eOut(prog(q, 0, 0.25))) + Math.sin(t * 12) * 0.22;
+    o.armR = lerp(-0.6, 1.15, eOut(prog(q, 0, 0.25))) - Math.sin(t * 12) * 0.22;
+    o.sprout = Math.sin(q * 14) * 0.4 * Math.exp(-q * 3) + Math.sin(t * 3) * 0.15;
+    const k = eInOut(prog(q, POSE.settle, POSE.settle + 0.28));
+    if (k > 0) { o.armL = lerp(o.armL, -0.9, k); o.armR = lerp(o.armR, -0.9, k); if (k > 0.5) { o.eyes = 'open'; o.mouth = 'smile'; } }
+  }
+  return o;
+}
+// turn a pose into drawBlob options (spinning around the body's middle, not the feet)
+function blobOpts(p, x = BLOB_X, s = BLOB_S) {
+  const half = 150 * s * p.sy, cy = FEET - p.lift - half;
+  return { x: x - half * Math.sin(p.rot), y: cy + half * Math.cos(p.rot), s, sx: p.sx, sy: p.sy, rot: p.rot,
+    eyes: p.eyes, mouth: p.mouth, armL: p.armL, armR: p.armR, sprout: p.sprout, lookX: p.lookX, lookY: p.lookY };
+}
+const since = (u, a) => u - a;                         // helper for effect timing
+const LAUNCH = 0.42, LAND = 1.5;
+
+/* ---------- style 1: flat cartoon ---------- */
+function art1(t, u, hj) {
+  const g = ctx.createLinearGradient(0, 0, 0, 1380); g.addColorStop(0, '#6EC8FF'); g.addColorStop(1, '#D6F3FF');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(BLOB_X, 1150); ctx.rotate(t * 0.35); ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 1700, i * Math.PI / 6, i * Math.PI / 6 + Math.PI / 12); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  for (let i = 0; i < 3; i++) flatCloud(((i * 470 + 120 + t * 40) % 1400) - 200, 640 + i * 150, 0.8 + i * 0.12);
+  ctx.fillStyle = '#7FD98F'; ctx.beginPath(); ctx.moveTo(0, 1390);
+  for (let x = 0; x <= W; x += 30) ctx.lineTo(x, 1250 + Math.sin(x / 170 + 1) * 40);
+  ctx.lineTo(W, 1390); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#5FC98C'; ctx.fillRect(0, 1380, W, H - 1380);
+  ctx.fillStyle = INK; ctx.fillRect(0, 1377, W, 6);
+  for (let i = 0; i < 9; i++) { const x = 40 + i * 125 + (i % 2) * 30; ctx.fillStyle = '#4DB87B'; ctx.beginPath(); ctx.ellipse(x, 1440 + (i % 3) * 30, 36, 10, 0, 0, 7); ctx.fill(); }
+  const p = jumpPose(u, t, hj);
+  shadowBlob(BLOB_X, FEET + 18, 150 * BLOB_S * (1 - p.lift / HJ * 0.5), 0.2);
+  // dust puffs on landing
+  const q = since(u, LAND);
+  if (q > 0 && q < 0.6) for (let i = 0; i < 6; i++) {
+    const sd = i % 2 ? 1 : -1, k = Math.floor(i / 2), e = eOut(q / 0.6);
+    ctx.fillStyle = `rgba(255,255,255,${0.95 * (1 - q / 0.6)})`; ctx.strokeStyle = INK; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(BLOB_X + sd * (150 + e * (110 + k * 60)), FEET + 6 - e * (20 + k * 25), 22 + k * 8 + e * 16, 0, 7); ctx.fill(); ctx.stroke();
+  }
+  drawBlob(blobOpts(p));
+  if (q > 0 && q < 0.9) for (let i = 0; i < 6; i++) {
+    const a = -Math.PI / 2 + (i - 2.5) * 0.45, e = eOut(q / 0.9);
+    star4(BLOB_X + Math.cos(a) * (230 + e * 120), FEET - 200 + Math.sin(a) * (200 + e * 120), 26 * Math.sin(Math.min(1, q / 0.9) * Math.PI), q * 3 + i, i % 2 ? '#fff' : '#FFD23F');
+  }
+}
+function flatCloud(x, y, s) {
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(x, y, 46 * s, 0, 7); ctx.arc(x + 56 * s, y - 22 * s, 60 * s, 0, 7); ctx.arc(x + 124 * s, y, 44 * s, 0, 7); ctx.fill();
+  rr(x - 40 * s, y - 4 * s, 206 * s, 48 * s, 24 * s); ctx.fill();
+}
+
+/* ---------- style 2: retro comic ---------- */
+function art2(t, u, hj) {
+  ctx.fillStyle = '#FFE14D'; ctx.fillRect(0, 0, W, H);
+  // halftone dots, bigger towards the bottom-left, drifting slowly
+  ctx.fillStyle = '#FF8A3D';
+  const step = 34, off = (t * 20) % step;
+  ctx.beginPath();
+  for (let y = -step; y < H + step; y += step) for (let x = -step; x < W + step; x += step) {
+    const xx = x + ((y / step) % 2 ? step / 2 : 0) - off, yy = y + off;
+    const r = clamp(((yy / H) * 0.9 + (1 - xx / W) * 0.5 - 0.15), 0.08, 1) * step * 0.42;
+    ctx.moveTo(xx + r, yy); ctx.arc(xx, yy, r, 0, 7);
+  }
+  ctx.fill();
+  // action burst rays behind the blob
+  ctx.save(); ctx.translate(BLOB_X, 1080); ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  for (let i = 0; i < 18; i++) { const a = i * Math.PI / 9 + 0.1; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a - 0.06) * 1400, Math.sin(a - 0.06) * 1400); ctx.lineTo(Math.cos(a + 0.06) * 1400, Math.sin(a + 0.06) * 1400); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  // floor
+  ctx.fillStyle = '#FF5470'; ctx.fillRect(0, 1380, W, H - 1380);
+  ctx.fillStyle = INK; ctx.fillRect(0, 1374, W, 12);
+  ctx.fillStyle = 'rgba(42,33,64,0.35)'; ctx.beginPath();
+  for (let y = 1410; y < H; y += 26) for (let x = (y / 26 % 2) * 13; x < W; x += 26) { ctx.moveTo(x + 6, y); ctx.arc(x, y, 6, 0, 7); }
+  ctx.fill();
+  const p = jumpPose(u, t, hj), bo = blobOpts(p);
+  ctx.save(); ctx.globalAlpha = 0.9; ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(BLOB_X + 18, FEET + 20, 150 * BLOB_S * (1 - p.lift / HJ * 0.5), 22, 0, 0, 7); ctx.fill(); ctx.restore();
+  // motion lines while rising and falling
+  if (p.air && p.lift > 60) { ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    for (let i = 0; i < 4; i++) { const x = BLOB_X - 105 + i * 70, y0 = FEET - p.lift + 50 + (i % 2) * 30, len = Math.min(p.lift - 60, 60 + (i % 3) * 25); ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + len); ctx.stroke(); } }
+  // thick comic outline: the kit blob with a solid ink "stroke" made of stacked hard drop shadows
+  // (drawn to an offscreen canvas first, so the filter outlines the whole silhouette, not every shape inside it)
+  const prev = ctx, m = ctx.getTransform();
+  ctx = comicCtx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+  drawBlob(Object.assign({}, bo, { color: '#6FE6C0', shade: '#3FC79F', belly: '#E4FFF4', blush: 0.8 }));
+  ctx = prev;
+  ctx.save(); ctx.setTransform(m);
+  ctx.filter = 'drop-shadow(6px 0 0 #2a2140) drop-shadow(-6px 0 0 #2a2140) drop-shadow(0 6px 0 #2a2140) drop-shadow(0 -6px 0 #2a2140) drop-shadow(14px 12px 0 #2a2140)';
+  ctx.drawImage(comicCv, 0, 0);
+  ctx.restore();
+  // halftone shading on the shadow side of the body
+  ctx.save(); ctx.translate(bo.x, bo.y); ctx.rotate(bo.rot); ctx.scale(bo.s * bo.sx, bo.s * bo.sy);
+  bodyPath(); ctx.clip(); ctx.fillStyle = 'rgba(42,33,64,0.32)'; ctx.beginPath();
+  for (let y = -300; y < 10; y += 18) for (let x = 20; x < 200; x += 18) { const r = clamp((x - 40) / 160 + (y + 150) / 400) * 6.5; if (r > 0.6) { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 7); } }
+  ctx.fill(); ctx.restore();
+  // BOING! burst at take-off, impact lines at landing
+  const l = since(u, LAUNCH);
+  if (l > 0 && l < 1.15) {
+    const sc = eBack(prog(l, 0, 0.18)) * (1 - eIn(prog(l, 0.95, 1.15))), wob = Math.sin(l * 30) * 0.05 * Math.exp(-l * 4);
+    burst(820, 760, 175, 0.12 + wob, sc, '#fff', '#FF3B5C');
+    bigText('BOING!', 820, 760, { size: 96, fill: '#FF3B5C', lw: 16, shadow: 8, scale: sc, rot: -0.14 + wob, fitW: 300 });
+  }
+  const q = since(u, LAND);
+  if (q > 0 && q < 0.45) { ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.lineCap = 'round'; const e = eOut(q / 0.45);
+    for (let i = 0; i < 7; i++) { const a = Math.PI + 0.2 + i * (Math.PI - 0.4) / 6; const r0 = 200 + e * 80; ctx.globalAlpha = 1 - q / 0.45;
+      ctx.beginPath(); ctx.moveTo(BLOB_X + Math.cos(a) * r0, FEET + Math.sin(a) * r0 * 0.75); ctx.lineTo(BLOB_X + Math.cos(a) * (r0 + 70), FEET + Math.sin(a) * (r0 + 70) * 0.75); ctx.stroke(); }
+    ctx.globalAlpha = 1; }
+}
+const comicCv = document.createElement('canvas'); comicCv.width = W; comicCv.height = H;
+const comicCtx = comicCv.getContext('2d');
+function burst(x, y, r, rot, sc, fill, ring) {
+  if (sc <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc);
+  const pts = 14, path = k => { ctx.beginPath(); for (let i = 0; i < pts * 2; i++) { const a = i * Math.PI / pts, rad = (i % 2 ? r * 0.68 : r) * k; ctx.lineTo(Math.cos(a) * rad * 1.15, Math.sin(a) * rad); } ctx.closePath(); };
+  ctx.save(); ctx.translate(12, 12); path(1); ctx.fillStyle = INK; ctx.fill(); ctx.restore();
+  path(1); ctx.fillStyle = ring; ctx.fill(); ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
+  path(0.8); ctx.fillStyle = fill; ctx.fill();
+  ctx.restore();
+}
+
+/* ---------- style 3: neon ---------- */
+const NEON = { body: '#3DF5FF', limb: '#FF4FD8', face: '#FFFFFF', leaf: '#7CFF6B', mouth: '#FF8AD8' };
+function glowStroke(color, w, blur = 34) {
+  ctx.save();
+  ctx.shadowColor = color; ctx.shadowBlur = blur; ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke();
+  ctx.shadowBlur = blur * 0.5; ctx.stroke();
+  ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = w * 0.36; ctx.stroke();
+  ctx.restore();
+}
+function neonBlob(o) {
+  const { x, y, s = 1, sx = 1, sy = 1, rot = 0, eyes, mouth, armL, armR, sprout } = o;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s * sx, s * sy); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  // limbs as glowing capsule outlines (same size as the kit's limbs)
+  const cap = (x1, y1, x2, y2, w) => { const a = Math.atan2(y2 - y1, x2 - x1), len = Math.hypot(x2 - x1, y2 - y1);
+    ctx.save(); ctx.translate(x1, y1); ctx.rotate(a); ctx.beginPath(); ctx.roundRect(-w / 2, -w / 2, len + w, w, w / 2);
+    ctx.fillStyle = 'rgba(255,79,216,0.12)'; ctx.fill(); glowStroke(NEON.limb, 8, 24); ctx.restore(); };
+  for (const sd of [-1, 1]) cap(sd * 62, -10, sd * 62, 22, 48);
+  cap(-120, -150, -134 - Math.cos(armL) * 72, -150 - Math.sin(armL) * 72, 42);
+  cap(120, -150, 134 + Math.cos(armR) * 72, -150 - Math.sin(armR) * 72, 42);
+  bodyPath(); ctx.fillStyle = 'rgba(8,4,26,0.92)'; ctx.fill();
+  bodyPath(); ctx.fillStyle = 'rgba(61,245,255,0.08)'; ctx.fill();
+  bodyPath(); glowStroke(NEON.body, 13, 44);
+  for (const ex of [-58, 58]) {
+    const ey = -176; ctx.beginPath();
+    if (eyes === 'happy') { ctx.moveTo(ex - 23, ey + 9); ctx.quadraticCurveTo(ex, ey - 26, ex + 23, ey + 9); glowStroke(NEON.face, 9, 22); }
+    else if (eyes === 'wide') { ctx.arc(ex, ey, 26, 0, 7); glowStroke(NEON.face, 8, 22); ctx.beginPath(); ctx.arc(ex, ey, 7, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); }
+    else { ctx.ellipse(ex, ey, 17, 23, 0, 0, 7); glowStroke(NEON.face, 8, 22); if (eyes === 'sparkle') star4(ex + 2, ey - 2, 12, 0.4, '#fff'); }
+  }
+  ctx.beginPath();
+  if (mouth === 'open') { ctx.moveTo(-30, -132); ctx.quadraticCurveTo(0, -138, 30, -132); ctx.bezierCurveTo(30, -82, -30, -82, -30, -132); ctx.closePath(); }
+  else if (mouth === 'flat') { ctx.moveTo(-17, -118); ctx.lineTo(17, -118); }
+  else { ctx.moveTo(-22, -126); ctx.quadraticCurveTo(0, -100, 22, -126); }
+  glowStroke(NEON.mouth, 8, 22);
+  ctx.save(); ctx.translate(0, -297); ctx.rotate(sprout);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(5, -28, 0, -50); glowStroke(NEON.leaf, 9, 22);
+  for (const sd of [-1, 1]) { ctx.save(); ctx.translate(sd * 28, -62); ctx.rotate(sd * 0.5); ctx.beginPath(); ctx.ellipse(0, 0, 32, 16, 0, 0, 7); glowStroke(NEON.leaf, 8, 22); ctx.restore(); }
+  ctx.restore();
+  ctx.restore();
+}
+function art3(t, u, hj) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#05010f'); g.addColorStop(0.55, '#140630'); g.addColorStop(1, '#05010f');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 40; i++) star4(rnd(i + 2) * W, 200 + rnd(i + 60) * 950, 3 + 6 * Math.abs(Math.sin(t * 2 + i)), 0, i % 3 ? '#9ff' : '#f9f', 0.7);
+  const hz = 1140;
+  const hg = ctx.createRadialGradient(BLOB_X, hz, 10, BLOB_X, hz, 700); hg.addColorStop(0, 'rgba(255,79,216,0.45)'); hg.addColorStop(1, 'rgba(255,79,216,0)');
+  ctx.fillStyle = hg; ctx.fillRect(0, hz - 700, W, 1400);
+  // perspective grid floor scrolling towards the viewer
+  ctx.save(); ctx.beginPath(); ctx.rect(0, hz, W, H - hz); ctx.clip();
+  ctx.strokeStyle = '#FF4FD8'; ctx.shadowColor = '#FF4FD8'; ctx.shadowBlur = 16; ctx.lineWidth = 4;
+  for (let i = -12; i <= 12; i++) { ctx.beginPath(); ctx.moveTo(BLOB_X + i * 40, hz); ctx.lineTo(BLOB_X + i * 330, H); ctx.stroke(); }
+  for (let k = 0; k < 14; k++) { const z = ((k + (t * 1.6) % 1) / 14), y = hz + Math.pow(z, 2.2) * (H - hz); ctx.globalAlpha = 0.25 + z * 0.75; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.restore();
+  ctx.save(); ctx.strokeStyle = '#3DF5FF'; ctx.shadowColor = '#3DF5FF'; ctx.shadowBlur = 24; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, hz); ctx.lineTo(W, hz); ctx.stroke(); ctx.restore();
+  const p = jumpPose(u, t, hj), bo = blobOpts(p);
+  // floor glow under the blob, and a ring on landing
+  const fg = ctx.createRadialGradient(BLOB_X, FEET + 20, 10, BLOB_X, FEET + 20, 260); fg.addColorStop(0, `rgba(61,245,255,${0.45 * (1 - p.lift / HJ * 0.7)})`); fg.addColorStop(1, 'rgba(61,245,255,0)');
+  ctx.fillStyle = fg; ctx.beginPath(); ctx.ellipse(BLOB_X, FEET + 20, 260, 60, 0, 0, 7); ctx.fill();
+  const q = since(u, LAND);
+  if (q > 0 && q < 0.7) { const e = eOut(q / 0.7); ctx.save(); ctx.globalAlpha = 1 - q / 0.7; ctx.beginPath(); ctx.ellipse(BLOB_X, FEET + 20, 120 + e * 380, 26 + e * 70, 0, 0, 7); glowStroke('#3DF5FF', 8); ctx.restore(); }
+  // spin trail: a few faded copies
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if (p.air && p.rot > 0.05 && p.rot < Math.PI * 2 - 0.05) for (let k = 2; k >= 1; k--) {
+    const pk = jumpPose(u - k * 0.035, t, hj); ctx.globalAlpha = 0.12 * (3 - k) / 2; neonBlob(blobOpts(pk));
+  }
+  ctx.globalAlpha = 1; neonBlob(bo);
+  ctx.restore();
+  // bloom: a soft blurred copy added on top
+  const spinning = p.air && p.rot > 0.05 && p.rot < Math.PI * 2 - 0.05;   // less bloom mid-spin so the shape stays readable
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = spinning ? 0.15 : 0.35; ctx.filter = 'blur(18px)'; neonBlob(bo); ctx.restore();
+}
+
+/* ---------- style 4: pixel art (drawn at 90 x 160, scaled up 12x with smoothing off) ---------- */
+const PX = 12, PW = W / PX, PH = H / PX;
+const pix = document.createElement('canvas'); pix.width = PW; pix.height = PH;
+const pixCtx = pix.getContext('2d');
+const spr = document.createElement('canvas'); spr.width = PW; spr.height = PH;
+const sprCtx = spr.getContext('2d', { willReadFrequently: true });
+const PAL = ['#2a2140', '#7FE0C3', '#58C4A5', '#C2F5E4', '#5AD06E', '#3FAE58', '#ffffff', '#5a1f3a', '#FF7A93', '#F59BB4', '#FFE27A'].map(hex);
+function quantize(c) {
+  const img = c.getImageData(0, 0, PW, PH), d = img.data, solid = new Uint8Array(PW * PH);
+  for (let i = 0; i < PW * PH; i++) {
+    if (d[i * 4 + 3] < 120) { d[i * 4 + 3] = 0; continue; }
+    solid[i] = 1; let best = 0, bd = 1e9;
+    for (let k = 0; k < PAL.length; k++) { const dr = d[i * 4] - PAL[k][0], dg = d[i * 4 + 1] - PAL[k][1], db = d[i * 4 + 2] - PAL[k][2], dd = dr * dr * 0.9 + dg * dg * 1.2 + db * db * 0.8; if (dd < bd) { bd = dd; best = k; } }
+    d[i * 4] = PAL[best][0]; d[i * 4 + 1] = PAL[best][1]; d[i * 4 + 2] = PAL[best][2]; d[i * 4 + 3] = 255;
+  }
+  // classic 1-pixel ink outline around the sprite
+  for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) {
+    const i = y * PW + x; if (solid[i]) continue;
+    if ((x > 0 && solid[i - 1]) || (x < PW - 1 && solid[i + 1]) || (y > 0 && solid[i - PW]) || (y < PH - 1 && solid[i + PW])) { d[i * 4] = PAL[0][0]; d[i * 4 + 1] = PAL[0][1]; d[i * 4 + 2] = PAL[0][2]; d[i * 4 + 3] = 255; }
+  }
+  c.putImageData(img, 0, 0);
+}
+function art4(t, u, hj) {
+  const P = pixCtx, prev = ctx;
+  P.imageSmoothingEnabled = false;
+  // sky in hard bands
+  ['#3B2C85', '#4A3FA8', '#5C5BC9', '#6E7BE0', '#86A0F0', '#A6C4F7'].forEach((c, i) => { P.fillStyle = c; P.fillRect(0, i * 18 + 10, PW, 18); });
+  P.fillStyle = '#3B2C85'; P.fillRect(0, 0, PW, 12);
+  // twinkling pixel stars
+  for (let i = 0; i < 14; i++) { if (Math.sin(t * 4 + i * 2.1) > -0.2) { P.fillStyle = i % 3 ? '#fff' : '#FFE27A'; P.fillRect(Math.floor(rnd(i + 5) * PW), Math.floor(16 + rnd(i + 40) * 50), 1, 1); } }
+  // pixel moon and clouds
+  P.fillStyle = '#FFE9A8'; [[2, 4], [1, 3], [0, 3], [0, 3], [0, 3], [1, 3], [2, 4]].forEach(([a, w], r) => P.fillRect(72 + a, 22 + r, w, 1));
+  for (let i = 0; i < 3; i++) {
+    const cx = Math.floor(((i * 37 + t * 6) % 120)) - 15, cy = 70 + i * 9;
+    P.fillStyle = '#ffffff'; P.fillRect(cx, cy, 16, 4); P.fillRect(cx + 3, cy - 3, 8, 3); P.fillRect(cx + 9, cy - 2, 5, 2);
+    P.fillStyle = '#C9D6FF'; P.fillRect(cx, cy + 3, 16, 1);
+  }
+  // stepped hills
+  P.fillStyle = '#3E9E6A'; for (let x = 0; x < PW; x++) { const h = Math.round(8 + Math.sin(x / 9) * 4 + Math.sin(x / 4.3) * 1.5); P.fillRect(x, 114 - h, 1, h); }
+  // ground: grass row + brick dirt
+  P.fillStyle = '#5AD06E'; P.fillRect(0, 114, PW, 3);
+  P.fillStyle = '#2a2140'; P.fillRect(0, 117, PW, 1);
+  P.fillStyle = '#B5653A'; P.fillRect(0, 118, PW, PH - 118);
+  P.fillStyle = '#8A4526';
+  for (let y = 118; y < PH; y += 5) { P.fillRect(0, y + 4, PW, 1); for (let x = (y / 5 % 2) * 4; x < PW; x += 8) P.fillRect(x, y, 1, 4); }
+  // the blob: full-size kit drawing into a 90x160 sprite, snapped to whole pixels, then palette + outline
+  const p = jumpPose(u, t, hj), bo = blobOpts(p);
+  P.fillStyle = 'rgba(42,33,64,0.5)'; const sw = Math.round(13 * (1 - p.lift / HJ * 0.5)); P.fillRect(Math.round(BLOB_X / PX) - sw, 114, sw * 2, 2);
+  sprCtx.setTransform(1, 0, 0, 1, 0, 0); sprCtx.clearRect(0, 0, PW, PH);
+  // snap the pose to the pixel grid: quantised position and rotation in 45-degree-ish steps for a sprite feel
+  bo.x = Math.round(bo.x / PX) * PX; bo.y = Math.round(bo.y / PX) * PX; bo.rot = Math.round(bo.rot / (Math.PI / 4)) * (Math.PI / 4);
+  ctx = sprCtx; ctx.setTransform(1 / PX, 0, 0, 1 / PX, 0, 0);
+  drawBlob(Object.assign(bo, { blush: 0.9 }));
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx = prev;
+  quantize(sprCtx);
+  P.drawImage(spr, 0, 0);
+  // pixel dust and sparkles on landing
+  const q = since(u, LAND);
+  if (q > 0 && q < 0.5) { const e = Math.floor(q / 0.5 * 6); P.fillStyle = '#fff'; for (const sd of [-1, 1]) { P.fillRect(Math.round(BLOB_X / PX) + sd * (14 + e * 2), 112 - Math.floor(e / 2), 2, 2); P.fillRect(Math.round(BLOB_X / PX) + sd * (18 + e * 3), 110 - e, 1, 1); } }
+  if (q > 0 && q < 0.9) { P.fillStyle = '#FFE27A'; for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + (i - 1.5) * 0.7, r = 22 + q * 16; const sx2 = Math.round(BLOB_X / PX + Math.cos(a) * r), sy2 = Math.round(95 + Math.sin(a) * r); if (Math.floor(q * 12 + i) % 2 === 0) { P.fillRect(sx2, sy2 - 1, 1, 3); P.fillRect(sx2 - 1, sy2, 3, 1); } } }
+  // jump "pip" trail while airborne
+  if (p.air) { P.fillStyle = 'rgba(255,255,255,0.7)'; for (let k = 1; k < 4; k++) { const pk = jumpPose(u - k * 0.06, t, hj); P.fillRect(Math.round(BLOB_X / PX) - 1, Math.round((FEET - pk.lift) / PX) + k, 2, 1); } }
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(pix, 0, 0, PW, PH, 0, 0, W, H); ctx.restore();
+  // faint scanlines
+  ctx.fillStyle = 'rgba(0,0,0,0.07)'; for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 2);
+}
+
+/* ---------- chrome: number badges, captions ---------- */
+const STYLE = [
+  null,
+  { name: '1 · Flat cartoon', bg: '#FFD23F', fg: INK, art: art1 },
+  { name: '2 · Retro comic', bg: '#FF3B5C', fg: '#fff', art: art2 },
+  { name: '3 · Neon glow', bg: '#170a33', fg: '#7CF9FF', art: art3 },
+  { name: '4 · Pixel art', bg: '#3B2C85', fg: '#FFE27A', art: art4 },
+];
+function numBadge(k, x, y, r, sc = 1, rot = 0) {
+  if (sc <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc);
+  const f = r / 100;
+  if (k === 1) {
+    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0, 10 * f, r, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); fillStroke('#FFD23F', 8 * f);
+  } else if (k === 2) {
+    ctx.restore(); burst(x, y, r * 0.95, rot, sc, '#FFE14D', '#FF3B5C'); ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc);
+  } else if (k === 3) {
+    ctx.fillStyle = 'rgba(10,2,30,0.85)'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.92, 0, 7); glowStroke('#FF4FD8', 9 * f, 30);
+  } else {
+    const s = r * 0.16; ctx.fillStyle = INK;
+    ctx.fillRect(-r + s, -r, 2 * r - 2 * s, 2 * r); ctx.fillRect(-r, -r + s, 2 * r, 2 * r - 2 * s);
+    ctx.fillStyle = '#FFE27A'; ctx.fillRect(-r + s * 2, -r + s, 2 * r - 4 * s, 2 * r - 2 * s); ctx.fillRect(-r + s, -r + s * 2, 2 * r - 2 * s, 2 * r - 4 * s);
+    ctx.fillStyle = '#E0A92E'; ctx.fillRect(-r + s, r - s * 2, 2 * r - 2 * s, s);
+  }
+  setFont(Math.round(130 * f)); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (k === 3) { ctx.shadowColor = '#3DF5FF'; ctx.shadowBlur = 26; ctx.fillStyle = '#3DF5FF'; ctx.fillText('3', 0, 6 * f); ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.fillText('3', 0, 6 * f); }
+  else {
+    ctx.lineJoin = 'round'; ctx.lineWidth = 14 * f; ctx.strokeStyle = INK; ctx.strokeText(String(k), 0, 6 * f);
+    ctx.fillStyle = k === 2 ? '#FF3B5C' : (k === 4 ? '#fff' : '#fff'); ctx.fillText(String(k), 0, 6 * f);
+  }
+  ctx.restore();
+}
+function styleCaption(k, lt) {
+  const S = STYLE[k];
+  const o = { bg: S.bg, fg: S.fg };
+  if (k === 4) Object.assign(o, { radius: 4 });
+  if (k === 2) Object.assign(o, { rot: -0.03 });
+  caption(S.name, lt, 0.08, o);
+  if (k === 3) {                                       // neon tube border round the caption
+    const sc = pop(lt, 0.08, 0.28); setFont(54); const w = ctx.measureText(S.name).width + 68, h = 106;
+    if (sc > 0.01) { ctx.save(); ctx.translate(W / 2, 478); ctx.scale(sc, sc); rr(-w / 2, -h / 2, w, h, 36); glowStroke('#3DF5FF', 6, 26); ctx.restore(); }
+  }
+  pill(`same jump · style ${k} of 4`, W / 2, 305, { size: 34, bg: '#fff', scale: pop(lt, 0.02, 0.25), padX: 26, padY: 14, radius: 40, shadow: 6, lw: 5 });
+}
+
+/* ---------- scenes ---------- */
+function styleScene(k) {
+  return lt => {
+    STYLE[k].art(lt, lt - ACT, HJ);
+    const sc = pop(lt, 0.12, 0.32), wob = Math.sin(lt * 3) * 0.06;
+    numBadge(k, 180, 720, 105, sc * (1 + 0.08 * Math.max(0, 1 - Math.abs(lt - ACT - LAND) / 0.15)), wob);
+    styleCaption(k, lt);
+  };
+}
+// grid tiles: each art scene drawn small, source window x 0-1080, y 538-1500
+const TILES = [[70, 600], [550, 600], [70, 1030], [550, 1030]], TW = 460, TH = 410, TK = TW / W, SRC_Y = 538;
+function grid(lt, uFn, hj) {
+  ctx.fillStyle = '#FFF4D6'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#FFE7A8';
+  for (let i = -4; i < 20; i++) { ctx.save(); ctx.translate(i * 140 + (lt * 30) % 140, 0); ctx.rotate(0.35); ctx.fillRect(0, -200, 60, 2600); ctx.restore(); }
+  TILES.forEach(([x, y], i) => {
+    const k = i + 1;
+    ctx.fillStyle = INK; rr(x, y + 12, TW, TH, 30); ctx.fill();
+    ctx.save(); rr(x, y, TW, TH, 30); ctx.clip();
+    ctx.translate(x, y); ctx.scale(TK, TK); ctx.translate(0, -SRC_Y);
+    STYLE[k].art(lt, uFn(i), hj);
+    ctx.restore();
+    rr(x, y, TW, TH, 30); ctx.lineWidth = 8; ctx.strokeStyle = INK; ctx.stroke();
+  });
+}
+function sHook(lt) {
+  // all four styles idle, each tile doing a little hop in turn (this matches the last scene, so the reel loops)
+  grid(lt, i => -1, HJ);
+  const hop = i => { const a = 0.15 + i * 0.22, p = prog(lt, a, a + 0.3); return 4 * p * (1 - p); };
+  TILES.forEach(([x, y], i) => numBadge(i + 1, x + 52, y + 50, 46, 1 + hop(i) * 0.35, Math.sin(lt * 3 + i) * 0.08));
+  caption('Same jump, four styles.\nWhich is your favourite? 👀', lt, -1);
+  pill('1 · 2 · 3 · 4', W / 2, 305, { size: 34, bg: '#fff', padX: 26, padY: 14, radius: 40, shadow: 6, lw: 5 });
+}
+function sGrid(lt) {
+  const A1 = ACT, A2 = ACT + 2.0;
+  const u = lt < A2 ? lt - A1 : lt - A2;
+  POSE.armStart = lt < A2 ? -0.9 : 1.15; POSE.settle = lt < A2 ? Infinity : 0.5;   // second landing 19.65, idle again by 20.43
+  grid(lt, i => u, 380);
+  POSE.armStart = -0.9; POSE.settle = Infinity;
+  TILES.forEach(([x, y], i) => numBadge(i + 1, x + 52, y + 50, 46, pop(lt, 0.1 + i * 0.08, 0.3) * (1 + 0.1 * Math.abs(Math.sin(lt * 4 + i))), Math.sin(lt * 3 + i) * 0.08));
+  caption('Which style is your favourite?\n1, 2, 3 or 4? 👇', lt, 0.12);
+  const end = prog(lt, 4.6, 4.9);
+  pill('1 · 2 · 3 · 4', W / 2, 305, { size: 34, bg: '#fff', scale: end ? eBack(end) : 0, padX: 26, padY: 14, radius: 40, shadow: 6, lw: 5 });
+}
+
+const SC = [
+  { a: 0, b: T1, f: sHook },
+  { a: T1, b: T2, f: styleScene(1), tr: 'circle', td: 0.3 },
+  { a: T2, b: T3, f: styleScene(2), tr: 'push' },
+  { a: T3, b: T4, f: styleScene(3), tr: 'circle', td: 0.3 },
+  { a: T4, b: TG, f: styleScene(4), tr: 'push' },
+  { a: TG, b: DUR, f: sGrid, tr: 'up', td: 0.3 },
+];
+startReel(SC, DUR);
+</script>
+</body>
+</html>

@@ -4,12 +4,13 @@
 //
 //   node reels/shiva-crescent-moon/audio.js   music + effects + voiceover -> out/audio.wav
 //
-// Scenes: hook 0 | wives 3.1 | rohini 10.8 | curse 15.4 | prayer 21.9 | boon 27.6 | crest 32.5 | cta 39.8 | end 42.9
+// Scenes: hook 0 | wives 4.2 | rohini 13.7 | curse 19.4 | prayer 27.4 | boon 35.0 | crest 40.9 | cta 50.1 | end 54.0
+// (retimed 2026-12-12 for the en-IN-PrabhatNeural voiceover, see voice.js)
 const path = require('path');
-const DUR = 42.9;   // must equal DUR in reel.html (DUR * 44100 is a whole number)
+const DUR = 54.0;   // must equal DUR in reel.html (DUR * 44100 is a whole number)
 const S = require('../../lib/synth')(DUR);
 const { n, tone, noise, chime } = S;
-const A = { hook: 0, wives: 3.1, rohini: 10.8, curse: 15.4, prayer: 21.9, boon: 27.6, crest: 32.5, cta: 39.8 };
+const A = { hook: 0, wives: 4.2, rohini: 13.7, curse: 19.4, prayer: 27.4, boon: 35.0, crest: 40.9, cta: 50.1 };
 
 /* ---- voiceover: each clip starts 0.3 s into its scene ---- */
 const durs = require('./voice')();
@@ -58,48 +59,48 @@ function damaru(t0, dur, v = 0.12) {
 const shimmer = (t, notes, gap = 0.09, v = 0.05) => notes.forEach((s, i) => chime(t + i * gap, n(s), v, (i / (notes.length - 1 || 1) - 0.5) * 0.8));
 const wind = (t, d, v = 0.05) => noise(t, d, { vol: v, decay: 0.25, lp: 0.03, lp1: 0.09, hp: 0.02, a: 0.8 });
 
-/* hook (0 - 3.1): bell + damaru roll at the start, "?" shimmer at 1.0, crescent rising */
+/* hook (0 - 4.2): bell + damaru roll at the start, "?" shimmer at 1.0, crescent rising */
 bell(0.02, n('D5'), 0.12);
 damaru(0.05, 1.0, 0.1);
 shimmer(1.0, ['A5', 'B5', 'D6'], 0.1, 0.04);
 
-/* wives (3.1 - 10.8): scene bell, 27 stars appear 3.6 - 6.3 (one soft tinkle each), "27 nakshatras" 8.0 */
+/* wives (4.2 - 13.7): scene bell, 27 stars appear 5.5 - 8.2 (one soft tinkle each), "27 nakshatras" 10.6 */
 bell(A.wives, n('A4'), 0.07, -0.2);
 const PENTA = ['D6', 'E6', 'F#6', 'A6', 'B6'];
-for (let k = 0; k < 27; k++) chime(A.wives + 0.5 + k * 0.1, n(PENTA[k % 5]) * (k % 10 < 5 ? 1 : 0.5), 0.018, Math.sin(k * 0.7) * 0.6);
-bell(A.wives + 4.9, n('D5'), 0.05, 0.2);
+for (let k = 0; k < 27; k++) chime(A.wives + 1.3 + k * 0.1, n(PENTA[k % 5]) * (k % 10 < 5 ? 1 : 0.5), 0.018, Math.sin(k * 0.7) * 0.6);
+bell(A.wives + 6.4, n('D5'), 0.05, 0.2);
 
-/* rohini (10.8 - 15.4): scene bell, Rohini glows warm at 12.75, the other stars dim from 13.6 */
+/* rohini (13.7 - 19.4): scene bell, Rohini glows warm from 15.9 (pill 16.2), the other stars dim from 17.3 */
 bell(A.rohini, n('D5'), 0.06, 0.2);
-tone(A.rohini + 1.6, 1.8, n('F#5'), { type: 'bell', vol: 0.05, a: 0.4, decay: 1.2, pan: 0.3 });
-shimmer(A.rohini + 1.95, ['D6', 'F#6', 'A6'], 0.1, 0.04);
-shimmer(A.rohini + 2.9, ['A5', 'F#5', 'E5', 'D5'], 0.16, 0.025);
+tone(A.rohini + 2.2, 1.8, n('F#5'), { type: 'bell', vol: 0.05, a: 0.4, decay: 1.2, pan: 0.3 });
+shimmer(A.rohini + 2.5, ['D6', 'F#6', 'A6'], 0.1, 0.04);
+shimmer(A.rohini + 3.6, ['A5', 'F#5', 'E5', 'D5'], 0.16, 0.025);
 
-/* curse (15.4 - 21.9): lower bell, hand raised 17.2, cold wind 17.3 - 21.4, moon wanes 19.7 - 21.6 */
+/* curse (19.4 - 27.4): lower bell, hand raised 21.6, cold wind 21.7 - 26.7, moon wanes 24.9 - 27.0 */
 bell(A.curse, n('A4'), 0.07, -0.2);
-tone(A.curse + 1.8, 1.2, n('D2'), { vol: 0.14, a: 0.005, decay: 2.5 });                         // low drum-like thud
-noise(A.curse + 1.8, 0.12, { vol: 0.08, decay: 30, lp: 0.08 });
-wind(A.curse + 1.9, 4.2, 0.07);
-tone(A.curse + 4.3, 2.0, n('A4'), { f1: n('D4'), type: 'tri', vol: 0.03, a: 0.3, r: 0.6 });       // light fading: slow fall
+tone(A.curse + 2.2, 1.2, n('D2'), { vol: 0.14, a: 0.005, decay: 2.5 });                         // low drum-like thud
+noise(A.curse + 2.2, 0.12, { vol: 0.08, decay: 30, lp: 0.08 });
+wind(A.curse + 2.3, 5.0, 0.07);
+tone(A.curse + 5.5, 2.1, n('A4'), { f1: n('D4'), type: 'tri', vol: 0.03, a: 0.3, r: 0.6 });       // light fading: slow fall
 
-/* prayer (21.9 - 27.6): sea swells, Somnath bell at 25.4 */
+/* prayer (27.4 - 35.0): sea swells, Somnath bell at 32.1 ("Somnath" is spoken at 32.3) */
 bell(A.prayer, n('D5'), 0.06);
-for (let t = A.prayer; t < A.prayer + 5.6; t += 2.6) noise(t, 2.6, { vol: 0.045, decay: 0.9, lp: 0.04, lp1: 0.02, a: 0.9 });
-bell(A.prayer + 3.5, n('G4'), 0.1, -0.25);
+for (let t = A.prayer; t < A.prayer + 7.0; t += 2.6) noise(t, 2.6, { vol: 0.045, decay: 0.9, lp: 0.04, lp1: 0.02, a: 0.9 });
+bell(A.prayer + 4.7, n('G4'), 0.1, -0.25);
 
-/* boon (27.6 - 32.5): wanes 29.6 - 30.9 (falling notes), grows full 30.9 - 32.2 (rising notes), pill 29.8 */
+/* boon (35.0 - 40.9): wanes 37.3 - 38.6 (falling notes), grows full 38.8 - 40.1 (rising notes), pill 37.6 */
 bell(A.boon, n('D5'), 0.06);
-['A6', 'F#6', 'E6', 'D6', 'B5'].forEach((s, i) => chime(A.boon + 2.0 + i * 0.26, n(s), 0.03, -0.4 + i * 0.1));
-['B5', 'D6', 'E6', 'F#6', 'A6', 'D7'].forEach((s, i) => chime(A.boon + 3.3 + i * 0.25, n(s), 0.03, 0.4 - i * 0.1));
+['A6', 'F#6', 'E6', 'D6', 'B5'].forEach((s, i) => chime(A.boon + 2.3 + i * 0.26, n(s), 0.03, -0.4 + i * 0.1));
+['B5', 'D6', 'E6', 'F#6', 'A6', 'D7'].forEach((s, i) => chime(A.boon + 3.8 + i * 0.25, n(s), 0.03, 0.4 - i * 0.1));
 
-/* crest (32.5 - 39.8): the crescent settles at 35.4 (big bell), "Chandrashekhar" 36.9 */
+/* crest (40.9 - 50.1): the crescent settles at 44.4 (big bell), "Chandrashekhar" 46.4 */
 bell(A.crest, n('A4'), 0.06);
-tone(A.crest + 0.4, 2.6, n('A6'), { f1: n('D6'), type: 'bell', vol: 0.012, a: 0.4, r: 0.8, decay: 0.3 });   // soft descent
-bell(A.crest + 2.9, n('D5'), 0.14);
-shimmer(A.crest + 2.95, ['D6', 'F#6', 'A6', 'D7'], 0.08, 0.035);
-bell(A.crest + 4.4, n('A5'), 0.06, 0.25);
+tone(A.crest + 0.4, 3.2, n('A6'), { f1: n('D6'), type: 'bell', vol: 0.012, a: 0.4, r: 0.8, decay: 0.3 });   // soft descent
+bell(A.crest + 3.5, n('D5'), 0.14);
+shimmer(A.crest + 3.55, ['D6', 'F#6', 'A6', 'D7'], 0.08, 0.035);
+bell(A.crest + 5.5, n('A5'), 0.06, 0.25);
 
-/* cta (39.8 - 42.9): soft bell, gentle shimmer; drone continues and fades in the last 0.3 s (loops into the hook bell) */
+/* cta (50.1 - 54.0): soft bell, gentle shimmer; drone continues and fades in the last 0.3 s (loops into the hook bell) */
 bell(A.cta, n('D5'), 0.07);
 shimmer(A.cta + 0.5, ['A5', 'D6', 'F#6'], 0.12, 0.03);
 
