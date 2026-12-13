@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Meal prep Sunday: expectation vs reality</title>
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; height: 100vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/font-fallback.js"></script>
+<script src="../../lib/kit.js"></script>
+<script>
+'use strict';
+// "Meal prep Sunday: expectation vs reality" (20.5 s, no voiceover: synthesized music + sound effects, loops back into the hook).
+// Render: node reels/meal-prep-sunday/audio.js && node render.js reels/meal-prep-sunday
+// Scene times are listed in SC at the bottom; audio.js copies them.
+
+const DUR = 20.5;
+const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+const DAYC = ['#FF8FB1', '#FFB07A', '#FFD23F', '#8ADBA6', '#7FD1FF', '#B9A2FF', '#FF7A93'];
+
+/* ---------- text helpers ---------- */
+function badge(kind, scale = 1) {
+  if (kind === 'exp') pill('EXPECTATION ✨', W / 2, 335, { size: 40, bg: '#FFD23F', scale, padX: 32, padY: 18, radius: 44, shadow: 7, lw: 6 });
+  else pill('REALITY 💀', W / 2, 335, { size: 40, bg: '#FF4D5E', fg: '#fff', scale, padX: 32, padY: 18, radius: 44, shadow: 7, lw: 6 });
+}
+// Tear-off calendar tag: makes the timeline clear (SUN / MON / WED ...)
+function dayTag(day, sub, lt, x = 170, y = 790, col = '#FF4D5E') {
+  const sc = pop(lt, 0.12, 0.3); if (sc <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-0.07 + Math.sin(lt * 3) * 0.015); ctx.scale(sc, sc);
+  ctx.fillStyle = INK; rr(-80, -78 + 9, 160, 156, 22); ctx.fill();
+  rr(-80, -78, 160, 156, 22); fillStroke('#fff', 6);
+  ctx.save(); rr(-80, -78, 160, 156, 22); ctx.clip(); ctx.fillStyle = col; ctx.fillRect(-80, -78, 160, 44); ctx.restore();
+  rr(-80, -78, 160, 156, 22); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.fillStyle = INK; ctx.fillRect(-80, -36, 160, 5);
+  for (const sx of [-40, 40]) { rr(sx - 7, -94, 14, 34, 7); fillStroke('#c9cfe0', 5); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = INK;
+  setFont(62); ctx.fillText(day, 0, 14);
+  setFont(26); ctx.fillStyle = '#6b6488'; ctx.fillText(sub, 0, 58);
+  ctx.restore();
+}
+
+/* ---------- set: kitchen ---------- */
+const KIT = {
+  bright: { w1: '#FFD9B8', w2: '#FFF3DE', tile: '#FFFFFF', tile2: '#BFEFE0', top: '#F4C27A', cab: '#7FCFB4', cab2: '#9FE0C8', fl: '#E7A277', fr: '#F4F8FF', fr2: '#DCE6F7', win: '#8FD3FF' },
+  night:  { w1: '#262247', w2: '#3a3566', tile: '#4a4678', tile2: '#3f3b6c', top: '#7d6a8e', cab: '#3e5f73', cab2: '#4d7186', fl: '#231f3e', fr: '#c9cfe6', fr2: '#a9b1d0', win: '#10133a' },
+  dull:   { w1: '#50546a', w2: '#6a6e86', tile: '#8a8ea6', tile2: '#7b7f97', top: '#9a8f88', cab: '#5f7a80', cab2: '#6f8a90', fl: '#3b3e50', fr: '#c8ccd9', fr2: '#aab0c3', win: '#7f93bd' },
+};
+const CT = 1230, FL = 1520;            // counter top, floor line
+function kitchen(mode, lt, o = {}) {
+  const P = KIT[mode];
+  const g = ctx.createLinearGradient(0, 0, 0, FL); g.addColorStop(0, P.w1); g.addColorStop(1, P.w2);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, FL);
+  ctx.fillStyle = 'rgba(255,255,255,0.05)'; for (let x = 0; x < W; x += 120) ctx.fillRect(x, 0, 60, FL);
+  // window (left, above the counter)
+  if (o.window !== false) {
+    const wx = 400, wy = 730, ww = 240, wh = 210;
+    rr(wx - 14, wy - 14, ww + 28, wh + 28, 18); fillStroke('#fff', 7);
+    ctx.save(); rr(wx, wy, ww, wh, 8); ctx.clip();
+    if (mode === 'bright') {
+      const sg = ctx.createLinearGradient(0, wy, 0, wy + wh); sg.addColorStop(0, '#8FD3FF'); sg.addColorStop(1, '#E6F7FF'); ctx.fillStyle = sg; ctx.fillRect(wx, wy, ww, wh);
+      ctx.fillStyle = 'rgba(255,255,255,0.9)'; const cx = wx + ((lt * 30) % 380) - 60;
+      ctx.beginPath(); ctx.arc(cx, wy + 90, 26, 0, 7); ctx.arc(cx + 32, wy + 78, 32, 0, 7); ctx.arc(cx + 66, wy + 92, 24, 0, 7); ctx.fill();
+      ctx.fillStyle = '#FFD23F'; ctx.beginPath(); ctx.arc(wx + ww - 50, wy + 50, 30, 0, 7); ctx.fill();
+    } else if (mode === 'night') {
+      ctx.fillStyle = P.win; ctx.fillRect(wx, wy, ww, wh);
+      for (let i = 0; i < 8; i++) star4(wx + rnd(i + 2) * ww, wy + rnd(i + 21) * wh, 6 + rnd(i + 41) * 7, 0, '#fff', 0.4 + 0.6 * Math.abs(Math.sin(lt * 2.2 + i * 1.7)));
+      ctx.fillStyle = '#FFE9A8'; ctx.beginPath(); ctx.arc(wx + 170, wy + 70, 36, 0, 7); ctx.fill();
+      ctx.fillStyle = P.win; ctx.beginPath(); ctx.arc(wx + 154, wy + 61, 32, 0, 7); ctx.fill();
+    } else { ctx.fillStyle = P.win; ctx.fillRect(wx, wy, ww, wh); }
+    ctx.restore();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh); ctx.stroke();
+    rr(wx, wy, ww, wh, 8); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+  }
+  // tiles behind the counter
+  const tx1 = o.fridge === false ? W : 690;
+  ctx.fillStyle = P.tile; ctx.fillRect(0, 1000, tx1, CT - 1000);
+  for (let r = 0; r < 4; r++) for (let c = 0; c * 70 < tx1; c++) if ((r + c) % 2 === 0) { ctx.fillStyle = P.tile2; ctx.fillRect(c * 70, 1000 + r * 58, 70, 58); }
+  ctx.strokeStyle = 'rgba(42,33,64,0.25)'; ctx.lineWidth = 3;
+  for (let x = 0; x < tx1; x += 70) { ctx.beginPath(); ctx.moveTo(x, 1000); ctx.lineTo(x, CT); ctx.stroke(); }
+  for (let y = 1000; y < CT; y += 58) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(tx1, y); ctx.stroke(); }
+  ctx.fillStyle = INK; ctx.fillRect(0, 997, tx1, 5);
+  // floor
+  ctx.fillStyle = P.fl; ctx.fillRect(0, FL, W, H - FL);
+  ctx.fillStyle = INK; ctx.fillRect(0, FL - 3, W, 6);
+}
+function counterFront(mode, x0 = -20, x1 = 690) {
+  const P = KIT[mode];
+  rr(x0, CT + 30, x1 - x0, FL - CT - 30, 0); fillStroke(P.cab, 7);
+  const n = Math.max(1, Math.round((x1 - x0) / 230));
+  for (let i = 0; i < n; i++) {
+    const dx = x0 + 18 + i * (x1 - x0) / n, dw = (x1 - x0) / n - 36;
+    rr(dx, CT + 56, dw, FL - CT - 86, 14); fillStroke(P.cab2, 6);
+    rr(dx + dw / 2 - 30, CT + 78, 60, 14, 7); fillStroke('#fff', 5);
+  }
+  rr(x0 - 10, CT, x1 - x0 + 20, 34, 10); fillStroke(P.top, 7);
+}
+
+/* ---------- props ---------- */
+// meal-prep container: x,y = bottom centre. o: day index, fill 0..1 (food left), lid, mould 0..1, lt
+function box(x, y, w, h, o = {}) {
+  const d = o.day ?? 0, col = DAYC[d], lt = o.lt || 0;
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(42,33,64,0.25)'; rr(-w / 2 + 4, -h + 8, w, h, 12); ctx.fill();
+  rr(-w / 2, -h, w, h, 12); fillStroke('#F2FBFF', Math.max(4, w * 0.05));
+  const f = o.fill ?? 1;
+  if (f > 0.02) {
+    ctx.save(); rr(-w / 2 + 6, -h + 6, w - 12, h - 12, 8); ctx.clip();
+    const top = -6 - (h - 18) * f;
+    ctx.fillStyle = '#FFF2C8'; ctx.fillRect(-w / 2, top, w / 2, h);          // rice
+    ctx.fillStyle = '#9BDB7A'; ctx.fillRect(0, top, w / 2, h);               // greens
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = ['#FF8A3D', '#FF4D5E', '#5AD06E', '#FFD23F'][i % 4];
+      ctx.beginPath(); ctx.arc(-w / 2 + 10 + rnd(i + d * 7) * (w - 20), top + 8 + rnd(i + 13 + d) * Math.max(4, (h - 18) * f - 12), w * 0.07, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+  } else {   // crumbs
+    ctx.fillStyle = '#E8D9A8'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(-w / 3 + i * w / 5, -12, 3.5, 0, 7); ctx.fill(); }
+  }
+  if (o.lid !== false) {
+    rr(-w / 2 - 5, -h - 4, w + 10, h * 0.26, 10); fillStroke(col, Math.max(4, w * 0.05));
+    ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    setFont(Math.round(h * 0.2)); ctx.fillText(DAYS[d], 0, -h - 4 + h * 0.135);
+  }
+  if (o.label !== false && o.lid === false) {  // label sticker on the front when the lid is off
+    rr(-w * 0.32, -h * 0.62, w * 0.64, h * 0.3, 8); fillStroke('#fff', 4);
+    ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; setFont(Math.round(h * 0.2)); ctx.fillText(DAYS[d], 0, -h * 0.47);
+  }
+  const m = o.mould || 0;
+  if (m > 0.01) {   // cute fuzzy mould puffs on top of the lid, with tiny faces
+    const puffs = [[-0.3, 0.9], [0.05, 1.15], [0.32, 0.85], [-0.08, 0.7]];
+    puffs.forEach(([px, ps], i) => {
+      const k = clamp(m * 1.6 - i * 0.18), r = w * 0.27 * ps * eBack(k);
+      if (r < 1) return;
+      const cx = px * w, cy = -h - 4 - r * 0.55 + Math.sin(lt * 4 + i) * 2;
+      ctx.beginPath();
+      for (let a = 0; a < 12; a++) { const ang = a / 12 * Math.PI * 2, rr2 = r * (1 + 0.14 * Math.sin(a * 3 + i)); ctx.lineTo(cx + Math.cos(ang) * rr2, cy + Math.sin(ang) * rr2 * 0.85); }
+      ctx.closePath(); fillStroke(i % 2 ? '#B6EE8E' : '#9BE37A', 4);
+      if (i === 1 || i === 0) {   // faces on the two biggest puffs
+        const blink = Math.sin(lt * 3 + i * 2) > 0.95;
+        ctx.fillStyle = INK;
+        if (blink) { ctx.fillRect(cx - r * 0.35, cy - r * 0.12, r * 0.22, 3); ctx.fillRect(cx + r * 0.13, cy - r * 0.12, r * 0.22, 3); }
+        else { ctx.beginPath(); ctx.arc(cx - r * 0.25, cy - r * 0.1, r * 0.11, 0, 7); ctx.arc(cx + r * 0.25, cy - r * 0.1, r * 0.11, 0, 7); ctx.fill(); }
+        ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy + r * 0.08, r * 0.18, 0.2, Math.PI - 0.2); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,120,160,0.6)'; ctx.beginPath(); ctx.arc(cx - r * 0.45, cy + r * 0.1, r * 0.1, 0, 7); ctx.arc(cx + r * 0.45, cy + r * 0.1, r * 0.1, 0, 7); ctx.fill();
+      }
+    });
+  }
+  ctx.restore();
+}
+// Fridge at x 690..990, y 660..1500. open: door angle 0 (shut) .. 1 (wide open, hinge on the right).
+const FX = 690, FW = 300, FY = 660, FH = 840, FMID = 870;
+const SLOTS = [[750, 1040], [838, 1040], [926, 1040], [794, 1200], [882, 1200], [794, 1360], [882, 1360]];   // bottom centres of the 7 boxes
+function fridge(mode, open, lt, inside) {
+  const P = KIT[mode];
+  ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(FX + FW / 2, FY + FH + 14, FW * 0.6, 22, 0, 0, 7); ctx.fill();
+  rr(FX, FY, FW, FH, 26); fillStroke(P.fr, 8);
+  // freezer door
+  rr(FX + 10, FY + 10, FW - 20, FMID - FY - 18, 18); fillStroke(P.fr, 6);
+  rr(FX + 30, FY + 120, 16, 70, 8); fillStroke('#7FE0C3', 5);
+  // main compartment
+  const ix = FX + 14, iy = FMID + 6, iw = FW - 28, ih = FY + FH - FMID - 22;
+  if (open > 0.01) {
+    ctx.save(); rr(ix, iy, iw, ih, 12); ctx.clip();
+    ctx.fillStyle = mode === 'bright' ? '#EEF9FF' : '#DDEBFF'; ctx.fillRect(ix, iy, iw, ih);
+    const lg = ctx.createRadialGradient(FX + FW / 2, iy + 20, 10, FX + FW / 2, iy + 20, 380); lg.addColorStop(0, 'rgba(255,255,230,0.9)'); lg.addColorStop(1, 'rgba(255,255,230,0)');
+    ctx.fillStyle = lg; ctx.fillRect(ix, iy, iw, ih);
+    for (const sy of [1040, 1200, 1360]) { ctx.fillStyle = 'rgba(160,200,230,0.7)'; ctx.fillRect(ix, sy, iw, 10); ctx.fillStyle = INK; ctx.fillRect(ix, sy + 10, iw, 3); }
+    rr(ix + 14, 1380, iw - 28, 90, 10); fillStroke('rgba(200,235,255,0.8)', 4);   // crisper drawer
+    if (inside) inside();
+    ctx.restore();
+    rr(ix, iy, iw, ih, 12); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+  }
+  // main door, hinged on the right edge: shows its outside while < 90 degrees, its inside beyond that
+  const th = open * 2.0, c = Math.cos(th), dw = FW * Math.abs(c), sk = Math.sin(th) * 34;
+  if (dw > 3) {
+    const xa = c >= 0 ? FX + FW - dw : FX + FW, xb = c >= 0 ? FX + FW : FX + FW + dw;
+    const yTopA = c >= 0 ? FMID - sk : FMID, yTopB = c >= 0 ? FMID : FMID - sk, yBotA = c >= 0 ? FY + FH + sk : FY + FH, yBotB = c >= 0 ? FY + FH : FY + FH + sk;
+    ctx.beginPath(); ctx.moveTo(xa, yTopA); ctx.lineTo(xb, yTopB); ctx.lineTo(xb, yBotB); ctx.lineTo(xa, yBotA); ctx.closePath();
+    fillStroke(c >= 0 ? P.fr : P.fr2, 7);
+    if (c >= 0) { const hx = xa + 22 * Math.abs(c); limb(hx, yTopA + 70, hx, yTopA + 210, 14, '#7FE0C3'); }
+    else { for (const yy of [0.3, 0.55, 0.8]) { const y = FMID + (FY + FH - FMID) * yy; ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(xa + 6, y); ctx.lineTo(xb - 6, y + sk * yy * 0.4); ctx.stroke(); } }
+  } else { ctx.strokeStyle = INK; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(FX + FW, FMID); ctx.lineTo(FX + FW, FY + FH); ctx.stroke(); }
+  if (open <= 0.01) {
+    // fridge magnets on the closed door
+    ctx.fillStyle = '#FFD23F'; ctx.beginPath(); ctx.arc(FX + 220, FMID + 90, 18, 0, 7); fillStroke('#FFD23F', 5);
+    ctx.save(); ctx.translate(FX + 170, FMID + 190); ctx.rotate(0.06); rr(-60, -40, 120, 80, 6); fillStroke('#fff', 5);
+    ctx.fillStyle = '#FF7A93'; for (let i = 0; i < 3; i++) ctx.fillRect(-44, -22 + i * 18, 70 - i * 14, 7); ctx.restore();
+  }
+}
+function slotBoxes(lt, opt) {   // the boxes still in the fridge
+  SLOTS.forEach(([x, y], i) => { if (opt.has.has(i)) box(x, y, 80, 62, { day: i, lt, mould: opt.mould ? opt.mould(i) : 0 }); });
+}
+function apron(x, y, s, sx = 1, sy = 1, rot = 0, col = '#FF6F7F') {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s * sx, s * sy);
+  ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-150, -86); ctx.lineTo(150, -86); ctx.stroke();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-148, -86); ctx.lineTo(148, -86); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-92, -84); ctx.lineTo(92, -84); ctx.quadraticCurveTo(112, -40, 104, -6); ctx.quadraticCurveTo(0, 14, -104, -6); ctx.quadraticCurveTo(-112, -40, -92, -84); ctx.closePath();
+  fillStroke(col, 6);
+  ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc(-80 + (i % 5) * 40 + (i > 4 ? 20 : 0), -64 + Math.floor(i / 5) * 34, 6, 0, 7); ctx.fill(); }
+  ctx.restore();
+  rr(-34, -46, 68, 34, 8); fillStroke('#FFD23F', 5);
+  ctx.restore();
+}
+const hand = (x, y, s, a, side) => [x + side * (134 + Math.cos(a) * 72) * s, y + (-150 - Math.sin(a) * 72) * s];
+function spoon(x, y, rot, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  rr(-8, -20, 16, 120, 8); fillStroke('#D9A066', 5);
+  ctx.beginPath(); ctx.ellipse(0, -48, 26, 36, 0, 0, 7); fillStroke('#D9A066', 6);
+  ctx.restore();
+}
+function knife(x, y, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  rr(-10, -6, 20, 70, 8); fillStroke('#FF6F7F', 5);
+  ctx.beginPath(); ctx.moveTo(-14, -4); ctx.lineTo(14, -4); ctx.lineTo(14, -110); ctx.quadraticCurveTo(-14, -100, -14, -60); ctx.closePath(); fillStroke('#E6ECF5', 5);
+  ctx.restore();
+}
+/* ---------- veg for the chopping montage ---------- */
+const VEG = [
+  { c: '#FF8A3D', name: 'carrot' }, { c: '#FF4D5E', name: 'tomato' }, { c: '#5AD06E', name: 'cucumber' }, { c: '#FFD23F', name: 'pepper' },
+];
+function vegWhole(k, x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  if (k === 0) { ctx.beginPath(); ctx.moveTo(-90, -18); ctx.quadraticCurveTo(40, -26, 90, 0); ctx.quadraticCurveTo(40, 26, -90, 18); ctx.closePath(); fillStroke('#FF8A3D', 6);
+    for (const a of [-0.5, 0, 0.5]) { ctx.save(); ctx.translate(-96, 0); ctx.rotate(Math.PI + a); ctx.beginPath(); ctx.ellipse(26, 0, 26, 9, 0, 0, 7); fillStroke('#5AD06E', 5); ctx.restore(); } }
+  else if (k === 1) { ctx.beginPath(); ctx.arc(0, 0, 52, 0, 7); fillStroke('#FF4D5E', 6); ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, r = i % 2 ? 8 : 22; ctx.lineTo(Math.cos(a) * r, -46 + Math.sin(a) * r * 0.5); } ctx.closePath(); fillStroke('#5AD06E', 4); }
+  else if (k === 2) { rr(-96, -26, 192, 52, 26); fillStroke('#5AD06E', 6); ctx.fillStyle = '#8CE68F'; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(-60 + i * 30, -6 + (i % 2) * 10, 4, 0, 7); ctx.fill(); } }
+  else { ctx.beginPath(); ctx.moveTo(0, -50); ctx.bezierCurveTo(60, -54, 64, 40, 20, 50); ctx.quadraticCurveTo(0, 40, -20, 50); ctx.bezierCurveTo(-64, 40, -60, -54, 0, -50); fillStroke('#FFD23F', 6); rr(-8, -70, 16, 24, 6); fillStroke('#5AD06E', 4); }
+  ctx.restore();
+}
+function slice(k, x, y, r, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  const c = VEG[k].c;
+  ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.8, 0, 0, 7); fillStroke(c, 4);
+  ctx.beginPath(); ctx.ellipse(0, 0, r * 0.55, r * 0.42, 0, 0, 7); ctx.fillStyle = k === 2 ? '#C9F5B8' : 'rgba(255,255,255,0.45)'; ctx.fill();
+  ctx.restore();
+}
+
+/* ---------- scenes ---------- */
+function sparkles(cx, cy, lt, t0, n = 10, R = 180) {
+  for (let i = 0; i < n; i++) {
+    const a = i * Math.PI * 2 / n + 0.3, p = prog(lt, t0, t0 + 0.7), tw = Math.abs(Math.sin(lt * 5 + i * 2));
+    star4(cx + Math.cos(a) * (R * 0.6 + p * R * 0.7), cy + Math.sin(a) * (R * 0.5 + p * R * 0.6), (lt > t0 ? 1 : 0) * (14 + 20 * tw) * (1 - p * 0.3), lt * 1.5 + i, i % 2 ? '#fff' : '#FFD23F');
+  }
+}
+// Hook and ending share the bright kitchen so the reel loops.
+function sHook(lt) {
+  kitchen('bright', lt);
+  counterFront('bright');
+  fridge('bright', 0, lt);
+  const hop = Math.abs(Math.sin(lt * 7)) * 26 * (lt > 0.35 ? 1 : 0), land = Math.max(0, 1 - Math.abs(Math.sin(lt * 7)) * 6) * (lt > 0.35 ? 1 : 0);
+  const bx = 380, by = 1440 - hop, s = 1.02, aR = 1.1 + Math.sin(lt * 14) * 0.15;
+  shadowBlob(bx, 1462, 150 - hop, 0.2);
+  drawBlob({ x: bx, y: by, s, sy: 1 - land * 0.08 + Math.sin(lt * 5) * 0.012, sx: 1 + land * 0.06, eyes: 'sparkle', mouth: 'open', armL: -0.5, armR: aR, sprout: Math.sin(lt * 9) * 0.25 });
+  apron(bx, by, s, 1 + land * 0.06, 1 - land * 0.08);
+  const [hx, hy] = hand(bx, by, s, aR, 1); spoon(hx, hy - 10, 0.35 + Math.sin(lt * 14) * 0.15, 1.1);
+  sparkles(hx, hy - 60, lt, 0.4, 6, 120);
+  caption('Meal prep Sunday:\nexpectation vs reality 🥗', lt, -0.28, { size: 58 });
+  // the plan: seven day chips pop in one by one (HOOK_CHIP times are copied in audio.js)
+  DAYS.forEach((d, i) => pill(d, 150 + i * 130, 655 + Math.sin(lt * 6 + i) * 4, { size: 34, bg: DAYC[i], scale: pop(lt, HOOK_CHIP(i), 0.25), padX: 16, padY: 12, radius: 20, shadow: 6, lw: 5, rot: (i % 2 ? 1 : -1) * 0.05 }));
+  pill('7 days. 7 boxes. 💪', 790, 800, { size: 46, bg: '#FFD23F', rot: 0.06, scale: pop(lt, 1.2, 0.3), padX: 26, padY: 18 });
+}
+const HOOK_CHIP = i => 0.45 + i * 0.09;
+function sExpCard(lt) {
+  ctx.fillStyle = '#FFC61A'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(W / 2, 900); ctx.rotate(lt * 0.5); ctx.fillStyle = '#FFD84D';
+  for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 1500, i * Math.PI / 6, i * Math.PI / 6 + Math.PI / 12); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  for (let i = 0; i < 14; i++) star4(80 + rnd(i + 3) * 920, 420 + rnd(i + 30) * 1000, (18 + rnd(i + 9) * 30) * Math.abs(Math.sin(lt * 5 + i * 1.3)), lt + i, '#fff');
+  bigText('EXPECTATION', W / 2, 870, { size: 150, fitW: 930, scale: pop(lt, 0.05, 0.3), rot: -0.06, fill: '#fff', lw: 26, shadow: 16 });
+  pill('the perfect Sunday prep', W / 2, 1040, { size: 52, scale: pop(lt, 0.22, 0.28), rot: 0.03 });
+  emoji('🥕', 180, 700, 110 * pop(lt, 0.2, 0.3), -0.3);
+  emoji('🥦', 890, 1200, 120 * pop(lt, 0.28, 0.3), 0.2);
+}
+const CHOPS = [0.2, 0.33, 0.46, 0.65, 0.78, 0.91, 1.1, 1.23, 1.36, 1.55, 1.68, 1.81];   // 3 chops per vegetable
+function sChop(lt) {
+  kitchen('bright', lt, { fridge: false });
+  // bowl filling on the right
+  const bx = 560, by = 1250, s = 0.95;
+  const k = Math.min(3, Math.floor(clamp(lt - 0.12, 0, 9) / 0.45));
+  // chopping hand phase
+  let up = 1; for (const c of CHOPS) { if (lt >= c - 0.1 && lt < c) up = Math.min(up, 1 - eIn(prog(lt, c - 0.1, c))); else if (lt >= c && lt < c + 0.06) up = 0; }
+  if (lt < CHOPS[0] - 0.1) up = 1;
+  const aR = lerp(-0.25, 0.35, up), aL = 0.05;
+  drawBlob({ x: bx, y: by, s, eyes: 'happy', lookX: -8, lookY: 8, mouth: Math.sin(lt * 20) > 0 ? 'open' : 'smile', armL: aL, armR: aR, arms: false, sprout: Math.sin(lt * 12) * 0.2, sy: 1 + Math.sin(lt * 20) * 0.015 });
+  counterFront('bright', -20, W + 20);
+  // chopping board
+  rr(250, CT - 22, 470, 28, 12); fillStroke('#E8B272', 6);
+  ctx.beginPath(); ctx.arc(690, CT - 8, 8, 0, 7); ctx.fillStyle = INK; ctx.fill();
+  // bowl
+  ctx.beginPath(); ctx.moveTo(760, CT - 90); ctx.quadraticCurveTo(760, CT + 4, 880, CT + 4); ctx.quadraticCurveTo(1000, CT + 4, 1000, CT - 90); ctx.closePath(); fillStroke('#7FD1FF', 6);
+  ctx.save(); ctx.beginPath(); ctx.ellipse(880, CT - 90, 120, 22, 0, 0, 7); ctx.clip(); ctx.fillStyle = '#EAF7FF'; ctx.fillRect(760, CT - 120, 240, 60);
+  for (let i = 0; i < k * 6; i++) slice(Math.floor(i / 6), 790 + rnd(i + 3) * 180, CT - 92 + rnd(i + 8) * 14, 16, rnd(i) * 6);
+  ctx.restore();
+  ctx.beginPath(); ctx.ellipse(880, CT - 90, 120, 22, 0, 0, 7); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+  // current vegetable on the board, getting sliced
+  if (k < 4) {
+    const t0 = 0.12 + k * 0.45, cuts = CHOPS.slice(k * 3, k * 3 + 3).filter(c => lt >= c).length;
+    const enter = eBack(prog(lt, t0 - 0.05, t0 + 0.1));
+    if (cuts < 3) vegWhole(k, 450, CT - 60, 0.9 * enter);
+    for (let j = 0; j < cuts * 2; j++) slice(k, 360 + j * 34, CT - 34 - (j % 2) * 8, 22, j * 0.6);
+    // slices hop to the bowl at the end of each vegetable
+  }
+  for (let v = 0; v < Math.min(k, 4); v++) {
+    const t0 = 0.12 + (v + 1) * 0.45 - 0.05, p = prog(lt, t0, t0 + 0.28);
+    if (p > 0 && p < 1) for (let j = 0; j < 5; j++) { const x = lerp(360 + j * 34, 820 + j * 25, p), y = lerp(CT - 40, CT - 100, p) - Math.sin(p * Math.PI) * 180; slice(v, x, y, 20, p * 8 + j); }
+  }
+  // knife hand over the board
+  const hx = 500, hy = CT - 70 - up * 90, shx = bx - 127 * s, shy = by - 142 * s;
+  limb(shx, shy, hx, hy, 38, '#7FE0C3', (shx + hx) / 2 - 30, Math.min(shy, hy) - 20);
+  knife(hx - 4, hy + 6, -0.1 - up * 0.25);
+  ctx.beginPath(); ctx.arc(hx, hy, 24, 0, 7); fillStroke('#7FE0C3', 7);
+  limb(bx + 127 * s, shy, bx + 200, CT - 40, 38, '#7FE0C3'); ctx.beginPath(); ctx.arc(bx + 200, CT - 40, 24, 0, 7); fillStroke('#7FE0C3', 7);
+  // chop bursts
+  CHOPS.forEach((c, i) => { const d = lt - c; if (d >= 0 && d < 0.12) { ctx.save(); ctx.translate(470, CT - 70); ctx.globalAlpha = 1 - d / 0.12; ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.lineCap = 'round'; for (let a = 0; a < 5; a++) { const an = -Math.PI / 2 + (a - 2) * 0.45; ctx.beginPath(); ctx.moveTo(Math.cos(an) * 60, Math.sin(an) * 60); ctx.lineTo(Math.cos(an) * (90 + d * 300), Math.sin(an) * (90 + d * 300)); ctx.stroke(); } ctx.restore(); } });
+  pill('CHOP CHOP!', 820, 860, { size: 54, bg: '#FFD23F', rot: 0.08 + Math.sin(lt * 10) * 0.03, scale: pop(lt, 0.25, 0.25), padX: 28, padY: 18 });
+  badge('exp');
+  dayTag('SUN', '10:00 AM', lt, 170, 790, '#FFB020');
+  caption('Chop all the colourful veggies 🥕', lt, 0.08);
+}
+const BOX_T = i => 0.25 + i * 0.2;
+function sBoxes(lt) {
+  kitchen('bright', lt, { fridge: false });
+  const bx = 540, by = 1180, s = 0.85;
+  const scoop = (lt * 5) % 1, aR = 0.4 + Math.sin(scoop * Math.PI * 2) * 0.35;
+  drawBlob({ x: bx, y: by, s, eyes: lt > 1.75 ? 'sparkle' : 'happy', mouth: 'open', armL: 0.2, armR: aR, sprout: Math.sin(lt * 8) * 0.2 });
+  apron(bx, by, s);
+  const [hx, hy] = hand(bx, by, s, aR, 1); spoon(hx, hy, 0.6 + Math.sin(scoop * Math.PI * 2) * 0.4, 0.9);
+  counterFront('bright', -20, W + 20);
+  for (let i = 0; i < 7; i++) {
+    const x = 160 + i * 127, p = pop(lt, BOX_T(i), 0.25);
+    if (p <= 0.01) { ctx.save(); ctx.globalAlpha = 0.35; rr(x - 56, CT - 86, 112, 86, 12); ctx.lineWidth = 4; ctx.setLineDash([10, 8]); ctx.strokeStyle = INK; ctx.stroke(); ctx.restore(); continue; }
+    ctx.save(); ctx.translate(x, CT); ctx.scale(p, p);
+    const lidOn = lt > BOX_T(i) + 0.12;
+    box(0, 0, 112, 90, { day: i, lid: lidOn, lt });
+    if (!lidOn) { const lp = prog(lt, BOX_T(i), BOX_T(i) + 0.12); ctx.save(); ctx.translate(0, -90 - 70 * (1 - lp)); rr(-61, -4, 122, 24, 10); fillStroke(DAYC[i], 5); ctx.restore(); }
+    ctx.restore();
+    if (lt > BOX_T(i) + 0.12 && lt < BOX_T(i) + 0.5) star4(x + 50, CT - 110, 18 * Math.sin(prog(lt, BOX_T(i) + 0.12, BOX_T(i) + 0.5) * Math.PI), lt * 3, '#FFD23F');
+  }
+  if (lt > 1.75) pill('7/7 READY ✅', W / 2, 850, { size: 60, bg: '#8CFFB5', rot: -0.05, scale: lerp(2, 1, eOut(prog(lt, 1.75, 1.9))), padX: 34, padY: 22 });
+  badge('exp');
+  dayTag('SUN', '12:00 PM', lt, 170, 790, '#FFB020');
+  caption('7 neat boxes: MON to SUN 📦', lt, 0.08);
+}
+const FILL_T = i => 0.12 + i * 0.13;
+function sFridge(lt, o = {}) {
+  kitchen('bright', lt);
+  counterFront('bright');
+  const open = 1;
+  fridge('bright', open, lt, () => {
+    SLOTS.forEach(([x, y], i) => {
+      const t0 = FILL_T(i), p = prog(lt, t0, t0 + 0.28); if (p <= 0) return;
+      const sx = 470, sy = 1190, e = eOut(p);
+      const xx = lerp(sx, x, e), yy = lerp(sy, y, e) - Math.sin(p * Math.PI) * 120;
+      box(xx, yy, 80, 62, { day: i, lt });
+    });
+  });
+  // boxes in flight are clipped by the fridge, so draw the part outside it too
+  SLOTS.forEach(([x, y], i) => { const t0 = FILL_T(i), p = prog(lt, t0, t0 + 0.28); if (p <= 0 || p >= 0.6) return; const e = eOut(p); box(lerp(470, x, e), lerp(1190, y, e) - Math.sin(p * Math.PI) * 120, 80, 62, { day: i, lt }); });
+  const done = lt > 1.1, bx = 330, by = 1440, s = 0.98;
+  const jump = done ? 4 * prog(lt, 1.1, 1.45) * (1 - prog(lt, 1.1, 1.45)) * 80 : 0;
+  shadowBlob(bx, 1462, 145 - jump * 0.4, 0.2);
+  const aR = done ? 1.15 + Math.sin(lt * 16) * 0.2 : 0.3 + Math.sin(lt * 18) * 0.3, aL = done ? 1.15 - Math.sin(lt * 16) * 0.2 : -0.6;
+  drawBlob({ x: bx, y: by - jump, s, eyes: done ? 'happy' : 'open', lookX: done ? 0 : 10, mouth: 'open', armL: aL, armR: aR, sprout: Math.sin(lt * 10) * 0.25 });
+  apron(bx, by - jump, s);
+  if (lt > 1.1) { sparkles(840, 1150, lt, 1.1, 12, 260); }
+  if (!o.noText) {
+    badge('exp');
+    dayTag('SUN', '1:00 PM', lt, 170, 790, '#FFB020');
+    caption('Stacked in the fridge. Perfect. ✨', lt, 0.08);
+  }
+}
+function sRealCard(lt) {
+  if (lt < 0.2) {
+    const save = ctx; ctx = offCtx; ctx.setTransform(1, 0, 0, 1, 0, 0); sFridge(1.6); ctx = save;
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    const fr = Math.floor(lt * 30);
+    ctx.save(); ctx.filter = 'grayscale(1) contrast(1.15)';
+    ctx.translate(W / 2 + (rnd(fr + 1) - 0.5) * 40, H / 2 + (rnd(fr + 11) - 0.5) * 40); ctx.scale(1.06, 1.06); ctx.drawImage(off, -W / 2, -H / 2);
+    ctx.restore();
+    for (let i = 0; i < 7; i++) {
+      const y = rnd(fr * 9 + i) * H, h = 30 + rnd(fr * 5 + i) * 110, dx = (rnd(fr * 3 + i) - 0.5) * 220;
+      ctx.drawImage(cv, 0, y, W, h, dx, y, W, h);
+      ctx.fillStyle = i % 2 ? 'rgba(255,40,80,0.25)' : 'rgba(0,255,255,0.2)'; ctx.fillRect(0, y, W, h * 0.3);
+    }
+    return;
+  }
+  const t = lt - 0.2, sh = Math.max(0, 1 - t / 0.35), fr = Math.floor(lt * 30);
+  ctx.fillStyle = '#17141f'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate((rnd(fr) - 0.5) * 50 * sh, (rnd(fr + 7) - 0.5) * 50 * sh);
+  ctx.strokeStyle = 'rgba(255,77,94,0.10)'; ctx.lineWidth = 60;
+  for (let i = -6; i < 16; i++) { ctx.beginPath(); ctx.moveTo(i * 170 + t * 60, -100); ctx.lineTo(i * 170 - 700 + t * 60, H + 100); ctx.stroke(); }
+  bigText('REALITY', W / 2, 880, { size: 230, fitW: 900, scale: lerp(3.2, 1, eOut(prog(t, 0, 0.12))), rot: 0.05, fill: '#FF4D5E', stroke: '#fff', lw: 26, shadow: 16 });
+  pill('the actual week', W / 2, 1065, { size: 52, scale: pop(t, 0.16, 0.25), rot: -0.03, bg: '#fff' });
+  emoji('💀', 880, 1230, 140 * pop(t, 0.22, 0.25), 0.2);
+  emoji('🍕', 200, 640, 120 * pop(t, 0.28, 0.25), -0.25);
+  ctx.restore();
+  if (t < 0.07) { ctx.fillStyle = `rgba(255,255,255,${1 - t / 0.07})`; ctx.fillRect(0, 0, W, H); }
+}
+const EAT = [0.75, 1.35, 1.9];   // the three boxes are emptied
+function sMonday(lt) {
+  kitchen('night', lt);
+  counterFront('night');
+  fridge('night', 1, lt, () => slotBoxes(lt, { has: new Set([3, 4, 5, 6]) }));
+  const glow = ctx.createRadialGradient(840, 1100, 50, 840, 1100, 700); glow.addColorStop(0, 'rgba(255,250,210,0.35)'); glow.addColorStop(1, 'rgba(255,250,210,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 500, W, 1100);
+  const bx = 330, by = 1450, s = 1.0;
+  const chew = Math.sin(lt * 24) > 0;
+  const aL = 0.55 + Math.sin(lt * 12) * 0.35;
+  drawBlob({ x: bx, y: by, s, eyes: lt > 2.0 ? 'happy' : 'open', lookX: 8, mouth: chew ? 'open' : 'o', armL: aL, armR: 0.25, sprout: Math.sin(lt * 6) * 0.2, blush: 0.75, sy: 1 + Math.sin(lt * 24) * 0.02 });
+  apron(bx, by, s, 1, 1, 0, '#c75b6a');
+  const [lx, ly] = hand(bx, by, s, aL, -1); spoon(lx, ly, -0.7 - Math.sin(lt * 12) * 0.3, 0.9);
+  // stack of three boxes held in the right hand
+  const [rx, ry] = hand(bx, by, s, 0.25, 1);
+  for (let i = 0; i < 3; i++) {
+    const f = 1 - prog(lt, EAT[2 - i] - 0.45, EAT[2 - i]);
+    box(rx + 50, ry + 46 - i * 84, 124, 78, { day: i, lid: false, fill: f, lt });
+  }
+  ctx.beginPath(); ctx.arc(rx + 2, ry + 10, 24, 0, 7); fillStroke('#7FE0C3', 7);
+  // munch bursts
+  EAT.forEach((e, i) => { const d = lt - e; if (d >= 0 && d < 0.4) pill(['NOM', 'NOM NOM', 'NOM NOM NOM'][i], 190 + i * 40, 1040 - i * 55, { size: 40, bg: '#fff', rot: -0.1 + i * 0.08, scale: eBack(prog(d, 0, 0.15)) * (1 - prog(d, 0.3, 0.4)), padX: 20, padY: 12 }); });
+  for (let i = 0; i < 6; i++) { const p = (lt * 2.3 + i / 6) % 1; ctx.fillStyle = ['#FFF2C8', '#9BDB7A', '#FF8A3D'][i % 3]; ctx.globalAlpha = 1 - p; ctx.beginPath(); ctx.arc(bx + 40 + Math.sin(i * 2) * 60 * p, by - 330 + 120 * p * p - 60 * p, 7, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  const eaten = EAT.filter(e => lt >= e).length;
+  if (eaten) pill(`${eaten}/3 boxes gone`, 800, 760, { size: 46, bg: '#FF4D5E', fg: '#fff', rot: 0.06, scale: 0.8 + 0.2 * eBack(prog(lt - EAT[eaten - 1], 0, 0.18)), padX: 26, padY: 16 });
+  vignette(0.35);
+  badge('real');
+  dayTag('MON', '11:30 PM', lt, 170, 790, '#FF4D5E');
+  caption('Monday night: 3 boxes. At once. 😋', lt, 0.08);
+}
+const MOULD = i => 0.25 + (i - 3) * 0.15;
+function sWed(lt) {
+  kitchen('dull', lt);
+  counterFront('dull');
+  const close = eInOut(prog(lt, 1.5, 2.65));
+  const open = 1 - close;
+  fridge('dull', open, lt, () => slotBoxes(lt, { has: new Set([3, 4, 5, 6]), mould: i => prog(lt, MOULD(i), MOULD(i) + 0.6) }));
+  const bx = 330, by = 1450, s = 1.0;
+  const shock = lt > 0.55 && lt < 1.4;
+  // arm reaching for the door edge while it closes
+  const th = open * 2.0, c = Math.cos(th), edge = c >= 0 ? FX + FW - FW * c : FX + FW + FW * -c;
+  const reach = lt > 1.35 && c > 0 && edge < 950;
+  drawBlob({ x: bx, y: by, s, eyes: shock ? 'wide' : (lt > 1.4 ? 'tired' : 'open'), lookX: 10, mouth: shock ? 'o' : (lt > 1.4 ? 'wavy' : 'flat'), armL: -0.9, armR: -0.7, arms: true, sprout: lerp(0.2, 1.0, prog(lt, 0.5, 1.2)) + Math.sin(lt * 3) * 0.05, blush: 0.25, sy: 1 - (shock ? 0 : 0) });
+  apron(bx, by, s, 1, 1, 0, '#9a6670');
+  if (reach) { const sxp = bx + 134 * s, syp = by - 150 * s; limb(sxp, syp, edge - 12, 1080, 40, '#7FE0C3', (sxp + edge) / 2, 1020); ctx.beginPath(); ctx.arc(edge - 12, 1080, 26, 0, 7); fillStroke('#7FE0C3', 7); }
+  if (shock) bigText('!', bx + 170, by - 420, { size: 140, fill: '#FF4D5E', stroke: '#fff', lw: 18, scale: pop(lt, 0.55, 0.18), rot: 0.15 });
+  if (lt > 2.65) { const d = lt - 2.65; ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.globalAlpha = Math.max(0, 1 - d / 0.25); for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(FX - 20, 1000 + k * 120); ctx.lineTo(FX - 60 - d * 200, 990 + k * 120); ctx.stroke(); } ctx.globalAlpha = 1; }
+  if (lt > 1.6) pill('*closes fridge slowly*', 520, 650, { size: 40, bg: '#fff', rot: -0.03, scale: pop(lt, 1.6, 0.25), padX: 24, padY: 14 });
+  vignette(0.3);
+  badge('real');
+  dayTag('WED', '7:00 PM', lt, 170, 790, '#FF4D5E');
+  caption('Wednesday: the boxes\ngrew fuzzy little friends 🦠', lt, 0.08);
+}
+function pizzaArt(x, y, r) {
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); fillStroke('#F2B65A', 5);
+  ctx.beginPath(); ctx.arc(x, y, r * 0.8, 0, 7); ctx.fillStyle = '#FF6B4A'; ctx.fill();
+  ctx.fillStyle = '#FFE08A'; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(x + Math.cos(i * 1.3) * r * 0.45, y + Math.sin(i * 1.3) * r * 0.45, r * 0.16, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#5AD06E'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x + Math.cos(i * 1.7 + 0.5) * r * 0.3, y + Math.sin(i * 1.7 + 0.5) * r * 0.3, r * 0.07, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(42,33,64,0.5)'; ctx.lineWidth = 3; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(x + Math.cos(i * Math.PI / 3) * r, y + Math.sin(i * Math.PI / 3) * r); ctx.lineTo(x - Math.cos(i * Math.PI / 3) * r, y - Math.sin(i * Math.PI / 3) * r); ctx.stroke(); }
+}
+function sTakeout(lt) {
+  kitchen('dull', lt);
+  counterFront('dull');
+  fridge('dull', 0, lt);
+  const bx = 330, by = 1450, s = 1.0;
+  const placed = lt > 1.0, ding = lt > 1.75;
+  drawBlob({ x: bx, y: by, s, eyes: ding ? 'sparkle' : (placed ? 'happy' : 'tired'), lookX: placed ? 0 : 10, lookY: -4, mouth: ding ? 'open' : (placed ? 'smile' : 'flat'), armL: ding ? 1.1 + Math.sin(lt * 16) * 0.2 : -0.9, armR: 0.5, sprout: lerp(1.0, 0, eOut(prog(lt, 1.0, 1.4))) + Math.sin(lt * 4) * 0.08 });
+  apron(bx, by, s, 1, 1, 0, '#9a6670');
+  // small phone in hand
+  const [hx, hy] = hand(bx, by, s, 0.5, 1);
+  ctx.save(); ctx.translate(hx + 6, hy - 30); ctx.rotate(0.2); rr(-26, -46, 52, 92, 10); fillStroke('#22203a', 5); ctx.fillStyle = '#F4F7FF'; rr(-19, -38, 38, 74, 6); ctx.fill(); ctx.restore();
+  ctx.beginPath(); ctx.arc(hx, hy, 24, 0, 7); fillStroke('#7FE0C3', 7);
+  // big phone sticker
+  const ps = pop(lt, 0.1, 0.3);
+  ctx.save(); ctx.translate(770, 980); ctx.rotate(0.06); ctx.scale(ps, ps);
+  ctx.fillStyle = INK; rr(-150, -250 + 12, 300, 500, 40); ctx.fill();
+  rr(-150, -250, 300, 500, 40); fillStroke('#22203a', 8);
+  rr(-130, -226, 260, 452, 24); fillStroke('#FFF6E8', 0);
+  ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; setFont(34); ctx.fillText('Hungry?', 0, -180);
+  pizzaArt(0, -50, 82 + Math.sin(lt * 6) * 3);
+  const press = lt > 0.85 && lt < 1.0 ? 0.92 : 1;
+  ctx.save(); ctx.translate(0, 120); ctx.scale(press, press);
+  rr(-100, -38, 200, 76, 38); fillStroke(placed ? '#8CFFB5' : '#FF4D5E', 6);
+  ctx.fillStyle = placed ? INK : '#fff'; setFont(34); ctx.fillText(placed ? 'ORDERED ✓' : 'ORDER', 0, 2);
+  ctx.restore();
+  if (placed) { ctx.fillStyle = '#6b6488'; setFont(24); ctx.fillText('arriving in 20 min', 0, 190); }
+  ctx.restore();
+  // finger tap
+  if (lt > 0.6 && lt < 1.15) { const p = prog(lt, 0.6, 0.88); ctx.beginPath(); ctx.arc(lerp(900, 780, p), lerp(1260, 1110, p), 26, 0, 7); fillStroke('#7FE0C3', 7); }
+  if (lt > 0.88 && lt < 1.2) { const d = lt - 0.88; ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.globalAlpha = 1 - d / 0.32; ctx.beginPath(); ctx.arc(775, 1105, 30 + d * 200, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+  if (ding) pill('DING DONG! 🔔', 330, 960, { size: 50, bg: '#FFD23F', rot: -0.08 + Math.sin(lt * 20) * 0.03, scale: pop(lt, 1.75, 0.22), padX: 26, padY: 16 });
+  vignette(0.25);
+  badge('real');
+  dayTag('WED', '7:05 PM', lt, 170, 790, '#FF4D5E');
+  caption('Plan B: order takeout 📱', lt, 0.08);
+}
+function sEnd(lt) {
+  kitchen('bright', lt);
+  counterFront('bright');
+  fridge('bright', 1, lt, () => slotBoxes(lt, { has: new Set([3, 4, 5, 6]), mould: () => 1 }));
+  const hop = Math.abs(Math.sin(lt * 6)) * 22, land = Math.max(0, 1 - Math.abs(Math.sin(lt * 6)) * 6);
+  const bx = 300, by = 1440 - hop, s = 1.0, aL = 1.1 + Math.sin(lt * 12) * 0.25, aR = 0.75;
+  shadowBlob(bx, 1462, 150 - hop, 0.2);
+  drawBlob({ x: bx, y: by, s, sy: 1 - land * 0.08, sx: 1 + land * 0.06, eyes: 'happy', mouth: 'open', armL: aL, armR: aR, sprout: Math.sin(lt * 9) * 0.25, blush: 0.8 });
+  apron(bx, by, s, 1 + land * 0.06, 1 - land * 0.08);
+  // closed pizza box balanced on the raised right hand, steaming
+  const [hx, hy] = hand(bx, by, s, aR, 1), cx = hx + 50, y0 = hy - 44, wob = Math.sin(lt * 6 + 1) * 0.04;
+  ctx.beginPath(); ctx.arc(hx, hy, 24, 0, 7); fillStroke('#7FE0C3', 7);   // palm under the box
+  ctx.save(); ctx.translate(cx, y0 + 40); ctx.rotate(wob); ctx.translate(0, -40);
+  ctx.beginPath(); ctx.moveTo(-140, 0); ctx.lineTo(140, 0); ctx.lineTo(112, -54); ctx.lineTo(-112, -54); ctx.closePath(); fillStroke('#F2CE96', 7);   // lid (top face)
+  ctx.beginPath(); ctx.ellipse(0, -27, 62, 17, 0, 0, 7); ctx.lineWidth = 6; ctx.strokeStyle = '#E0503A'; ctx.stroke();                        // printed pizza circle
+  ctx.fillStyle = '#E0503A'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.ellipse(-26 + k * 26, -27 + (k % 2) * 6 - 3, 8, 4, 0, 0, 7); ctx.fill(); }
+  rr(-140, 0, 280, 40, 6); fillStroke('#DDAE6C', 7);                                                                                          // front edge
+  ctx.fillStyle = INK; setFont(28); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('PIZZA', 30, 22);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  for (let k = 0; k < 3; k++) { ctx.beginPath(); for (let j = 0; j < 9; j++) { const yy = y0 - 70 - j * 13, xx = cx - 60 + k * 60 + Math.sin(j * 0.7 - lt * 6 + k) * 9; j ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); }
+  sparkles(cx, y0 - 60, lt, 0.2, 8, 190);
+  pill('4 fuzzy boxes 🦠', 840, 790, { size: 40, bg: '#B6EE8E', rot: 0.07, scale: pop(lt, 0.6, 0.25), padX: 22, padY: 14 });
+  // tag and caption pop only after the 0.35 s cross-fade, so the previous scene's text never doubles up with them
+  dayTag('SUN', 'again...', lt - 0.28, 170, 815, '#FFB020');
+  caption('Result: 0 boxes left to eat,\n1 very happy pizza night 🍕', lt, 0.36);
+  pill('Tag your meal-prep buddy 😂', 430, 655, { size: 42, bg: '#FFD23F', scale: pop(lt, 1.0, 0.3) * (1 + Math.sin(lt * 7) * 0.02), rot: Math.sin(lt * 4) * 0.02, padX: 30, padY: 20, maxW: 900 });
+}
+
+/* ---------- timeline (audio.js copies these times) ---------- */
+const SC = [
+  { a: 0,    b: 2.4,  f: sHook },
+  { a: 2.4,  b: 3.2,  f: sExpCard, tr: 'circle', td: 0.25 },
+  { a: 3.2,  b: 5.4,  f: sChop, tr: 'up', td: 0.25 },
+  { a: 5.4,  b: 7.5,  f: sBoxes, tr: 'push' },
+  { a: 7.5,  b: 9.1,  f: sFridge, tr: 'push' },
+  { a: 9.1,  b: 10.3, f: sRealCard },                               // hard cut: record-scratch glitch, REALITY slam at 9.3
+  { a: 10.3, b: 12.6, f: sMonday },
+  { a: 12.6, b: 15.5, f: sWed, tr: 'push' },
+  { a: 15.5, b: 17.9, f: sTakeout, tr: 'push' },
+  { a: 17.9, b: DUR,  f: sEnd, tr: 'fade', td: 0.35 },
+];
+startReel(SC, DUR);
+</script>
+</body>
+</html>

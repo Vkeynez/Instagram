@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Why do we do thoppukaranam before Vinayagar?</title>
+<style>
+  html, body { margin: 0; background: #111; }
+  canvas { display: block; height: 100vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="../../lib/font-fallback.js"></script>
+<script src="../../lib/font-tamil.js"></script>
+<script src="../../lib/kit.js"></script>
+<script>
+'use strict';
+// Reel: "Why do we do thoppukaranam before Vinayagar?" (temple traditions series, narrated by en-IN-PrabhatNeural).
+// Reverent devotional explainer. NO deity is ever drawn as a face or figure: Vinayagar is shown only through his
+// roadside shrine glow, modaks, his mouse (Mooshika), durva grass, lamps and bells; Vishnu only through the conch and
+// the discus (chakra). The devotee is a faceless robed silhouette. No comedy mascot.
+// The discus story is a FOLK legend with no scriptural citation: the "folk legend" / "in this telling" wording stays.
+// Murugan appears only in the call to action (a small Vel badge), never in the legend scenes.
+//
+// TAMIL COPY: every on-screen string is in CAPS below, and every scene time comes from out/vo/durs.json
+// (scene = 0.3 s lead + trimmed clip + 0.5 s tail, rounded to 0.1 s; the last scene adds a 0.6 s hold for the loop).
+// Caption cue times are fractions of each clip, so a copied folder only swaps CAPS + voice and re-renders.
+// audio.js computes the same timeline from the same file.
+// Render with: node render.js reels/vinayagar-thoppukaranam
+
+/* ---------- all on-screen text (swap these for the Tamil version) ---------- */
+// caps: [text, cue] where cue = fraction of the voice clip at which the caption appears (0 = when speech starts).
+const CAPS = {
+  folk: 'FOLK LEGEND',
+  hook:    { caps: [['Why hold your ears and do\nsit-ups before Vinayagar?', 0]] },
+  name:    { caps: [['This humble act is called', 0], ['Especially common\nin Tamil Nadu', 0.59]],
+             gold: 'Thoppukaranam', goldAt: 0.28, tamil: 'தோப்புக்கரணம்', tamilAt: 0.36 },
+  legend:  { caps: [['One popular folk legend...', 0], ["Little Vinayagar playfully\ntook Vishnu's discus", 0.27], ['Some tellings say\nhe swallowed it', 0.72]] },
+  trick:   { caps: [['In this telling, Vishnu...', 0], ['crossed his arms\nand held his ears', 0.23], ['...and did sit-ups to\nmake the child laugh', 0.67]],
+             steps: [['Arms crossed', 0.32], ['Ears held', 0.47], ['Sit-ups', 0.67]] },
+  laugh:   { caps: [['Vinayagar burst\nout laughing', 0], ['...and the discus came\nback to Vishnu', 0.39]] },
+  tap:     { caps: [['Devotees also gently knock\nthe sides of the forehead', 0], ['A sign of humility', 0.77]],
+             gold: 'Kuttu', goldAt: 0.70, tamil: 'குட்டு', tamilAt: 0.70 },
+  meaning: { caps: [['For many, it means...', 0], ['Setting aside our pride', 0.2], ['before the remover\nof obstacles', 0.48], ['and coming to him\nlike a child', 0.78]] },
+  cta:     { caps: [], gold: 'Follow for more\ntemple traditions', goldAt: 0,
+             badges: [['Vinayagar', 0.4], ['Murugan', 0.55], ['Shiva', 0.75]] },
+};
+
+/* ---------- timeline from the voice clips ---------- */
+const ORDER = ['hook', 'name', 'legend', 'trick', 'laugh', 'tap', 'meaning', 'cta'];
+const LEAD = 0.3, TAIL = 0.5, END_HOLD = 0.6;
+const DURS_FALLBACK = { hook: 4.76, name: 5.65, legend: 8.32, trick: 7.02, laugh: 4.44, tap: 8.42, meaning: 8.02, cta: 6.42 };
+function loadDurs() {
+  try { const x = new XMLHttpRequest(); x.open('GET', 'out/vo/durs.json', false); x.send(); if (x.responseText) return JSON.parse(x.responseText); }
+  catch (e) { /* opened without file access: use the fallback copy */ }
+  return DURS_FALLBACK;
+}
+const VD = loadDurs();
+const SCN = {};
+let tenths = 0;
+for (const id of ORDER) {
+  const len10 = Math.round((LEAD + VD[id] + TAIL + (id === 'cta' ? END_HOLD : 0)) * 10);
+  SCN[id] = { a: tenths / 10, len: len10 / 10, d: VD[id] };
+  tenths += len10;
+}
+const DUR = tenths / 10;
+const cue = (id, f) => LEAD + f * SCN[id].d;   // local scene time of a fraction of the clip
+
+/* ---------- palette ---------- */
+const N1 = '#141033', N2 = '#2b1f5c', GOLD = '#F5C542', SAFF = '#FF9933', DIYA = '#FFB347', VERM = '#E34234', ASH = '#F4EFE6';
+const ASH_D = '#DDD3C3', STONE = '#4d4480', STONE_HI = '#6a5fa8', STONE_D = '#3a3266', FLOORC = '#1d1744';
+const SIL = '#3b2f78', SIL_HI = '#4b3e96', ARM = '#4a3d94', HAIR = '#251d50', LEAF = ['#1e4d3b', '#245a45', '#173d30', '#2a6048'];
+const MODAK = '#F3E3C3', MOUSE = '#8d86a8', MOUSE_D = '#6f6890', BANANA = '#3f8f4f';
+
+/* ---------- atmosphere (from the nandi / crescent reels) ---------- */
+function rgba(c, a) { const [r, g, b] = hex(c); return `rgba(${r},${g},${b},${a})`; }
+function sky(T) {   // dusk: night indigo above, a low saffron glow at the horizon (ground line y = 1240)
+  const g = ctx.createLinearGradient(0, 0, 0, 1240);
+  g.addColorStop(0, N1); g.addColorStop(0.55, N2); g.addColorStop(0.82, '#45286a'); g.addColorStop(1, '#a4573f');
+  ctx.fillStyle = g; ctx.fillRect(-60, -60, W + 120, H + 120);
+  for (let i = 0; i < 40; i++) {
+    const x = ((rnd(i + 1) * 1200 + T * 3 * (0.4 + rnd(i + 9))) % 1200) - 60, y = 60 + rnd(i + 3) * 700;
+    const tw = (0.25 + 0.6 * Math.abs(Math.sin(T * 0.7 + i * 2.13))) * clamp(1.2 - y / 800);
+    if (i % 5 === 0) star4(x, y, 6 + rnd(i + 5) * 6, 0, '#fff', tw * 0.8);
+    else { ctx.fillStyle = `rgba(255,255,255,${tw * 0.7})`; ctx.beginPath(); ctx.arc(x, y, 1.4 + rnd(i + 5) * 1.8, 0, 7); ctx.fill(); }
+  }
+}
+function ground(y = 1240) {
+  const g = ctx.createLinearGradient(0, y, 0, H); g.addColorStop(0, '#2a2160'); g.addColorStop(1, FLOORC);
+  ctx.fillStyle = g; ctx.fillRect(-60, y, W + 120, H - y + 60);
+  ctx.fillStyle = INK; ctx.fillRect(-60, y - 3, W + 120, 6);
+}
+function glow(x, y, r, c, a) {
+  if (a <= 0) return;
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, rgba(c, a)); g.addColorStop(0.45, rgba(c, a * 0.38)); g.addColorStop(1, rgba(c, 0));
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore();
+}
+function embers(T, n = 22, a = 1) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) {
+    const sp = 22 + rnd(i + 50) * 30, span = 1300, y = 1560 - ((T * sp + rnd(i + 51) * span) % span);
+    const x = rnd(i + 60) * 1000 + 40 + Math.sin(T * 0.6 + i * 1.7) * 28, r = 2.2 + rnd(i + 61) * 3;
+    const al = a * clamp((y - 260) / 300) * (0.45 + 0.4 * Math.sin(T * 2.1 + i));
+    if (al <= 0) continue;
+    ctx.fillStyle = rgba(DIYA, al * 0.18); ctx.beginPath(); ctx.arc(x, y, r * 3.2, 0, 7); ctx.fill();
+    ctx.fillStyle = rgba(i % 3 ? DIYA : GOLD, al); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+function rays(x, y, len, n, rot, a, spread = Math.PI * 2, dir = 0) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(x, y, 0, x, y, len); g.addColorStop(0, rgba(GOLD, a)); g.addColorStop(1, rgba(GOLD, 0));
+  ctx.fillStyle = g;
+  for (let i = 0; i < n; i++) {
+    const c = dir - spread / 2 + spread * (i + 0.5) / n + rot, w = 0.05 + 0.03 * Math.sin(i * 2.7);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, len, c - w, c + w); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+function diya(x, y, s, T, seed, steady = 0) {
+  const k = 1 - steady * 0.8;
+  const fl = 1 + (0.09 * Math.sin(T * 13 + seed) + 0.06 * Math.sin(T * 21.3 + seed * 3)) * k, sw = Math.sin(T * 7 + seed * 2) * 0.07 * k;
+  glow(x, y - 40 * s, 170 * s, DIYA, 0.5 * (0.9 + 0.1 * fl));
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.beginPath(); ctx.moveTo(-58, -14); ctx.quadraticCurveTo(-50, 26, 0, 26); ctx.quadraticCurveTo(50, 26, 66, -14); ctx.lineTo(82, -22);
+  ctx.quadraticCurveTo(40, -6, 0, -8); ctx.quadraticCurveTo(-40, -8, -58, -14); ctx.closePath(); fillStroke(SAFF, 6);
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-46, 4); ctx.quadraticCurveTo(0, 16, 50, 2); ctx.stroke();
+  ctx.save(); ctx.translate(58, -22); ctx.rotate(sw); ctx.scale(1, fl);
+  const g = ctx.createLinearGradient(0, 0, 0, -78); g.addColorStop(0, '#fff6dc'); g.addColorStop(0.35, GOLD); g.addColorStop(1, DIYA);
+  ctx.beginPath(); ctx.moveTo(0, 2); ctx.bezierCurveTo(-22, -10, -16, -44, 0, -78); ctx.bezierCurveTo(16, -44, 22, -10, 0, 2); ctx.fillStyle = g; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0, -2); ctx.bezierCurveTo(-9, -10, -6, -26, 0, -40); ctx.bezierCurveTo(6, -26, 9, -10, 0, -2); ctx.fillStyle = '#fffaf0'; ctx.fill();
+  ctx.restore();
+  ctx.restore();
+}
+
+/* ---------- symbols of Vinayagar (no face, trunk or murti, ever) ---------- */
+function modak(x, y, s) {   // steamed rice-flour sweet with pleats; x, y = bottom centre
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -66); ctx.bezierCurveTo(14, -48, 40, -30, 38, -10); ctx.quadraticCurveTo(34, 2, 0, 2); ctx.quadraticCurveTo(-34, 2, -38, -10);
+  ctx.bezierCurveTo(-40, -30, -14, -48, 0, -66); ctx.closePath(); fillStroke(MODAK, 5);
+  ctx.strokeStyle = rgba('#b89a6a', 0.9); ctx.lineWidth = 3;
+  for (const k of [-24, -10, 10, 24]) { ctx.beginPath(); ctx.moveTo(0, -60); ctx.quadraticCurveTo(k * 0.9, -30, k, -2); ctx.stroke(); }
+  ctx.fillStyle = rgba('#ffffff', 0.5); ctx.beginPath(); ctx.ellipse(-16, -26, 6, 12, 0.3, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function bananaLeaf(x, y, w) {
+  ctx.save(); ctx.translate(x, y); ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.quadraticCurveTo(0, -20, w / 2, -4); ctx.quadraticCurveTo(0, 16, -w / 2, 0); ctx.closePath(); fillStroke(BANANA, 5);
+  ctx.strokeStyle = '#7cc48a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-w / 2 + 10, 0); ctx.quadraticCurveTo(0, -4, w / 2 - 10, -3); ctx.stroke();
+  ctx.restore();
+}
+function durva(x, y, s, T) {   // bundle of durva (arugampul) grass blades tied with a red thread
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    const a = -0.55 + i * 0.14 + Math.sin(T * 1.4 + i) * 0.03, L = 70 + (i % 3) * 14;
+    ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(Math.sin(a) * L * 0.4, -L * 0.6, Math.sin(a) * L, -Math.cos(a) * L); ctx.stroke();
+    ctx.strokeStyle = i % 2 ? '#6fcf6a' : '#4fae55'; ctx.lineWidth = 4; ctx.stroke();
+  }
+  rr(-11, -22, 22, 10, 4); fillStroke(VERM, 3);
+  ctx.restore();
+}
+function mouse(x, y, s, T) {   // Mooshika, sitting calmly on the step, facing left toward the shrine
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const br = Math.sin(T * 2.2) * 1.5;
+  ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(40, -10); ctx.bezierCurveTo(90, -4, 96, -40, 70, -52); ctx.stroke();
+  ctx.strokeStyle = MOUSE_D; ctx.lineWidth = 4; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-34, -2); ctx.bezierCurveTo(-40, -40, -10, -62 - br, 22, -56 - br); ctx.bezierCurveTo(56, -48, 56, -2, 34, 0); ctx.closePath(); fillStroke(MOUSE, 5);
+  ctx.beginPath(); ctx.moveTo(-20, -40); ctx.quadraticCurveTo(-60, -40, -66, -26); ctx.quadraticCurveTo(-46, -12, -16, -16); ctx.closePath(); fillStroke(MOUSE, 5);
+  ctx.beginPath(); ctx.arc(-14, -50, 13, 0, 7); fillStroke('#c9b8d8', 4);
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(-40, -32, 3.5, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(-66, -26, 4, 0, 7); ctx.fillStyle = '#e8a0b0'; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-12, -2, 12, 5, 0, 0, 7); fillStroke(MOUSE_D, 3);
+  ctx.restore();
+}
+function bell(x, y, s, swing) {   // small brass bell hanging from (x, y)
+  ctx.save(); ctx.translate(x, y); ctx.rotate(swing); ctx.scale(s, s); ctx.lineJoin = 'round';
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 20); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-8, 20); ctx.quadraticCurveTo(-20, 28, -22, 52); ctx.lineTo(22, 52); ctx.quadraticCurveTo(20, 28, 8, 20); ctx.closePath(); fillStroke(GOLD, 4);
+  ctx.beginPath(); ctx.arc(0, 57, 6, 0, 7); fillStroke(DIYA, 3);
+  ctx.restore();
+}
+function peepalLeaf(x, y, r, rot, col) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(r / 30, r / 30);
+  ctx.beginPath(); ctx.moveTo(0, -30); ctx.bezierCurveTo(-18, -44, -38, -20, -24, 2); ctx.quadraticCurveTo(-12, 18, 0, 40);
+  ctx.quadraticCurveTo(12, 18, 24, 2); ctx.bezierCurveTo(38, -20, 18, -44, 0, -30); ctx.closePath();
+  ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.restore();
+}
+// Peepal (arasamaram) tree with sacred threads round the trunk. Local coords: x, y = foot of the trunk.
+function peepal(x, y, s, T) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(-60, 0); ctx.bezierCurveTo(-40, -200, -50, -380, -10, -560); ctx.lineTo(40, -560); ctx.bezierCurveTo(30, -380, 50, -200, 70, 0); ctx.closePath(); fillStroke('#3a2a52', 7);
+  for (const [bx, by, ex, ey] of [[0, -480, 260, -640], [10, -420, -170, -600], [20, -540, 120, -720]]) limb(bx, by, ex, ey, 22, '#3a2a52', (bx + ex) / 2, by - 40);
+  for (const [yy, c] of [[-150, VERM], [-136, GOLD], [-122, VERM]]) { ctx.strokeStyle = c; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-50, yy); ctx.quadraticCurveTo(5, yy + 14, 64, yy); ctx.stroke(); }
+  for (let i = 0; i < 110; i++) {
+    const a = rnd(i + 200) * Math.PI * 2, rr2 = Math.sqrt(rnd(i + 300));
+    const lx = 40 + Math.cos(a) * rr2 * 420, ly = -630 + Math.sin(a) * rr2 * 150;
+    peepalLeaf(lx, ly, 26 + rnd(i + 400) * 10, Math.PI + 0.6 * (rnd(i + 500) - 0.5) + Math.sin(T * 1.3 + i) * 0.12, LEAF[i % 4]);
+  }
+  ctx.restore();
+}
+// Small roadside Vinayagar shrine. Local coords: (0, 0) = ground under the shrine's centre; doorway centre = (0, -190).
+// The sanctum shows only light and a lamp: no murti is drawn.
+function shrine(T, o = {}) {
+  const { light = 1, burst = 0, swing = 0 } = o;
+  ctx.lineJoin = 'round';
+  glow(0, -190, 380, GOLD, 0.22 * light + 0.35 * burst);
+  rr(-230, -60, 460, 60, 8); fillStroke(STONE_D, 7);
+  rr(-190, -100, 380, 44, 8); fillStroke(STONE, 7);
+  // body
+  rr(-160, -340, 320, 244, 6); fillStroke(STONE, 7);
+  ctx.fillStyle = STONE_HI; ctx.fillRect(-150, -330, 18, 228); ctx.fillRect(132, -330, 18, 228);
+  // vermilion and turmeric bands on the pillars
+  for (const px of [-141, 141]) { ctx.fillStyle = VERM; ctx.fillRect(px - 9, -250, 18, 12); ctx.fillStyle = GOLD; ctx.fillRect(px - 9, -232, 18, 12); }
+  // roof tiers + small dome and kalasha
+  rr(-190, -372, 380, 36, 6); fillStroke(STONE_HI, 7);
+  ctx.beginPath(); ctx.moveTo(-150, -372); ctx.lineTo(-110, -430); ctx.lineTo(110, -430); ctx.lineTo(150, -372); ctx.closePath(); fillStroke(STONE, 7);
+  ctx.beginPath(); ctx.moveTo(-92, -430); ctx.bezierCurveTo(-92, -500, 92, -500, 92, -430); ctx.closePath(); fillStroke(STONE_HI, 7);
+  ctx.beginPath(); ctx.moveTo(-14, -476); ctx.quadraticCurveTo(-26, -496, -8, -508); ctx.lineTo(0, -528); ctx.lineTo(8, -508); ctx.quadraticCurveTo(26, -496, 14, -476); ctx.closePath(); fillStroke(GOLD, 5);
+  // doorway: arched, filled with warm light
+  const door = () => { ctx.beginPath(); ctx.moveTo(-70, -100); ctx.lineTo(-70, -230); ctx.bezierCurveTo(-70, -300, 70, -300, 70, -230); ctx.lineTo(70, -100); ctx.closePath(); };
+  door(); ctx.lineWidth = 22; ctx.strokeStyle = GOLD; ctx.stroke();
+  ctx.save(); door(); ctx.clip();
+  const ig = ctx.createRadialGradient(0, -160, 8, 0, -170, 190);
+  ig.addColorStop(0, '#FFF1C8'); ig.addColorStop(0.4 + 0.2 * light, DIYA); ig.addColorStop(1, '#7a3a1c');
+  ctx.fillStyle = ig; ctx.fillRect(-80, -310, 160, 220);
+  glow(0, -170, 120, '#ffffff', 0.25 * light + 0.6 * burst);
+  ctx.restore();
+  door(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+  diya(-10, -108, 0.42, T, 21, 0.5);
+  // marigold string over the doorway
+  for (let i = 0; i <= 14; i++) { const u = i / 14, gx = -96 + 192 * u, gy = -322 + Math.sin(Math.PI * u) * 26; ctx.beginPath(); ctx.arc(gx, gy, 9, 0, 7); fillStroke(i % 2 ? GOLD : SAFF, 3); }
+  // bells at the eaves
+  bell(-176, -340, 0.9, Math.sin(T * 1.6) * 0.05 + swing * Math.sin(T * 9));
+  bell(176, -340, 0.9, Math.sin(T * 1.6 + 1) * 0.05 + swing * Math.sin(T * 9 + 1.3));
+  // offerings on the step: modaks on a banana leaf, durva grass, and the mouse below
+  bananaLeaf(-112, -100, 120);
+  modak(-140, -104, 0.42); modak(-84, -104, 0.42); modak(-112, -112, 0.46);
+  durva(110, -100, 0.6, T);
+  mouse(170, -2, 0.62, T);
+  rays(0, -190, 700 * (0.6 + burst), 12, T * 0.15, 0.1 * light + 0.2 * burst);
+}
+// Full roadside set: tree + shrine + ground lamp, drawn at (x, y) scale s.
+function roadside(T, x, y, s, o = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  peepal(-390, 0, 1, T);
+  shrine(T, o);
+  diya(-300, 0, 0.7, T, 31);
+  ctx.restore();
+}
+
+/* ---------- symbols of Vishnu: discus and conch ---------- */
+function chakra(x, y, r, rot, a = 1) {
+  if (a <= 0 || r <= 0) return;
+  glow(x, y, r * 2.8, GOLD, 0.55 * a);
+  faded(a, () => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.lineJoin = 'round';
+    for (let i = 0; i < 16; i++) {
+      const c = i * Math.PI / 8;
+      ctx.beginPath(); ctx.moveTo(Math.cos(c - 0.13) * r * 0.95, Math.sin(c - 0.13) * r * 0.95);
+      ctx.quadraticCurveTo(Math.cos(c) * r * 1.1, Math.sin(c) * r * 1.1, Math.cos(c + 0.16) * r * 1.3, Math.sin(c + 0.16) * r * 1.3);
+      ctx.lineTo(Math.cos(c + 0.13) * r * 0.95, Math.sin(c + 0.13) * r * 0.95); ctx.closePath(); fillStroke(DIYA, Math.max(2, r * 0.05));
+    }
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); fillStroke(GOLD, Math.max(3, r * 0.08));
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.76, 0, 7); fillStroke(SAFF, Math.max(2, r * 0.05));
+    ctx.strokeStyle = GOLD; ctx.lineWidth = Math.max(2, r * 0.09); ctx.lineCap = 'round';
+    for (let i = 0; i < 8; i++) { const c = i * Math.PI / 4; ctx.beginPath(); ctx.moveTo(Math.cos(c) * r * 0.2, Math.sin(c) * r * 0.2); ctx.lineTo(Math.cos(c) * r * 0.72, Math.sin(c) * r * 0.72); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.22, 0, 7); fillStroke(GOLD, Math.max(2, r * 0.05));
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.08, 0, 7); ctx.fillStyle = VERM; ctx.fill();
+    ctx.restore();
+  });
+}
+function conch(x, y, s, rot = 0, a = 1) {   // shankha: spiral spire to the left, flared pink mouth below, canal tip to the right
+  if (a <= 0) return;
+  glow(x, y, 210 * s, ASH, 0.25 * a);
+  faded(a, () => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    // knobs along the shoulder (drawn first, the body overlaps their base)
+    for (const [kx, ky] of [[-34, -50], [-4, -60], [28, -62], [60, -54]]) { ctx.beginPath(); ctx.arc(kx, ky, 11, 0, 7); fillStroke(ASH, 5); }
+    const body = () => { ctx.beginPath(); ctx.moveTo(-132, -2);
+      ctx.lineTo(-114, -14); ctx.lineTo(-100, -12); ctx.lineTo(-90, -26); ctx.lineTo(-74, -24); ctx.lineTo(-62, -40);
+      ctx.bezierCurveTo(-30, -62, 50, -66, 96, -34); ctx.quadraticCurveTo(118, -16, 136, 4);
+      ctx.quadraticCurveTo(110, 30, 70, 50); ctx.bezierCurveTo(30, 70, -40, 62, -62, 34);
+      ctx.lineTo(-76, 22); ctx.lineTo(-90, 18); ctx.lineTo(-100, 10); ctx.lineTo(-116, 8); ctx.closePath(); };
+    body(); ctx.fillStyle = ASH; ctx.fill();
+    ctx.save(); body(); ctx.clip();
+    ctx.fillStyle = ASH_D; ctx.beginPath(); ctx.ellipse(0, 70, 170, 40, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 9;
+    for (const bx of [-40, -4]) { ctx.beginPath(); ctx.moveTo(bx + 6, -70); ctx.quadraticCurveTo(bx + 22, -6, bx - 4, 70); ctx.stroke(); }
+    ctx.strokeStyle = ASH_D; ctx.lineWidth = 4;   // whorl lines of the spire
+    for (const wx of [-62, -76, -90, -102, -116]) { ctx.beginPath(); ctx.moveTo(wx, -40); ctx.quadraticCurveTo(wx + 8, 0, wx, 36); ctx.stroke(); }
+    ctx.restore();
+    body(); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
+    // flared mouth (aperture) with its pink inside
+    ctx.beginPath(); ctx.moveTo(-34, 44); ctx.bezierCurveTo(10, 14, 80, 0, 132, 4); ctx.bezierCurveTo(100, 30, 50, 56, -34, 44); ctx.closePath(); fillStroke('#F4B49A', 5);
+    ctx.strokeStyle = rgba('#ffffff', 0.6); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 32); ctx.quadraticCurveTo(50, 16, 100, 12); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-142, -2); ctx.lineTo(-126, -12); ctx.lineTo(-124, 8); ctx.closePath(); fillStroke(GOLD, 4);   // gold tip
+    ctx.restore();
+  });
+}
+
+/* ---------- the devotee: faceless robed silhouette, barefoot (never a deity) ---------- */
+// x, y = point between the feet. bend 0..1 = knees bent for the sit-up. pose: 'ears' (thoppukaranam: right hand on
+// the LEFT ear lobe, left hand on the RIGHT ear lobe, arms crossed in front of the chest) or 'tap' (knuckles at the
+// sides of the forehead). back = seen from behind (facing the shrine). tap 0..1 = how far in the fists are.
+function devotee(x, y, s, o = {}) {
+  const { bend = 0, pose = 'ears', back = false, tap = 0 } = o;
+  const d = 105 * bend;
+  const waistY = -300 + d, shY = -440 + d, headY = -505 + d;
+  const kneeX = 44 + 46 * bend, kneeY = -150 + d * 0.35;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // legs: hip -> knee -> ankle (bare feet)
+  for (const sd of [-1, 1]) {
+    limb(sd * 30, waistY + 40, sd * kneeX, kneeY, 40, SIL);
+    limb(sd * kneeX, kneeY, sd * 40, -24, 36, SIL);
+    ctx.beginPath(); ctx.ellipse(sd * 48, -10, 30, 13, 0, 0, 7); fillStroke(SIL_HI, 5);
+  }
+  // veshti (robe) to the knees
+  const robe = () => { ctx.beginPath(); ctx.moveTo(-70, waistY); ctx.lineTo(70, waistY); ctx.quadraticCurveTo(kneeX + 30, kneeY - 40, kneeX + 26, kneeY + 26);
+    ctx.quadraticCurveTo(0, kneeY + 44, -kneeX - 26, kneeY + 26); ctx.quadraticCurveTo(-kneeX - 30, kneeY - 40, -70, waistY); ctx.closePath(); };
+  robe(); fillStroke(SIL, 7);
+  ctx.strokeStyle = GOLD; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(kneeX + 22, kneeY + 14); ctx.quadraticCurveTo(0, kneeY + 32, -kneeX - 22, kneeY + 14); ctx.stroke();
+  const torso = () => { ctx.beginPath(); ctx.moveTo(-66, waistY + 6); ctx.bezierCurveTo(-74, waistY - 60, -86, shY + 40, -80, shY + 16); ctx.quadraticCurveTo(-60, shY - 4, 0, shY - 6);
+    ctx.quadraticCurveTo(60, shY - 4, 80, shY + 16); ctx.bezierCurveTo(86, shY + 40, 74, waistY - 60, 66, waistY + 6); ctx.closePath(); };
+  const neck = () => { rr(-18, headY + 30, 36, shY - headY - 20, 10); fillStroke(SIL, 6); };
+  const head = () => { ctx.beginPath(); ctx.ellipse(0, headY, 44, 52, 0, 0, 7); fillStroke(back ? HAIR : SIL, 7); };
+  const ears = () => { for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * 45, headY + 6, 10, 17, 0, 0, 7); fillStroke(SIL_HI, 4); } };
+  const hand = (hx, hy) => { ctx.beginPath(); ctx.ellipse(hx, hy, 17, 20, 0, 0, 7); fillStroke(SIL_HI, 5); };
+  const fist = (fx, fy, sd) => { rr(fx - 22, fy - 20, 44, 40, 14); fillStroke(SIL_HI, 5); ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    for (const k of [-8, 4]) { ctx.beginPath(); ctx.moveTo(fx + sd * 6, fy + k); ctx.lineTo(fx + sd * 18, fy + k); ctx.stroke(); } };
+  // arms: two segments each. In 'ears' the figure's right arm (viewer's left shoulder) reaches the figure's left ear.
+  const armsEars = (which) => {
+    const sd = which;   // -1 = figure's right arm (from the viewer's left shoulder), +1 = figure's left arm
+    const s0 = [sd * 78, shY + 22], el = [sd * 44, shY + 118], h = [-sd * 50, headY + 26];
+    limb(s0[0], s0[1], el[0], el[1], 30, ARM); limb(el[0], el[1], h[0], h[1], 28, ARM);
+  };
+  const armsTap = (sd) => {
+    const s0 = [sd * 78, shY + 22], el = [sd * 140, shY + 20], f = [sd * (60 + 24 * (1 - tap)), headY - 28];   // upper sides of the head (forehead sides), clear of the ears
+    limb(s0[0], s0[1], el[0], el[1], 30, ARM); limb(el[0], el[1], f[0], f[1], 28, ARM);
+    return f;
+  };
+  if (back) {
+    // seen from behind: arms are in front of the body, so only the hands at the ears show
+    torso(); fillStroke(SIL, 7);
+    ctx.strokeStyle = rgba(SAFF, 0.9); ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-70, shY + 20); ctx.quadraticCurveTo(0, shY + 120, 60, waistY); ctx.stroke();
+    neck(); ears(); head();
+    ctx.beginPath(); ctx.arc(0, headY + 44, 20, 0, 7); fillStroke(HAIR, 5);
+    hand(-54, headY + 22); hand(54, headY + 22);
+  } else {
+    torso(); fillStroke(SIL, 7);
+    ctx.strokeStyle = rgba(SAFF, 0.9); ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-70, shY + 20); ctx.quadraticCurveTo(0, shY + 120, 60, waistY); ctx.stroke();
+    neck(); ears(); head();
+    if (pose === 'ears') {
+      armsEars(1); armsEars(-1);
+      hand(46, headY + 24); hand(-46, headY + 24);
+    } else {
+      const fl = armsTap(-1), fr = armsTap(1);
+      fist(fl[0], fl[1], -1); fist(fr[0], fr[1], 1);
+    }
+  }
+  // warm rim light from the shrine side (upper right)
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(GOLD, 0.5); ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.ellipse(0, headY, 38, 46, 0, -1.3, 0.5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(74, shY + 24); ctx.bezierCurveTo(80, shY + 60, 70, waistY - 40, 62, waistY); ctx.stroke();
+  ctx.restore();
+  ctx.restore();
+}
+const situp = (T, per = 2.6) => 0.5 - 0.5 * Math.cos(T * Math.PI * 2 / per);
+
+/* ---------- text helpers (kit caption + gold pills with gentle fades, from the nandi reel) ---------- */
+function fadeIO(lt, t0, t1, d = 0.35) { return clamp(prog(lt, t0, t0 + d)) * (t1 == null ? 1 : 1 - prog(lt, t1, t1 + 0.2)); }
+const LAYER = document.createElement('canvas'); LAYER.width = W; LAYER.height = H;
+const LCTX = LAYER.getContext('2d');
+function faded(a, fn) {
+  const total = a * ctx.globalAlpha; if (total <= 0) return;
+  if (total >= 0.999) { fn(); return; }
+  const main = ctx, m = main.getTransform();
+  LCTX.setTransform(1, 0, 0, 1, 0, 0); LCTX.globalAlpha = 1; LCTX.clearRect(0, 0, W, H); LCTX.setTransform(m);
+  ctx = LCTX; try { fn(); } finally { ctx = main; }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = total; ctx.drawImage(LAYER, 0, 0); ctx.restore();
+}
+function cap(text, lt, t0, t1, o = {}) {
+  const a = fadeIO(lt, t0, t1); if (a <= 0) return;
+  faded(a, () => caption(text, lt, t0, Object.assign({ scale: lerp(0.94, 1, eOut(prog(lt, t0, t0 + 0.4))) }, o)));
+}
+function gold(text, x, y, lt, t0, t1, o = {}) {
+  const a = fadeIO(lt, t0, t1); if (a <= 0) return;
+  faded(a, () => pill(text, x, y, Object.assign({ bg: GOLD, size: 50, maxW: 900, padX: 32, padY: 22, scale: lerp(0.9, 1, eOut(prog(lt, t0, t0 + 0.4))) }, o)));
+}
+// Tamil label pill (Noto Sans Tamil from lib/font-tamil.js), single line.
+function tamil(text, x, y, lt, t0, t1, o = {}) {
+  const a = fadeIO(lt, t0, t1); if (a <= 0) return;
+  const { size = 44, bg = N2, fg = GOLD } = o;
+  faded(a, () => {
+    ctx.save(); ctx.translate(x, y); const sc = lerp(0.9, 1, eOut(prog(lt, t0, t0 + 0.4))); ctx.scale(sc, sc);
+    ctx.font = `${size}px "Kit Tamil", ${FONT}`;
+    const w = ctx.measureText(text).width + 60, h = size * 1.75;
+    ctx.fillStyle = INK; rr(-w / 2, -h / 2 + 8, w, h, 30); ctx.fill();
+    rr(-w / 2, -h / 2, w, h, 30); fillStroke(bg, 6);
+    ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, size * 0.06);
+    ctx.restore();
+  });
+}
+function folkBadge(lt, len) { gold(CAPS.folk, 540, 345, lt, 0.2, len - 0.45, { size: 32, bg: N2, fg: GOLD, padX: 24, padY: 14, lw: 5, shadow: 6, radius: 24 }); }
+// Caption sequence for a scene from CAPS: each caption fades out before the next one (and before the scene ends).
+function captions(id, lt) {
+  const list = CAPS[id].caps, len = SCN[id].len;
+  list.forEach(([text, f], i) => {
+    const t0 = id === 'hook' && i === 0 ? 0.05 : cue(id, f);
+    const t1 = i + 1 < list.length ? cue(id, list[i + 1][1]) - 0.25 : len - 0.45;
+    cap(text, lt, t0, t1);
+  });
+}
+function camera(z, cx, cy, fn) { ctx.save(); ctx.translate(cx, cy); ctx.scale(z, z); ctx.translate(-cx, -cy); fn(); ctx.restore(); }
+
+/* ---------- opening / closing composition: roadside shrine at dusk, devotee doing thoppukaranam ---------- */
+function opening(T, k = 1) {
+  sky(T); ground(1240);
+  roadside(T, 640, 1240, 1.05);
+  devotee(290, 1440, 0.9, { back: true, bend: situp(T) * k });
+  embers(T, 18, 0.8);
+}
+
+/* ---------- scenes (lt = seconds since the scene started) ---------- */
+function sHook(lt) {
+  const T = lt + SCN.hook.a, len = SCN.hook.len;
+  camera(lerp(1, 1.04, eInOut(clamp(lt / len))), 540, 1100, () => opening(T));
+  vignette(0.45);
+  captions('hook', lt);
+}
+function sName(lt) {
+  const T = lt + SCN.name.a, len = SCN.name.len, c = CAPS.name;
+  sky(T); ground(1440);
+  glow(540, 1100, 520, GOLD, 0.22); glow(540, 1050, 300, DIYA, 0.18);
+  rays(540, 1050, 900, 14, T * 0.05, 0.07);
+  diya(180, 1440, 0.8, T, 41); diya(900, 1440, 0.8, T, 42);
+  camera(lerp(1, 1.03, eInOut(clamp(lt / len))), 540, 1200, () => devotee(540, 1440, 1.1, { bend: situp(lt - 0.6, 2.6) * clamp(lt / 0.8) }));
+  embers(T, 14, 0.6);
+  vignette(0.42);
+  captions('name', lt);
+  gold(c.gold, 540, 630, lt, cue('name', c.goldAt), len - 0.45, { size: 58 });
+  tamil(c.tamil, 540, 735, lt, cue('name', c.tamilAt), len - 0.45);
+}
+// Legend layout: shrine left, Vishnu's conch and discus on the right.
+const LG = { x: 370, y: 1240, s: 1.0 }, DOOR = [LG.x, LG.y - 190 * LG.s], CK = [815, 760], CO = [815, 1000];
+function legendSet(T, o = {}) {
+  sky(T); ground(1240);
+  roadside(T, LG.x, LG.y, LG.s, o);
+  glow(CO[0], (CK[1] + CO[1]) / 2, 260, '#8fb4ff', 0.12);
+  conch(CO[0], CO[1], 1.1, (o.conchRot || 0) - 0.12);
+}
+function sLegend(lt) {
+  const T = lt + SCN.legend.a, len = SCN.legend.len;
+  const go = eInOut(prog(lt, cue('legend', 0.3), cue('legend', 0.6)));
+  const sink = prog(lt, cue('legend', 0.72), cue('legend', 0.92));
+  camera(lerp(1, 1.03, eInOut(clamp(lt / len))), 540, 1100, () => {
+    legendSet(T, { light: 1 + 0.5 * Math.sin(Math.PI * sink) });
+    const mx = (CK[0] + DOOR[0]) / 2, my = Math.min(CK[1], DOOR[1]) - 120;
+    const px = (1 - go) * (1 - go) * CK[0] + 2 * go * (1 - go) * mx + go * go * DOOR[0];
+    const py = (1 - go) * (1 - go) * CK[1] + 2 * go * (1 - go) * my + go * go * DOOR[1];
+    chakra(px, py, lerp(70, 40, go) * (1 - 0.5 * sink), T * (1.2 + 2 * go), 1 - eIn(sink));
+    embers(T, 14, 0.6);
+  });
+  vignette(0.42);
+  folkBadge(lt, len);
+  captions('legend', lt);
+}
+function sTrick(lt) {
+  const T = lt + SCN.trick.a, len = SCN.trick.len, c = CAPS.trick;
+  const pulses = prog(lt, cue('trick', 0.67), len - 0.3);
+  camera(lerp(1.0, 1.03, eInOut(clamp(lt / len))), 540, 1100, () => {
+    // same set as the legend (no double shrine in the cross-fades); the conch bows gently with each sit-up and
+    // soft rings of light travel toward the shrine
+    const bow = pulses > 0 ? Math.sin(Math.PI * ((pulses * 3) % 1)) * 0.12 : 0;
+    legendSet(T, { light: 1, conchRot: -bow });
+    if (pulses > 0) for (let k = 0; k < 3; k++) {
+      const u = clamp(pulses * 3 - k); if (u <= 0 || u >= 1) continue;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(GOLD, 0.6 * (1 - u)); ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(lerp(CO[0] - 120, DOOR[0], u), lerp(CO[1], DOOR[1], u), 40 + 80 * u, 0, 7); ctx.stroke(); ctx.restore();
+    }
+    embers(T, 14, 0.6);
+  });
+  vignette(0.42);
+  folkBadge(lt, len);
+  captions('trick', lt);
+  c.steps.forEach(([text, f], i) => gold(text, CO[0] - 10, 1150 + i * 105, lt, cue('trick', f), len - 0.45, { size: 44, padY: 18 }));
+}
+function sLaugh(lt) {
+  const T = lt + SCN.laugh.a, len = SCN.laugh.len;
+  const burst = prog(lt, 0.25, 0.9) * (1 - 0.6 * prog(lt, 2.4, len));
+  const back = eInOut(prog(lt, cue('laugh', 0.42), cue('laugh', 0.85)));
+  camera(lerp(1, 1.03, eInOut(clamp(lt / len))), 540, 1100, () => {
+    legendSet(T, { light: 1.2, burst, swing: 0.35 * burst });
+    // sparkles of joy rising from the shrine (laughter shown only as light and bells)
+    for (let k = 0; k < 18; k++) {
+      const u = prog(lt, 0.3 + k * 0.08, 1.9 + k * 0.08); if (u <= 0 || u >= 1) continue;
+      const a = -Math.PI / 2 + (rnd(k + 70) - 0.5) * 2.4, r = 60 + 360 * eOut(u);
+      star4(DOOR[0] + Math.cos(a) * r, DOOR[1] + Math.sin(a) * r, 10 + 10 * rnd(k + 80), u * 2, k % 3 ? GOLD : '#fff3cf', Math.sin(Math.PI * u));
+    }
+    const mx = (CK[0] + DOOR[0]) / 2, my = Math.min(CK[1], DOOR[1]) - 120;
+    const px = (1 - back) * (1 - back) * DOOR[0] + 2 * back * (1 - back) * mx + back * back * CK[0];
+    const py = (1 - back) * (1 - back) * DOOR[1] + 2 * back * (1 - back) * my + back * back * CK[1];
+    chakra(px, py, lerp(30, 70, back), T * 1.4, clamp(back * 4));
+    embers(T, 18, 0.8);
+  });
+  vignette(0.42);
+  folkBadge(lt, len);
+  captions('laugh', lt);
+}
+function sTap(lt) {
+  const T = lt + SCN.tap.a, len = SCN.tap.len, c = CAPS.tap;
+  sky(T);
+  glow(540, 1000, 560, GOLD, 0.2); glow(540, 1000, 300, DIYA, 0.16);
+  rays(540, 1000, 900, 14, T * 0.05, 0.06);
+  // gentle knock: the fists come in, touch lightly and lift away (no count, no slapping)
+  const k = 0.5 - 0.5 * Math.cos(Math.max(0, lt - 0.8) * Math.PI * 2 / 1.5), tp = lt > 0.8 ? Math.pow(k, 3) : 0;
+  const z = lerp(1, 1.04, eInOut(clamp(lt / len)));
+  camera(z, 540, 1000, () => {
+    devotee(540, 1000 + 505 * 1.9, 1.9, { pose: 'tap', tap: tp });
+    if (tp > 0.85) for (const sd of [-1, 1]) glow(540 + sd * 40 * 1.9, 1000 - 28 * 1.9, 70, GOLD, 0.5 * (tp - 0.85) / 0.15);
+  });
+  embers(T, 12, 0.5);
+  vignette(0.42);
+  captions('tap', lt);
+  gold(c.gold, 420, 650, lt, cue('tap', c.goldAt), len - 0.45, { size: 58 });
+  tamil(c.tamil, 680, 650, lt, cue('tap', c.tamilAt) + 0.15, len - 0.45, { size: 48 });
+}
+function sMeaning(lt) {
+  const T = lt + SCN.meaning.a, len = SCN.meaning.len;
+  camera(lerp(1.0, 1.07, eInOut(clamp(lt / len))), 560, 1150, () => {
+    sky(T); ground(1240);
+    roadside(T, 600, 1240, 0.95, { light: 1 + 0.2 * prog(lt, cue('meaning', 0.48), cue('meaning', 0.6)) });
+    devotee(330, 1440, 0.86, { back: true, bend: situp(lt + 0.4, 2.8) });
+    embers(T, 16, 0.7);
+  });
+  vignette(0.42);
+  captions('meaning', lt);
+}
+// Small round badges in the call to action: modak (Vinayagar), Vel (Murugan), trishul (Shiva). Symbols only.
+function badge(kind, x, y, lt, t0, label) {
+  const a = fadeIO(lt, t0, null, 0.5); if (a <= 0) return;
+  faded(a, () => {
+    ctx.save(); ctx.translate(x, y);
+    ctx.beginPath(); ctx.arc(0, 8, 58, 0, 7); ctx.fillStyle = INK; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, 58, 0, 7); fillStroke(N2, 6);
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 49, 0, 7); ctx.stroke();
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (kind === 0) modak(0, 26, 0.7);
+    else if (kind === 1) {   // Vel: leaf-shaped blade on a staff
+      ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, 44); ctx.lineTo(0, -2); ctx.stroke();
+      ctx.strokeStyle = GOLD; ctx.lineWidth = 5; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -42); ctx.bezierCurveTo(18, -24, 18, -6, 0, 4); ctx.bezierCurveTo(-18, -6, -18, -24, 0, -42); ctx.closePath(); fillStroke(GOLD, 4);
+      ctx.fillStyle = VERM; ctx.beginPath(); ctx.arc(0, -14, 4, 0, 7); ctx.fill();
+    } else {                 // trishul
+      ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(0, 44); ctx.lineTo(0, -40); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-22, -34); ctx.quadraticCurveTo(-22, -4, 0, -4); ctx.quadraticCurveTo(22, -4, 22, -34); ctx.stroke();
+      ctx.strokeStyle = GOLD; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 44); ctx.lineTo(0, -40); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-22, -34); ctx.quadraticCurveTo(-22, -4, 0, -4); ctx.quadraticCurveTo(22, -4, 22, -34); ctx.stroke();
+    }
+    ctx.restore();
+    setFont(32); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = INK; ctx.lineWidth = 8; ctx.strokeText(label, x, y + 88); ctx.fillStyle = ASH; ctx.fillText(label, x, y + 88);
+  });
+}
+function sCta(lt) {
+  const T = lt + SCN.cta.a, len = SCN.cta.len, c = CAPS.cta;
+  camera(lerp(1.04, 1.0, eInOut(clamp(lt / len))), 540, 1100, () => opening(T, 1 - eInOut(prog(lt, len - 1.6, len - 0.1))));   // devotee stands up straight at the end, as in the first frame
+  vignette(0.45);
+  const out = 1 - prog(lt, len - 0.5, len - 0.05);   // text fades so the last frame matches the opening look
+  ctx.save(); ctx.globalAlpha = out;
+  gold(c.gold, 540, 400, lt, LEAD, null, { size: 54, maxW: 930, padX: 34, padY: 26 });
+  c.badges.forEach(([label, f], i) => badge(i, 300 + i * 240, 545, lt, cue('cta', f), label));
+  ctx.restore();
+}
+
+const FN = { hook: sHook, name: sName, legend: sLegend, trick: sTrick, laugh: sLaugh, tap: sTap, meaning: sMeaning, cta: sCta };
+const SC = ORDER.map((id, i) => Object.assign({ a: SCN[id].a, b: SCN[id].a + SCN[id].len, f: FN[id] }, i ? { tr: 'fade', td: 0.5 } : {}));
+SC[SC.length - 1].b = DUR;
+window.KIT_TAMIL_READY.then(() => startReel(SC, DUR));
+</script>
+</body>
+</html>
