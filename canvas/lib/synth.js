@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 
 module.exports = function createSynth(DUR, SR = 44100) {
-  const N = SR * DUR;
+  const N = Math.round(SR * DUR);   // rounded: a DUR such as 20.6 gives 908460.0000000001 in floating point, which a typed array refuses
   const L = new Float32Array(N), R = new Float32Array(N);
   const midi = n => 440 * Math.pow(2, (n - 69) / 12);
   const NOTE = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, Ab: 8, A: 9, Bb: 10, B: 11 };
