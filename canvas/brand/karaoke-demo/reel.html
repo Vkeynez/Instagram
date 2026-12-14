@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Karaoke captions demo (lib/karaoke.js)</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;height:100vh;margin:0 auto}</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<!-- Demo of lib/karaoke.js: the three caption styles on the Murugan Vel hook, English then Tamil, timed by words.js
+     files that tools/word_times.py wrote from the real voice clips. Contact sheet: docs/img/brand/karaoke_captions.png
+       node render.js brand/karaoke-demo sheet 0.2,0.9,1.6,2.6,3.6,4.6,6.2,7.4,8.6,9.8 -->
+<script src="../../lib/font-fallback.js"></script>
+<script src="../../lib/font-tamil.js"></script>
+<script src="../../lib/kit.js"></script>
+<script src="../../lib/karaoke.js"></script>
+<script src="../../reels/murugan-vel/words.js"></script><script>window.EN = window.VO_WORDS;</script>
+<script src="../../reels/murugan-vel-tamil/words.js"></script><script>window.TA = window.VO_WORDS;</script>
+<script>
+'use strict';
+const DUR = 11.4, TAMIL = '"Kit Tamil", ' + FONT;
+function backdrop() {
+  let g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#FFB86B'); g.addColorStop(0.36, '#FF7AA2'); g.addColorStop(0.37, '#BDEBFF'); g.addColorStop(0.62, '#8FD3F4');
+  g.addColorStop(0.63, '#2b1f5c'); g.addColorStop(1, '#141033');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 24; i++) star4(80 + rnd(i) * 920, 1250 + rnd(i + 9) * 600, 6 + rnd(i + 3) * 8, 0, '#F5C542', 0.5);
+}
+function label(text, y) { ctx.save(); ctx.font = '30px ' + FONT; ctx.fillStyle = INK; ctx.globalAlpha = 0.75; ctx.textAlign = 'left'; ctx.fillText(text, 70, y); ctx.restore(); }
+function demo(lt, words, font) {
+  window.VO_WORDS = words;
+  backdrop();
+  label("style: 'outline'", 300); label("style: 'pill'", 735);
+  ctx.save(); ctx.fillStyle = '#F4EFE6'; ctx.globalAlpha = 0.8; ctx.font = '30px ' + FONT; ctx.fillText("style: 'glass'", 70, 1175); ctx.restore();
+  sayCaption(lt, 'hook', 0.3, { y: 470, style: 'outline', font, preview: true });
+  sayCaption(lt, 'hook', 0.3, { y: 905, style: 'pill', font });
+  sayCaption(lt, 'hook', 0.3, { y: 1350, style: 'glass', font });
+}
+const SC = [
+  { a: 0, b: 5.4, f: lt => demo(lt, EN, FONT) },
+  { a: 5.4, b: DUR, f: lt => demo(lt, TA, TAMIL), tr: 'fade', td: 0.3 },
+];
+window.KIT_TAMIL_READY.then(() => startReel(SC, DUR));
+</script>
+</body>
+</html>

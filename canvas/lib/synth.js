@@ -98,7 +98,7 @@ module.exports = function createSynth(DUR, SR = 44100) {
       // Voice reels: keep the voice OUT of the soft clipper (clipping the mix was distorting speech). Music and effects go
       // through the soft clip and a ducking envelope, then the clean voice is added, then a gentle limiter catches peaks.
       const duck = o.duck === undefined ? 0.3 : o.duck, win = Math.floor(SR * 0.12);
-      let env = 0, peak2 = 0;
+      let env = 0, peak2 = 0, sv = 0, sm = 0;                          // sv, sm: voice and music+effects energy while speaking
       const soft = x => { const a = Math.abs(x); return a < 0.8 ? x : Math.sign(x) * (0.8 + 0.2 * Math.tanh((a - 0.8) / 0.2)); };
       for (let i = 0; i < N; i++) {
         const t = i / SR, fade = Math.min(1, t / 0.02, (DUR - t) / 0.3);
@@ -106,10 +106,14 @@ module.exports = function createSynth(DUR, SR = 44100) {
         const lvl = Math.max(Math.abs(VL[i]), Math.abs(VL[look])) > 0.01 ? 1 : 0;
         env += (lvl - env) * (lvl > env ? 0.002 : 0.00012);
         const g = 1 - (1 - duck) * env;
-        L[i] = soft(Math.tanh(L[i] * 1.5) * g * 0.8 + VL[i]) * fade;
-        R[i] = soft(Math.tanh(R[i] * 1.5) * g * 0.8 + VR[i]) * fade;
+        const mL = Math.tanh(L[i] * 1.5) * g * 0.8, mR = Math.tanh(R[i] * 1.5) * g * 0.8;
+        if (env > 0.9) { sv += VL[i] * VL[i] + VR[i] * VR[i]; sm += mL * mL + mR * mR; }
+        L[i] = soft(mL + VL[i]) * fade;
+        R[i] = soft(mR + VR[i]) * fade;
         peak2 = Math.max(peak2, Math.abs(L[i]), Math.abs(R[i]));
       }
+      // how far the voice sits above the music and effects while it speaks (aim for 12 dB or more so every word is clear)
+      if (sm > 0) console.log(`voice is ${(10 * Math.log10(sv / sm)).toFixed(1)} dB above music+effects while speaking`);
       const gn = (o.peak || 0.84) / peak2;   // a little extra headroom: AAC encoding can overshoot
       return finish(file, L, R, gn, peak2);
     }
