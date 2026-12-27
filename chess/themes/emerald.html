@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Emerald Broadcast</title>
+<meta name="viewport" content="width=1080">
+<style>
+@font-face{font-family:BC;font-weight:600;src:url(../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2)}
+@font-face{font-family:BC;font-weight:700;src:url(../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2)}
+@font-face{font-family:BC;font-weight:800;src:url(../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2)}
+@font-face{font-family:BC;font-weight:600;src:url(../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-ext-600-normal.woff2);unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:BC;font-weight:700;src:url(../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-ext-700-normal.woff2);unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:BC;font-weight:800;src:url(../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-ext-800-normal.woff2);unicode-range:U+0100-024F,U+1E00-1EFF}
+:root{
+ --bg:#08221D; --bg2:#0C3029; --panel:#103A31; --panel-on:#185446;
+ --light:#F1E2C0; --dark:#2B7362; --hl-light:#F8C84A; --hl-dark:#C99A2C;
+ --gold:#F5BE3D; --cream:#F7EDD3; --muted:#A9C4B5; --ink:#08221D; --check:#D93A2B;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+body{font-family:BC,sans-serif;color:var(--cream);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums lining-nums}
+#stage{position:relative;width:1080px;height:1920px;background:radial-gradient(900px 1000px at 50% 46%,var(--bg2),var(--bg) 100%)}
+.abs{position:absolute}
+#event{left:48px;width:984px;top:196px;height:28px;display:flex;align-items:center;gap:18px;font-weight:700;font-size:28px;letter-spacing:4px;text-transform:uppercase;color:var(--cream);white-space:nowrap}
+#event:before,#event:after{content:"";flex:1;height:3px;background:var(--gold);opacity:.55}
+.strip{left:48px;width:984px;height:160px;background:var(--panel);overflow:hidden}
+#top{top:230px} #bot{top:1394px;height:160px}
+.strip .bar{position:absolute;left:0;top:0;bottom:0;width:12px;background:#2B6354}
+.strip.on{background:var(--panel-on)}
+.strip.on .bar{background:var(--gold)}
+.photo{position:absolute;left:22px;top:20px;width:120px;height:120px;border-radius:50%;background:#0A2A23;border:5px solid #4C806F;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:52px;letter-spacing:1px;color:var(--cream)}
+.on .photo{border-color:var(--gold)}
+.who{position:absolute;left:166px;top:0;height:160px;display:flex;flex-direction:column;justify-content:center}
+.name{width:max-content;font-weight:800;font-size:62px;line-height:1.08;text-transform:uppercase;white-space:nowrap;letter-spacing:.5px}
+.name.two span{display:block}
+.name.two{line-height:1}
+.meta{display:flex;align-items:center;gap:14px;height:38px;margin-top:4px;font-weight:700;font-size:31px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.chip{width:26px;height:26px;border:3px solid var(--cream);background:#050B0A}
+.chip.w{background:#fff}
+#move{position:absolute;right:0;top:0;width:324px;height:160px;background:var(--cream);color:var(--ink);clip-path:polygon(28px 0,100% 0,100% 100%,0 100%);display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding-right:22px}
+#san{font-weight:800;font-size:74px;line-height:80px;white-space:nowrap}
+#result{position:absolute;right:0;top:0;width:344px;height:160px;background:var(--gold);color:var(--ink);clip-path:polygon(28px 0,100% 0,100% 100%,0 100%);display:none;flex-direction:column;align-items:flex-end;justify-content:center;padding:0 98px 0 0}
+#result b{font-weight:800;font-size:74px;line-height:72px;white-space:nowrap}
+#result span{font-weight:700;font-size:30px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+#board{left:48px;top:400px;width:984px;height:984px;box-shadow:0 0 0 4px #04140F,0 18px 50px rgba(0,0,0,.45)}
+.sq{position:absolute;width:123px;height:123px;background:var(--light)}
+.sq.d{background:var(--dark)}
+.sq.hl{background:var(--hl-light)} .sq.d.hl{background:var(--hl-dark)}
+.sq.from:after{content:"";position:absolute;inset:0;border:5px solid rgba(8,34,29,.38)}
+.sq.to:after{content:"";position:absolute;inset:0;border:8px solid #08221D}
+.sq.check{background:radial-gradient(circle,#FF5A45 0,#E2412F 52%,var(--check) 100%)}
+.sq.check:after{content:"";position:absolute;inset:0;border:7px solid #7E120A}
+.sq svg{position:absolute;left:5px;top:5px;width:113px;height:113px;z-index:1;overflow:visible;filter:drop-shadow(0 3px 2px rgba(0,0,0,.28))}
+.sq.d svg.blk{filter:drop-shadow(0 0 1.5px rgba(247,237,211,.95)) drop-shadow(0 0 3px rgba(247,237,211,.45))}
+.co{position:absolute;z-index:2;font-weight:800;font-size:24px;line-height:24px;color:var(--dark)}
+.d .co{color:var(--light)}
+.hl .co,.check .co{color:var(--ink)}
+.co.r{left:7px;top:5px} .co.f{right:8px;bottom:4px}
+</style></head><body>
+<div id="stage">
+ <div class="abs" id="event"><span id="ev"></span></div>
+ <div class="abs strip" id="top"><div class="bar"></div><div class="photo"></div><div class="who"></div>
+  <div id="move"><div id="san"></div></div></div>
+ <div class="abs" id="board"></div>
+ <div class="abs strip" id="bot"><div class="bar"></div><div class="photo"></div><div class="who"></div>
+  <div id="result"><b></b><span></span></div></div>
+</div>
+<script src="shared.js"></script>
+<script>
+const G=window.GAME,H=G.headers,N=G.plies.length;
+const q=new URLSearchParams(location.search);
+const ply=Math.max(0,Math.min(N,parseInt(q.get('ply')||'0',10)||0));
+const $=s=>document.querySelector(s);
+function piece(k){
+  const white=k===k.toUpperCase();
+  let s=window.PIECES[k].replace(/ id="[^"]*"/g,'');
+  if(white) s=s.replace(/#ffffff|#fff\b/gi,'#FFFDF5').replace(/#000000|#000\b/g,'#0A1B17');
+  else s=s.replace(/#ececec|#ffffff|#fff\b/gi,'#E8DFC6').replace(/#000000|#000\b/g,'#0D1614');
+  return `<svg class="${white?'wht':'blk'}" viewBox="0 0 45 45">${s}</svg>`;
+}
+function board(){
+  const fen=ply?G.plies[ply-1].fen:G.start;
+  const [place,turn]=fen.split(' ');
+  const map={};
+  place.split('/').forEach((row,r)=>{let f=0;for(const c of row){if(/\d/.test(c))f+=+c;else{map['abcdefgh'[f]+(8-r)]=c;f++}}});
+  const last=ply?G.plies[ply-1]:null;
+  const from=last&&last.uci.slice(0,2),to=last&&last.uci.slice(2,4);
+  const chk=last&&(last.check||/[+#]$/.test(last.san))?(turn==='w'?'K':'k'):null;
+  let out='';
+  for(let r=0;r<8;r++)for(let f=0;f<8;f++){
+    const file='abcdefgh'[f],rank=8-r,n=file+rank;
+    const c=['sq']; if((f+rank-1)%2===0)c.push('d');
+    if(n===from)c.push('hl','from'); if(n===to)c.push('hl','to');
+    if(chk&&map[n]===chk)c.push('check');
+    out+=`<div class="${c.join(' ')}" data-sq="${n}" style="left:${f*123}px;top:${r*123}px">`+
+      (f===0?`<i class="co r" style="font-style:normal">${rank}</i>`:'')+
+      (r===7?`<i class="co f" style="font-style:normal">${file}</i>`:'')+
+      (map[n]?piece(map[n]):'')+'</div>';
+  }
+  $('#board').innerHTML=out;
+}
+function player(el,colour,moved){
+  const p=G[colour.toLowerCase()],name=q.get(colour.toLowerCase())||p.name;
+  el.classList.toggle('on',moved);
+  el.querySelector('.photo').textContent=p.initials;
+  el.querySelector('.who').innerHTML=`<div class="name">${name}</div>
+   <div class="meta"><span class="chip ${colour==='White'?'w':''}"></span><span>${colour}${p.rating?' &middot; '+p.rating:''}</span></div>`;
+}
+/* names never clip: one line 62>46px, then first name over surname */
+function fitName(sel,max){
+  const e=$(sel);let z=62;
+  while(e.offsetWidth>max&&z>46)e.style.fontSize=(--z)+'px';
+  if(e.offsetWidth>max){
+    const w=e.textContent.split(' '),l=w.pop(),a=document.createElement('span'),b=document.createElement('span');
+    a.textContent=w.join(' ');b.textContent=l;e.replaceChildren(a,b);e.classList.add('two');z=54;e.style.fontSize=z+'px';
+    while(e.offsetWidth>max&&z>46)e.style.fontSize=(--z)+'px';
+  }
+}
+function render(){
+  board();
+  const moved=ply?(ply%2?'White':'Black'):null;
+  player($('#top'),'Black',moved==='Black');
+  player($('#bot'),'White',moved==='White');
+  const year=(H.Date||'').slice(0,4);
+  $('#ev').textContent=[H.Site&&H.Site!=='?'?H.Site:H.Event,year].filter(Boolean).join(', ');
+  if(ply){
+    const num=Math.ceil(ply/2);
+    $('#san').textContent=num+(ply%2?'. ':'... ')+G.plies[ply-1].san;
+  }else $('#move').style.display='none';
+  const done=ply===N&&H.Result&&H.Result!=='*';
+  if(done){
+    const r=H.Result,mate=/#$/.test(G.plies[N-1].san);
+    $('#result').style.display='flex';
+    $('#result b').textContent=r==='1/2-1/2'?'\u00bd-\u00bd':r;
+    $('#result span').textContent=H.Termination&&!/normal/i.test(H.Termination)?H.Termination:mate?'Checkmate':r==='1-0'?'Black resigned':r==='0-1'?'White resigned':'Draw';
+  }
+  {let z=74;const s=$('#san');while(s.offsetWidth>262&&z>52)s.style.fontSize=(--z)+'px';}
+  fitName('#top .name',ply?470:780);
+  fitName('#bot .name',done?425:720);
+}
+Promise.all(['600','700','800'].map(w=>document.fonts.load(w+' 40px BC'))).then(()=>{render();document.body.dataset.ready=1});
+</script></body></html>

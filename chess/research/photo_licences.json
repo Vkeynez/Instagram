@@ -1,0 +1,157 @@
+{
+ "photos": [
+  {
+   "player": "Adolf Anderssen",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:Adolf_Anderssen_in_Breslau_1863.jpg",
+   "licence": "Public domain (PD US). Page warns it might not be public domain outside the US.",
+   "author": "Unknown",
+   "year": "1863"
+  },
+  {
+   "player": "Paul Morphy",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:Paul_Morphy_1859_photo_portrait.jpg",
+   "licence": "CC0 1.0, also tagged public domain (PD-old-70-expired). Page describes it as a reproduction of an earlier photo or daguerreotype.",
+   "author": "Photographer not named",
+   "year": "1859"
+  },
+  {
+   "player": "Wilhelm Steinitz",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:Steinitz,_Wilhelm_1883_-_DPLA_-_71346d3993a39f8e3e36b7ba3efd93ee.jpg",
+   "licence": "Public domain in the US (No Copyright - United States). Page warns it may not be public domain in some other countries.",
+   "author": "Lilienthal (New Orleans)",
+   "year": "1883"
+  },
+  {
+   "player": "Emanuel Lasker",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_102-14194,_Emanuel_Lasker.jpg",
+   "licence": "CC BY-SA 3.0 Germany",
+   "author": "Unknown; required credit: Bundesarchiv, Bild 102-14194 / CC-BY-SA 3.0",
+   "year": "1933"
+  },
+  {
+   "player": "Jose Raul Capablanca",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:Jos%C3%A9_Ra%C3%BAl_Capablanca_1921.jpg",
+   "licence": "Public domain (PD-anon-expired, published before 1931). Caveat: tag assumes an anonymous work although an agency is named, and the file is in a 'to be checked' category.",
+   "author": "Agence Rol (Gallica / BnF)",
+   "year": "1921"
+  },
+  {
+   "player": "Alexander Alekhine",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:Alexandre_Alekhine_01.jpg",
+   "licence": "Public domain in the US (PD-US, no known restrictions on publication). Page warns it might not be public domain outside the US.",
+   "author": "George Grantham Bain Collection (Library of Congress)",
+   "year": "unrecorded, possibly 1924"
+  },
+  {
+   "player": "Mikhail Botvinnik",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:Mikhail_Botvinnik_1962.jpg",
+   "licence": "CC BY-SA 3.0 Netherlands",
+   "author": "Harry Pot / Anefo (Nationaal Archief)",
+   "year": "1962"
+  },
+  {
+   "player": "Mikhail Tal",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:Mikhail_Tal_1982or.jpg",
+   "licence": "CC0 1.0",
+   "author": "Rob C. Croes / Anefo",
+   "year": "1982"
+  },
+  {
+   "player": "Boris Spassky",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:Dhr._Boris_Spassky,_Bestanddeelnr_932-7320.jpg",
+   "licence": "CC0 1.0",
+   "author": "Rob Bogaerts / Anefo",
+   "year": "1983"
+  },
+  {
+   "player": "Bobby Fischer",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:Bobby_Fischer_1972.jpg",
+   "licence": "CC0 1.0",
+   "author": "Bert Verhoeff / Anefo",
+   "year": "1972"
+  },
+  {
+   "player": "Anatoly Karpov",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:Anatoly_Karpov_(cropped).jpg",
+   "licence": "CC0 1.0",
+   "author": "Koen Suyk / Anefo",
+   "year": "1977"
+  },
+  {
+   "player": "Garry Kasparov",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:KasparovG.jpg",
+   "licence": "CC BY-SA 4.0 (VRT permission ticket 2022050610007575)",
+   "author": "Leo Medvedev / Лев Леонидович Медведев",
+   "year": "1988 or 1989 (page conflicts)"
+  },
+  {
+   "player": "Veselin Topalov",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:VeselinTopalov12.jpg",
+   "licence": "CC BY-SA 3.0 Unported (dual with GFDL 1.2+)",
+   "author": "Stefan64",
+   "year": "2012"
+  },
+  {
+   "player": "Viswanathan Anand",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:VishyAnand09.jpg",
+   "licence": "CC BY-SA 3.0 Unported / 2.5 / 2.0 / 1.0 (also GFDL); reuser chooses",
+   "author": "Stefan64",
+   "year": "2009"
+  },
+  {
+   "player": "Vladimir Kramnik",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:VladimirKramnik11.jpg",
+   "licence": "CC BY-SA 3.0 Unported (dual with GFDL 1.2+)",
+   "author": "Stefan64",
+   "year": "2011"
+  },
+  {
+   "player": "Judit Polgar",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:Judit_Polgar.jpg",
+   "licence": "CC BY-SA 3.0 Unported / 2.5 / 2.0 / 1.0 (also GFDL); reuser chooses",
+   "author": "Stefan64",
+   "year": "2008"
+  },
+  {
+   "player": "Magnus Carlsen",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:Carlsen,Magnus_2017_Karlsruhe.jpeg",
+   "licence": "CC BY-SA 4.0",
+   "author": "GFHund (Gerhard Hund)",
+   "year": "2017"
+  },
+  {
+   "player": "Ding Liren",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:Ding_Liren_in_2023.jpg",
+   "licence": "CC BY-SA 2.0",
+   "author": "Frans Peeters",
+   "year": "2023"
+  },
+  {
+   "player": "Gukesh D",
+   "status": "licence_read",
+   "url": "https://commons.wikimedia.org/wiki/File:Gukesh_in_2025.jpg",
+   "licence": "CC BY-SA 2.0 (current file is already cropped from the original)",
+   "author": "Frans Peeters",
+   "year": "2025"
+  }
+ ],
+ "credit_rules": "METHOD AND LIMITS\nAll 19 file pages were opened with WebFetch, which returns a model summary of the page, not the raw text. Re-check each page by eye before publishing and save a dated copy. The licence texts and CC FAQ below were downloaded directly from creativecommons.org. No images were downloaded. These are candidates, not legal clearance.\n\nCC BY 4.0 and CC BY-SA 4.0, section 3(a)\nWhen you share the material, including modified, you must:\n- keep, if supplied: the creator's identification (as they ask to be named), a copyright notice, a notice referring to the licence, a notice referring to the warranty disclaimer, and a link to the material where reasonably practicable;\n- \"indicate if You modified the Licensed Material and retain an indication of any previous modifications\";\n- say it is licensed under that licence and include the licence text or a link to it.\nSection 3(a)(2) allows \"any reasonable manner based on the medium, means, and context\", for example a link to a page holding the information. In practice: a short on-screen or end-card credit plus full credits with links in the video description.\nSource: https://creativecommons.org/licenses/by-sa/4.0/legalcode.en and https://creativecommons.org/licenses/by/4.0/legalcode.en\n\nOlder versions (3.0, 3.0 DE, 3.0 NL, 2.0)\nThe 3.0 Unported (section 4(c)) and 2.0 texts also require the TITLE of the work if supplied, the author's name, and any URI the licensor specifies where practicable, and you must include a copy of or link to the licence. An adaptation needs a credit identifying the use of the work in it. The 3.0 DE and 3.0 NL ported texts were not read; follow their wording separately.\n\nShareAlike (4.0 section 3(b))\nIt applies when you share Adapted Material you produce: your adapter's licence must be CC BY-SA of the same or a later version, or a compatible one.\n\nIs cropping to a circle an adaptation?\nNo licence text read mentions cropping, so there is no categorical answer.\n- 4.0 defines Adapted Material as material derived from the original and \"translated, altered, arranged, transformed, or otherwise modified in a manner requiring permission under the Copyright and Similar Rights held by the Licensor\".\n- 4.0 section 2(a)(4): technical format changes \"never produces Adapted Material\". A deliberate circular crop is arguably not such a technical change (my reading).\n- 3.0 \"Adaptation\" includes \"any other form in which the Work may be recast, transformed, or adapted including in any form recognizably derived from the original\". 2.0 \"Derivative Work\" also covers any form in which the work may be \"recast, transformed, or adapted\". These are broad.\n- CC FAQ (https://creativecommons.org/faq/): whether a modification is an adaptation \"depends primarily on the applicable copyright law\", and generally needs \"sufficient new creativity to be copyrightable\". The FAQ also says modifications such as cropping must be noted, and that before 4.0 this is only required for adaptations but recommended anyway.\nConclusion (inference): a plain mechanical circular crop is unlikely to be an adaptation, so ShareAlike would probably not reach the video. It is a change to indicate either way, e.g. \"cropped to circle\". If it were treated as an adaptation, the cropped image would need to be BY-SA. The \"synching = adaptation\" rule covers music and performances, not still photos. CC0 and public-domain files avoid the question.\n\nRights that the licences do not cover\n4.0 section 2(b)(1): \"publicity, privacy, and/or other similar personality rights\" are not licensed. Commons says reusers must check these non-copyright restrictions themselves (https://commons.wikimedia.org/wiki/Commons:Non-copyright_restrictions). Monetised videos showing a living player's face, or a recent player's (some estates assert rights), may raise publicity-right issues whatever the photo licence. Do not imply the player or photographer endorses the channel. This was not researched by country; get legal advice if it matters.\n\nWeaker files to watch\n- Anderssen, Steinitz, Alekhine: public-domain status stated for the US only, and videos are seen worldwide.\n- Capablanca: the anonymous-work tag sits beside a named agency and the file is flagged to be checked. The alternative 1931 file (https://commons.wikimedia.org/wiki/File:Jos%C3%A9_Ra%C3%BAl_Capablanca_1931.jpg, PD-anon-70, sourced from Getty) looked weaker.\n- Attribution-free options (CC0): Morphy, Tal, Spassky, Fischer, Karpov. A credit is still good practice."
+}

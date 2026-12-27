@@ -1,0 +1,49 @@
+{
+ "ranking": [
+  {
+   "id": "walnut",
+   "good": "Rank 1, Tournament Wood. It looks like a real tournament board, so it suits an 1851 game and a modern one equally. The board is the brightest thing on a dark warm page, and the blue last-move squares stand clearly apart from the wood at phone size.",
+   "bad": "Brown wood is a familiar chess look, so it is less distinctive as a channel identity. White pieces on the light squares rely on their dark outline. The start frame is quiet as a thumbnail."
+  },
+  {
+   "id": "midnight",
+   "good": "Rank 2, Midnight Focus. It has the clearest focus: gold marks only the last move and the current notation, so the eye goes straight there. It is calm, belongs to no era, and its flat squares should suit video.",
+   "bad": "It can read as a generic dark app. Black pieces on dark blue squares are among the weakest pairings in the set (about 3.3:1). It has the least feeling of chess history."
+  },
+  {
+   "id": "paper",
+   "good": "Rank 3, Paper Scoresheet. It is the most distinctive: a printed chess-book diagram with one red accent. Black pieces are very crisp, and it is the only light theme, so it may stand out among dark videos.",
+   "bad": "The bright page may glare at night. White pieces are the softest here and rely on their outline. Last move, check, active player and score all share the same red, so check stands out less."
+  },
+  {
+   "id": "emerald",
+   "good": "Rank 4, Emerald Broadcast. It has the most energy: bold TV-style name plates, the current move on a cream slab and a strong gold result slab. The notation is very readable at phone size.",
+   "bad": "A green and cream board with yellow highlights is the closest of the four to chess.com's familiar look, even though the actual shades differ. The heavy plates also compete with the board more than in the other themes."
+  }
+ ],
+ "fixed": [
+  "All themes: photo circles, names, move text and result text now sit at matching positions (circles at x 70, names at x 214, moves ending near x 1010). Before, circle and name positions differed between themes.",
+  "All themes: event line now reads 'Wijk aan Zee, 1999'. Paper had also shown 'Hoogovens'.",
+  "All themes: the start frame now shows only names and board. It had shown 'Round 4', nothing, or 'White to move' depending on the theme.",
+  "All themes: the last frame keeps the final move (44. Qa7) at top right and puts '1-0 / Black resigned' in White's strip, ending by x 934 to clear the phone buttons. Walnut had put the result in the loser's strip and dropped the last move.",
+  "Paper and Emerald: removed the extra 'WHITE PLAYED' label.",
+  "Walnut: last-move colour changed from green to blue, because green on a brown board was too close to lichess. The arrival square was then lightened so black pieces stay clear on it (5.5:1 black, 3.3:1 white).",
+  "Walnut: slimmed the board frame so it no longer touches the player strip, and moved the event line down 2 px out of the top unsafe zone.",
+  "Emerald: full name on one line like the others, 'Gary' corrected to 'Garry', accented-letter fonts added, and long names now wrap clear of the move and result slabs.",
+  "Paper: larger rating text and coordinates; coordinates and outer board rule tightened.",
+  "Midnight: White's active panel is now full width like the others, coordinates slightly larger, and Black's moves use '24...' in the same style as the other themes.",
+  "All 12 screenshots re-shot, and the comparison image made at 2400 px wide: /tmp/claude-0/s/572408392417/scratchpad/chess/themes/compare.png"
+ ],
+ "recommendation": "Choose 1, Tournament Wood. It fits every era in the series, looks like a real competition board, and keeps attention on the pieces and the last move. If you want something more modern, choose 2, Midnight Focus. Choose 3, Paper Scoresheet, if standing out matters more than a familiar look. I would avoid 4 as the permanent theme because of its likeness to chess.com. The ranking is my design judgement, not viewer testing.",
+ "remaining": [
+  "Checked: all 64 squares at plies 0, 47 and 87 in every theme match the stored positions, and replaying all 87 stored moves reproduces every stored position. Not checked: the game record against an outside source.",
+  "Not checked: move animation, speed or sound. These are still frames.",
+  "Not checked: real player photos. Circles hold initials only, and photos with a usable licence are still needed.",
+  "Compression was only tested on a still frame at a low bitrate (about 700 kbit/s target), before the final Walnut colour change. Pieces, wood grain and paper hatching looked fine, but this was not a YouTube or TikTok upload with moving pieces.",
+  "Not checked: a real phone, a real app overlay or a real feed. Phone size was judged from 360 px wide images, and safe zones follow the brief's numbers.",
+  "Board coordinates are still barely readable at phone size in every theme.",
+  "All themes use Colin Burnett's piece set, which is also lichess's default, so the piece shapes will look familiar to lichess users. The brief gives its licence as BSD; I did not verify that. A different set would be needed to avoid the likeness.",
+  "Draws, Black wins, castling and promotion were not viewed on screen. The result reason is assumed from the score (for example 'Black resigned'), so games that end another way, such as on time, need it set by hand.",
+  "Very long names (tested with 'Louis-Charles Mahé de La Bourdonnais') fit on two lines but are tight, and the line break falls in a different place in Walnut and Emerald than in Midnight and Paper."
+ ]
+}

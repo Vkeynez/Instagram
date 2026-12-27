@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Paper Scoresheet</title>
+<style>
+@font-face{font-family:Caslon;font-weight:400;src:url(../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-400-normal.woff2)}
+@font-face{font-family:Caslon;font-weight:400;font-style:italic;src:url(../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-400-italic.woff2)}
+@font-face{font-family:Caslon;font-weight:700;src:url(../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-700-normal.woff2)}
+@font-face{font-family:CaslonX;font-weight:400;src:url(../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-ext-400-normal.woff2)}
+@font-face{font-family:CaslonX;font-weight:700;src:url(../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-ext-700-normal.woff2)}
+@font-face{font-family:Mono;font-weight:500;src:url(../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2)}
+@font-face{font-family:Mono;font-weight:700;src:url(../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2)}
+:root{--paper:#F6F1E4;--ink:#1D1915;--soft:#5C5348;--rule:#B9AD98;--red:#A8322A}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper)}
+body{position:relative;color:var(--ink);font-family:Caslon,CaslonX,Georgia,serif;font-kerning:normal;-webkit-font-smoothing:antialiased}
+.abs{position:absolute;white-space:nowrap}
+#event{left:48px;width:984px;top:199px;height:30px;display:flex;align-items:center;gap:22px;font-style:italic;font-size:28px;line-height:30px;color:var(--soft)}
+#event i{flex:1;border-top:1.5px solid var(--rule)}
+.strip{position:absolute;left:0;width:1080px;height:160px}
+#top{top:230px} #bot{top:1394px}
+.photo{position:absolute;left:70px;top:20px;width:120px;height:120px;border-radius:50%;background:#E6DDC9;border:2px solid var(--ink);box-shadow:inset 0 0 0 5px var(--paper);display:flex;align-items:center;justify-content:center;font-size:42px;letter-spacing:1px}
+.moved .photo{border:5px solid var(--red);box-shadow:inset 0 0 0 4px var(--paper),0 0 0 3px var(--paper)}
+.who{position:absolute;left:214px;top:0;height:160px;width:420px;display:flex;flex-direction:column;justify-content:center}
+.name{font-weight:700;line-height:1.14;white-space:nowrap}
+.name span{display:inline}
+.name.two span{display:block}
+.meta{display:flex;align-items:center;gap:14px;margin-top:6px;font-family:Mono,monospace;font-weight:500;font-size:28px;letter-spacing:1px;color:var(--soft)}
+.chip{width:26px;height:26px;border:2.5px solid var(--ink);background:#FFFDF6}
+.chip.b{background:var(--ink)}
+#move{right:70px;top:0;width:392px;height:160px;text-align:right}
+#san{position:absolute;right:0;top:40px;font-weight:700;font-size:66px;line-height:80px;font-variant-numeric:lining-nums}
+.moved .meta{color:var(--red);font-weight:700}
+.name.two{line-height:1.08}
+.name.two+.meta{margin-top:5px}
+#result{right:146px;top:22px;text-align:right;display:none}
+#score{font-weight:700;font-size:64px;line-height:72px;color:var(--red);font-variant-numeric:lining-nums}
+#how{font-style:italic;font-size:30px;color:var(--ink)}
+#board{position:absolute;left:48px;top:400px;width:984px;height:984px;display:block;overflow:visible}
+</style></head><body>
+<div class="abs" id="event"><i></i><span id="ev"></span><i></i></div>
+<div class="strip" id="top">
+  <div class="photo" id="bph"></div>
+  <div class="who"><div class="name" id="bn"></div><div class="meta"><span class="chip b"></span><span id="bm"></span></div></div>
+  <div class="abs" id="move"><div class="abs" id="san"></div></div>
+</div>
+<svg id="board" viewBox="0 0 984 984"></svg>
+<div class="strip" id="bot">
+  <div class="photo" id="wph"></div>
+  <div class="who"><div class="name" id="wn"></div><div class="meta"><span class="chip"></span><span id="wm"></span></div></div>
+  <div class="abs" id="result"><div id="score"></div><div id="how"></div></div>
+</div>
+<script src="shared.js"></script>
+<script>
+// Palette: every colour on the board comes from here.
+const C={paper:'#F6F1E4',ink:'#1D1915',light:'#ECE2CB',dark:'#AC9E85',hatch:'#A09177',
+  white:'#FFFDF6',detail:'#ECE2CB',red:'#A8322A',toL:'#E9B9A6',toD:'#C07B66',fromL:'#EBCBB7',fromD:'#BB8E77'};
+const G=window.GAME,Q=new URLSearchParams(location.search),H=G.headers;
+const N=Math.max(0,Math.min(G.plies.length,parseInt(Q.get('ply')||'0',10)||0));
+const $=id=>document.getElementById(id);
+const S=123;
+
+const last=N?G.plies[N-1]:null;
+const fen=(last?last.fen:G.start).split(' ');
+const grid=fen[0].split('/').map(r=>r.replace(/\d/g,d=>'.'.repeat(+d)).split(''));
+const xy=sq=>[(sq.charCodeAt(0)-97)*S,(8-+sq[1])*S];
+const recolour=m=>m.replace(/ id="[^"]*"/g,'')
+  .replace(/#ffffff|#fff(?![0-9a-f])/gi,'@W').replace(/#ececec/gi,'@D')
+  .replace(/#000000|#000(?![0-9a-f])/gi,C.ink);
+const paint=(p,m)=>recolour(m).replace(/@W/g,p===p.toUpperCase()?C.white:C.detail).replace(/@D/g,C.detail);
+
+let s=`<defs><pattern id="h" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<rect width="10" height="10" fill="${C.dark}"/><rect width="3" height="10" fill="${C.hatch}"/></pattern></defs>`;
+for(let r=0;r<8;r++)for(let f=0;f<8;f++)
+  s+=`<rect x="${f*S}" y="${r*S}" width="${S}" height="${S}" fill="${(r+f)%2?'url(#h)':C.light}"/>`;
+if(last){
+  [[last.uci.slice(0,2),0],[last.uci.slice(2,4),1]].forEach(([sq,to])=>{
+    const [x,y]=xy(sq),d=(x/S+y/S)%2,w=to?8:4;
+    s+=`<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="${to?(d?C.toD:C.toL):(d?C.fromD:C.fromL)}"/>`;
+    s+=`<rect x="${x+w/2}" y="${y+w/2}" width="${S-w}" height="${S-w}" fill="none" stroke="${C.red}" stroke-width="${w}" ${to?'':'stroke-dasharray="14 9"'}/>`;
+  });
+}
+if(last&&last.check){
+  const k=fen[1]==='w'?'K':'k';
+  grid.forEach((row,r)=>row.forEach((p,f)=>{ if(p!==k)return;
+    const cx=f*S+S/2,cy=r*S+S/2;
+    s+=`<rect x="${f*S}" y="${r*S}" width="${S}" height="${S}" fill="${C.red}" opacity=".28"/>`;
+    s+=`<circle cx="${cx}" cy="${cy}" r="56" fill="${C.paper}" fill-opacity=".45" stroke="${C.red}" stroke-width="10"/>`;
+  }));
+}
+// coordinates
+const tx='font-family="Mono,monospace" font-weight="700" font-size="22" fill="'+C.ink+'"';
+for(let i=0;i<8;i++){
+  s+=`<text x="6" y="${i*S+22}" ${tx}>${8-i}</text>`;
+  s+=`<text x="${i*S+S-6}" y="${8*S-7}" text-anchor="end" ${tx}>${'abcdefgh'[i]}</text>`;
+}
+grid.forEach((row,r)=>row.forEach((p,f)=>{ if(p==='.')return;
+  const k=113/45;
+  s+=`<g transform="translate(${f*S+(S-113)/2},${r*S+(S-113)/2-1}) scale(${k})">${paint(p,window.PIECES[p])}</g>`;
+}));
+// book-diagram double rule, drawn outside the 984 square
+s+=`<rect x="-2.5" y="-2.5" width="989" height="989" fill="none" stroke="${C.ink}" stroke-width="5"/>`;
+s+=`<rect x="-7.5" y="-7.5" width="999" height="999" fill="none" stroke="${C.ink}" stroke-width="1.5"/>`;
+$('board').innerHTML=s;
+
+// ?white=...&black=... lets long names be tested
+const W={...G.white,...(Q.get('white')&&{name:Q.get('white')})},B={...G.black,...(Q.get('black')&&{name:Q.get('black')})};
+$('ev').textContent=Q.get('event')||[H.Site||H.Event,(H.Date||'').slice(0,4)].filter(x=>x&&!x.includes('?')).join(', ');
+$('wph').textContent=W.initials;$('bph').textContent=B.initials;
+$('wm').textContent='WHITE'+(W.rating?' · '+W.rating:'');
+$('bm').textContent='BLACK'+(B.rating?' · '+B.rating:'');
+const whiteMoved=N>0&&N%2===1;
+if(N){$(whiteMoved?'bot':'top').classList.add('moved');}
+const startNo=+G.start.split(' ')[5]||1;
+$('san').textContent=N?`${startNo+Math.floor((N-1)/2)}${whiteMoved?'.':'...'} ${last.san}`:'';
+if(N===G.plies.length){
+  const r=H.Result;
+  $('result').style.display='block';
+  $('score').textContent=r==='1-0'?'1-0':r==='0-1'?'0-1':'½-½';
+  $('how').textContent=G.resultNote||(last.san.endsWith('#')?'Checkmate':r==='1-0'?'Black resigned':r==='0-1'?'White resigned':'Draw');
+}
+
+// Names are never clipped: one line down to 46px, then two lines, then shrink.
+function fit(el,name,max){
+  el.parentNode.style.width=max+'px';
+  el.textContent=name;
+  for(let z=54;z>=46;z-=1){el.style.fontSize=z+'px';if(el.scrollWidth<=max)return;}
+  // two lines: break at the space that gives the narrowest longer line
+  const w=name.split(' ');
+  if(w.length>1){
+    const g=document.createElement('canvas').getContext('2d');g.font='700 46px Caslon,CaslonX';
+    let best=1,bw=1e9;
+    for(let i=1;i<w.length;i++){const m=Math.max(g.measureText(w.slice(0,i).join(' ')).width,g.measureText(w.slice(i).join(' ')).width);if(m<bw){bw=m;best=i;}}
+    el.classList.add('two');el.innerHTML='<span></span><span></span>';
+    el.children[0].textContent=w.slice(0,best).join(' ');el.children[1].textContent=w.slice(best).join(' ');
+  }
+  let z=46;el.style.fontSize=z+'px';
+  while(el.scrollWidth>max&&z>30)el.style.fontSize=(--z)+'px';
+}
+window.ready=document.fonts.load('700 50px Caslon').then(()=>Promise.all([
+  document.fonts.load('italic 30px Caslon'),document.fonts.load('700 50px CaslonX','ł'),
+  document.fonts.load('500 24px Mono'),document.fonts.load('700 21px Mono')])).then(()=>{
+  const san=$('san');let z=parseInt(getComputedStyle(san).fontSize);
+  while(san.offsetWidth>392&&z>52)san.style.fontSize=(--z)+'px';
+  const mw=N?san.offsetWidth:0;
+  $('move').style.width=mw+'px';
+  fit($('bn'),B.name,1010-214-mw-28);
+  fit($('wn'),W.name,N===G.plies.length?934-214-$('result').offsetWidth-28:720);
+  return true;
+});
+</script></body></html>
