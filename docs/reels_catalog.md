@@ -606,3 +606,26 @@ Seven new English reels, then Tamil versions of the three Tamil-tradition reels 
 - **Checked:** captions equal the voice text on all 9 lines; no frozen stretch of 0.5 s or more; contact sheets, full-size frames and mp4 frames. No Olympic rings, name, logos, brands or real flags.
 - **Not verified:** nobody has listened to it or watched it at speed.
 - **Known issues:** 46 MB file because of the moving crowd; the champion holds the pool wall for about 2 s while the line is spoken.
+
+### If This Temple Tree Could Talk: Uthirakosamangai and the 1700s
+
+**Temple traditions series, history reel, voiced (English)** | 47.8 s | folder `canvas/reels/uthirakosamangai-1700s/` | rebuild: `node reels/uthirakosamangai-1700s/audio.js && node render.js reels/uthirakosamangai-1700s` (run in `canvas/`)
+
+![Storyboard](img/uthirakosamangai_1700s_storyboard.png)
+
+- **Timeline:**
+  - 0-4.6 Hook: jujube tree in a temple courtyard at dawn; a 1700-1799 timeline draws itself.
+  - 4.6-11.6 Push in on the tree: "Tradition: 3,000 years", "Scientific dating: none found", Tamil temple name.
+  - 11.6-18.0 1709: sketch map of the Ramnad coast, cyclone and flood, then dry fields.
+  - 18.0-25.1 1742: copper plate (illustration, unreadable strokes), lamp, garland and flowers.
+  - 25.1-32.5 Village gifts light up one by one: c. 1732, 1742, c. 1760 (its priest).
+  - 32.5-38.9 The same king, first as a boy: fades at 1772, returns at 1781, fades at 1795.
+  - 38.9-44.5 Today's sandal paste festival; "1700s record: not found".
+  - 44.5-47.8 Tree at night with lamps, completed timeline, "+ Follow", back to dawn for the loop.
+- **Narration (fact-checked):** "If this temple tree could talk, what would it say about the 1700s? Tradition says Uthirakosamangai's jujube is three thousand years old. We found no scientific dating. In 1709, a great cyclone flooded the Ramnad kingdom around it. Worse famine followed. For the temple, a 1742 copper-plate grant records royal gifts, even for the goddess's Friday worship. Village gifts to the temple or its priest repeat: around 1732, 1742 and 1760. In the kingdom, the same king was removed twice, in 1772 and 1795. Today's yearly sandal paste festival? We found no 1700s record of it. Follow for more Tamil temple traditions."
+- **Sources:** mainly historian S. M. Kamal's books on the Sethupathi kings (Tamil Wikisource: copper plates, history, inscriptions); Indian Antiquary vols. 46 and 52; Dinamalar for the tree tradition. The c. 1732 gift rests on one brief list entry. The c. 1760 grant went to a hereditary temple officer. The 1742 plate was read in an unproofread transcription.
+- **Sound:** synthesized D drone, temple bells on scene changes, a soft tone on each year, low wind and rain for 1709. Voice 17.1 dB above music and effects; -14.2 LUFS, true peak -1.5 dBFS.
+- **Pronunciation:** en-IN-PrabhatNeural at +12% (the series uses -5%) with long pauses shortened, to fit 48 s. Respelled for the voice only: "Oothira Kosa-mangai", "seventeen-oh-nine", "Werse fammine"; other years spelled out. The hear-check returned every line, with "Ramnad" heard as "Ramnath".
+- **Checked:** captions equal the voice text on all 8 lines; on-screen years match the script; contact sheets, full-size frames and mp4 frames; no deity shown, faceless figures only.
+- **Not verified:** nobody has listened to it or watched it at speed; the un-narrated "1781" marker rests on Kamal, who cites a sanad of 7 March 1781; original Company records and epigraphy reports were not consulted.
+- **Known issues:** brisk voice; "Worse" (about 16.4 s) is recognised with low confidence; no account handle on the end card (`LABELS.handle` is empty); the map is a sketch, not to scale.
