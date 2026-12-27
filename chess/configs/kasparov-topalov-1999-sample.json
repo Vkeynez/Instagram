@@ -1,0 +1,5 @@
+{ "game": "configs/kasparov-topalov-1999.game.json",
+  "white": { "name": "Garry Kasparov", "initials": "GK", "photo": "photos/garry-kasparov.jpg", "rating": 2812 },
+  "black": { "name": "Veselin Topalov", "initials": "VT", "photo": "photos/veselin-topalov.jpg", "rating": 2700 },
+  "event": "Wijk aan Zee", "year": 1999, "resultNote": "Black resigned",
+  "startPly": 46, "endPly": 64, "intro": 1.5, "pace": 0.93, "slow": { "47": 0.4, "49": 0.35 }, "duration": 20 }

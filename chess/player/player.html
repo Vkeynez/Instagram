@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Chess player: Midnight Focus</title>
+<style>
+/* Midnight Focus. Gold (--gold*) is reserved for the last move and the current notation. */
+:root{
+  --ink:#0A0F19; --bg:#0D1320; --bg-glow:#1A2640;
+  --sq-light:#B3C0D4; --sq-dark:#5A6F91;
+  --gold:#F0BE55; --gold-light:#EBCB7A; --gold-dark:#BD9642;
+  --text:#F2F5FA; --muted:#95A4BD; --panel:#172136; --panel-line:#2C3A57;
+  --check:#D9364A;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+body{font-family:'MF Inter',Inter,sans-serif;color:var(--text);font-kerning:normal;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#stage{position:relative;width:1080px;height:1920px;
+  background:radial-gradient(900px 1050px at 540px 892px,var(--bg-glow) 0%,#121B2E 45%,var(--bg) 75%,var(--ink) 100%)}
+#event{position:absolute;left:0;top:196px;width:1080px;height:34px;line-height:34px;text-align:center;
+  font-size:28px;font-weight:500;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+
+.strip{position:absolute;left:48px;width:984px;height:160px;border-radius:24px;border:2px solid transparent}
+#black{top:230px}
+#white{top:1394px}
+/* side that just moved: lifted panel (no gold here) */
+.strip.moved{background:linear-gradient(180deg,#1D2942,var(--panel));border-color:var(--panel-line)}
+#black.moved{right:48px}
+#white.moved{right:48px}
+.photo{position:absolute;left:20px;top:18px;width:120px;height:120px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#3A4A6B,#222E49);border:3px solid #4A5A7C;
+  font-size:42px;font-weight:600;letter-spacing:.03em;color:#DCE4F2}
+.moved .photo{border-color:var(--text);box-shadow:0 0 0 5px rgba(242,245,250,.12)}
+.who{position:absolute;left:164px;top:0;height:156px;display:flex;flex-direction:column;justify-content:center}
+.name{font-size:52px;line-height:56px;font-weight:600;letter-spacing:-.012em;white-space:nowrap;color:#CBD5E7}
+.name.two{font-size:46px;line-height:50px;white-space:normal}
+.moved .name,.start .name{color:var(--text)}
+.meta{display:flex;align-items:center;gap:14px;margin-top:4px;font-size:30px;line-height:38px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.dot{width:26px;height:26px;border-radius:50%;flex:none}
+.dot.w{background:#FBFCFE;box-shadow:0 0 0 2px #6D7F9F}
+.dot.b{background:#05080F;box-shadow:0 0 0 2px #8D9DBB}
+
+#move{position:absolute;right:20px;top:0;height:156px;display:flex;align-items:center;justify-content:flex-end;
+  font-size:60px;font-weight:700;letter-spacing:-.015em;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+#result{position:absolute;top:0;height:156px;right:24px;display:none;flex-direction:column;align-items:flex-end;justify-content:center;white-space:nowrap}
+#result b{font-size:60px;line-height:66px;font-weight:700;letter-spacing:-.01em}
+#result span{font-size:30px;line-height:38px;font-weight:500;color:var(--muted)}
+
+#board{position:absolute;left:48px;top:400px;width:984px;height:984px;
+  box-shadow:0 0 0 2px #31405F,0 30px 80px rgba(0,0,0,.55),0 0 120px rgba(74,108,170,.16)}
+.sq{position:absolute;width:123px;height:123px}
+.sq.l{background:var(--sq-light)} .sq.d{background:var(--sq-dark)}
+.sq.l.last{background:var(--gold-light)} .sq.d.last{background:var(--gold-dark)}
+.sq.to::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 6px var(--gold)}
+.sq.l.to::after{box-shadow:inset 0 0 0 6px #B98A24}
+.sq.d.to::after{box-shadow:inset 0 0 0 6px #FFD778}
+.sq.check{background-image:radial-gradient(circle,var(--check) 0%,var(--check) 36%,rgba(217,54,74,.75) 54%,rgba(217,54,74,0) 72%)}
+.sq.check::before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 6px var(--check)}
+.coord{position:absolute;z-index:3;font-size:22px;line-height:1;font-weight:700}
+.coord.rank{left:6px;top:7px} .coord.file{right:6px;bottom:5px}
+.l .coord{color:#34466A} .d .coord{color:#F2F5FA}
+.piece{position:absolute;z-index:2;width:113px;height:113px;left:5px;top:5px;overflow:visible}
+.piece.w{filter:drop-shadow(0 3px 3px rgba(6,10,20,.42))}
+.piece.b{filter:drop-shadow(0 0 1.5px rgba(226,235,250,.55)) drop-shadow(0 3px 3px rgba(6,10,20,.35))}
+
+.piece.moving{z-index:6}
+.sq{z-index:0} #pieces{position:absolute;inset:0;z-index:2}
+#pieces .piece{left:0;top:0;will-change:transform}
+.photo{overflow:hidden} .photo img{width:100%;height:100%;object-fit:cover;display:block}
+</style></head>
+<body>
+<div id="stage">
+  <div id="event"></div>
+  <div class="strip" id="black"><div class="photo"></div><div class="who"><div class="name"></div><div class="meta"><i class="dot b"></i><span></span></div></div><div id="move"></div></div>
+  <div id="board"></div>
+  <div class="strip" id="white"><div class="photo"></div><div class="who"><div class="name"></div><div class="meta"><i class="dot w"></i><span></span></div></div><div id="result"><b></b><span></span></div></div>
+</div>
+<script>
+// Midnight Focus player. window.setup(cfg) loads a game, window.renderAt(t) draws the exact state at t seconds.
+// cfg: { game, pieces, white, black, event, year, startPly, moves:[{ply,at}], slide, resultNote }
+(()=>{
+const $=s=>document.querySelector(s), F='abcdefgh';
+let C,G,P,shown=null;
+const xy=s=>[F.indexOf(s[0])*123+5,(8-+s[1])*123+5];
+const paint=(p,white)=>white
+  ? P[p].replace(/#fff(?![0-9a-f])/gi,'#FBFCFE').replace(/#000(?![0-9a-f])/gi,'#0B101C')
+  : P[p].replace(/#000000|#000(?![0-9a-f])/gi,'#141C2E').replace(/#fff(?![0-9a-f])|#ececec/gi,'#CDD8EA').replace('stroke="#141C2E"','stroke="#0B101C"');
+const parse=fen=>{const m={};fen.split(' ')[0].split('/').forEach((row,r)=>{let f=0;for(const c of row){if(/\d/.test(c))f+=+c;else m[F[f++]+(8-r)]=c;}});return m;};
+const fenAt=n=>n?G.plies[n-1].fen:G.start;
+// everything that moves in ply n: [[from,to],...] (castling moves two pieces), and the captured square
+function motion(n){
+  const m=G.plies[n-1],b=parse(fenAt(n-1)),from=m.uci.slice(0,2),to=m.uci.slice(2,4),mv=[[from,to]];let cap=b[to]?to:null;
+  const p=b[from].toLowerCase();
+  if(p==='k'&&Math.abs(F.indexOf(from[0])-F.indexOf(to[0]))===2){const r=from[1];mv.push(to[0]==='g'?['h'+r,'f'+r]:['a'+r,'d'+r]);}
+  if(p==='p'&&from[0]!==to[0]&&!b[to])cap=to[0]+from[1];
+  return {mv,cap};
+}
+function board(n,moving){ // n = last ply whose move is indicated; moving = still sliding
+  const last=n?G.plies[n-1]:null, map=parse(fenAt(moving?n-1:n));
+  const from=last&&last.uci.slice(0,2),to=last&&last.uci.slice(2,4);
+  const turn=fenAt(n).split(' ')[1];
+  const chk=!moving&&last&&last.check?Object.keys(map).find(s=>map[s]===(turn==='w'?'K':'k')):null;
+  let h='';
+  for(let r=0;r<8;r++)for(let f=0;f<8;f++){const s=F[f]+(8-r);
+    const c=['sq',(r+f)%2?'d':'l',(s===from||(s===to&&!moving))?'last':'',(s===to&&!moving)?'to':'',s===chk?'check':''].join(' ');
+    h+=`<div class="${c}" style="left:${f*123}px;top:${r*123}px">${f===0?`<span class="coord rank">${8-r}</span>`:''}${r===7?`<span class="coord file">${F[f]}</span>`:''}</div>`;}
+  h+='<div id="pieces">';
+  for(const s in map){const p=map[s],w=p===p.toUpperCase(),[x,y]=xy(s);
+    h+=`<svg class="piece ${w?'w':'b'}" data-s="${s}" style="transform:translate(${x}px,${y}px)" viewBox="0 0 45 45">${paint(p,w)}</svg>`;}
+  $('#board').innerHTML=h+'</div>';
+  // strips and notation
+  for(const id of ['white','black'])$('#'+id).classList.toggle('moved',!!n&&(id==='white')===(n%2===1));
+  const mv=$('#move');mv.style.fontSize='';
+  mv.textContent=n?Math.ceil(n/2)+(n%2?'. ':'... ')+last.san:'';
+  let ms=60;while(mv.offsetWidth>330&&ms>52)mv.style.fontSize=(--ms)+'px';
+  const res=$('#result');
+  if(n===G.plies.length&&!moving){const r=G.headers.Result;res.querySelector('b').textContent=r==='1/2-1/2'?'½-½':r;res.querySelector('span').textContent=C.resultNote;res.style.display='flex';res.style.right='auto';res.style.left=(884-res.offsetWidth)+'px';}
+  else res.style.display='none';
+}
+window.setup=async cfg=>{
+  C=cfg;G=cfg.game;P=cfg.pieces;
+  await Promise.all([500,600,700].flatMap(w=>[['latin','U+0000-00FF,U+2000-206F,U+2212'],['latin-ext','U+0100-02AF,U+1E00-1EFF']].map(([s,r])=>{const f=new FontFace('MF Inter',`url(fonts/inter-${s}-${w}-normal.woff2)`,{weight:String(w),unicodeRange:r});document.fonts.add(f);return f.load();})));
+  $('#event').textContent=C.event+', '+C.year;
+  for(const id of ['white','black']){const el=$('#'+id),p=C[id],ph=el.querySelector('.photo');
+    if(p.photo){const i=new Image();i.src=p.photo;await i.decode();if(p.focus)i.style.objectPosition=p.focus;ph.replaceChildren(i);}else ph.textContent=p.initials;
+    const nm=el.querySelector('.name');nm.replaceChildren(...p.name.split(' ').flatMap((w,i)=>{const e=document.createElement('span');e.textContent=w;e.style.whiteSpace='nowrap';return i?[' ',e]:[e];}));
+    el.querySelector('.meta span').textContent=(id==='white'?'White':'Black')+(p.rating?'  ·  '+p.rating:'');el.classList.add('start');
+    const max=(id==='black'?958-330-32:600)-164;let s=52;while(nm.offsetWidth>max&&s>46)nm.style.fontSize=(--s)+'px';
+    if(nm.offsetWidth>max){nm.style.fontSize='';nm.classList.add('two');el.querySelector('.who').style.width=max+'px';}}
+  document.body.dataset.ready='1';
+};
+window.renderAt=t=>{
+  let cur=null;for(const m of C.moves)if(t>=m.at-1e-6)cur=m;
+  const n=cur?cur.ply:C.startPly,u=cur?Math.min(1,(t-cur.at)/C.slide+1e-6):1,moving=u<1,key=n+(moving?'m':'');
+  if(key!==shown){board(n,moving);shown=key;}
+  if(moving){const {mv,cap}=motion(n),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+    for(const [a,b] of mv){const el=$(`[data-s="${a}"]`),[x0,y0]=xy(a),[x1,y1]=xy(b);el.classList.add('moving');el.style.transform=`translate(${x0+(x1-x0)*e}px,${y0+(y1-y0)*e}px)`;}
+    if(cap)$(`[data-s="${cap}"]`).style.opacity=String(Math.max(0,Math.min(1,(1-e)*3)));}
+  return key;
+};
+})();
+</script>
+</body></html>
