@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Chess story player: Midnight Focus</title>
+<style>
+/* "Would You Take It?" story format in the Midnight Focus theme.
+   Gold = the last move and the offer. Red = the hunted king. Blue = the way out. */
+:root{
+  --ink:#0A0F19; --bg:#0D1320; --bg-glow:#1A2640;
+  --sq-light:#B3C0D4; --sq-dark:#5A6F91;
+  --gold:#F0BE55; --gold-light:#EBCB7A; --gold-dark:#BD9642;
+  --text:#F2F5FA; --muted:#95A4BD; --panel:#172136; --panel-line:#2C3A57;
+  --check:#D9364A;
+}
+:root{--red:#FF4D5E;--blue:#62B4FF}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+body{font-family:'MF Inter',Inter,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#stage{position:relative;width:1080px;height:1920px;background:radial-gradient(900px 1050px at 540px 932px,var(--bg-glow) 0%,#121B2E 45%,var(--bg) 75%,var(--ink) 100%)}
+#who{position:absolute;left:48px;top:204px;width:984px;height:100px;display:flex;align-items:center;justify-content:space-between}
+.pl{display:flex;align-items:center;gap:18px}.pl.b{flex-direction:row-reverse;text-align:right}
+.photo{width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid #4A5A7C;background:#222E49;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:600}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.pl.win .photo{border-color:var(--gold);box-shadow:0 0 0 5px rgba(240,190,85,.35),0 0 34px rgba(240,190,85,.55)}
+.pl b{display:block;font-size:38px;line-height:44px;font-weight:700}
+.pl span{display:flex;align-items:center;gap:9px;font-size:26px;line-height:32px;font-weight:500;color:var(--muted)}.pl.b span{justify-content:flex-end}
+.dot{width:20px;height:20px;border-radius:50%;flex:none}.dot.w{background:#FBFCFE;box-shadow:0 0 0 2px #6D7F9F}.dot.k{background:#05080F;box-shadow:0 0 0 2px #8D9DBB}
+#yr{position:absolute;left:0;right:0;text-align:center;font-size:30px;line-height:36px;font-weight:600;color:var(--muted)}
+#say{position:absolute;left:30px;width:1020px;top:318px;height:108px;display:flex;align-items:center;justify-content:center;font-weight:700;letter-spacing:-.02em;white-space:nowrap;text-transform:uppercase}
+#say.gold{color:var(--gold)}#say.red{color:var(--red)}
+#frame{position:absolute;left:48px;top:440px;width:984px;height:984px;overflow:hidden;box-shadow:0 0 0 2px #31405F,0 30px 80px rgba(0,0,0,.55)}
+#board{position:absolute;left:48px;top:400px;width:984px;height:984px;
+  box-shadow:0 0 0 2px #31405F,0 30px 80px rgba(0,0,0,.55),0 0 120px rgba(74,108,170,.16)}
+.sq{position:absolute;width:123px;height:123px}
+.sq.l{background:var(--sq-light)} .sq.d{background:var(--sq-dark)}
+.sq.l.last{background:var(--gold-light)} .sq.d.last{background:var(--gold-dark)}
+.sq.to::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 6px var(--gold)}
+.sq.l.to::after{box-shadow:inset 0 0 0 6px #B98A24}
+.sq.d.to::after{box-shadow:inset 0 0 0 6px #FFD778}
+.sq.check{background-image:radial-gradient(circle,var(--check) 0%,var(--check) 36%,rgba(217,54,74,.75) 54%,rgba(217,54,74,0) 72%)}
+.sq.check::before{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 6px var(--check)}
+.coord{position:absolute;z-index:3;font-size:22px;line-height:1;font-weight:700}
+.coord.rank{left:6px;top:7px} .coord.file{right:6px;bottom:5px}
+.l .coord{color:#34466A} .d .coord{color:#F2F5FA}
+
+#board{left:0;top:0;box-shadow:none;transform-origin:0 0}
+#squares,#pieces{position:absolute;inset:0}#pieces{z-index:2}
+.piece{position:absolute;width:113px;height:113px;left:0;top:0;overflow:visible}
+.piece.w{filter:drop-shadow(0 3px 3px rgba(6,10,20,.42))}.piece.b{filter:drop-shadow(0 0 1.5px rgba(226,235,250,.55)) drop-shadow(0 3px 3px rgba(6,10,20,.35))}
+.piece.moving{z-index:6}
+svg.layer{position:absolute;inset:0;width:984px;height:984px;overflow:visible}#under{z-index:1}#over{z-index:8}
+#edge{position:absolute;left:48px;top:440px;width:984px;height:984px;pointer-events:none}
+.btn{position:absolute;top:1448px;width:430px;height:104px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:700}
+#take{left:48px;background:var(--gold);color:#1A1304}#leave{left:500px;background:#17304E;color:#CFE7FF;border:3px solid var(--blue)}
+#note{position:absolute;left:48px;right:48px;top:1444px;text-align:center}
+#mv{font-size:44px;line-height:56px;font-weight:700;color:var(--gold)}#sub{font-size:34px;line-height:46px;font-weight:500;color:#C2CEE2}
+</style></head><body><div id="stage">
+<div id="who"><div class="pl w" id="white"><div class="photo"></div><div><b></b><span><i class="dot w"></i>White</span></div></div><div id="yr"></div><div class="pl b" id="black"><div class="photo"></div><div><b></b><span>Black<i class="dot k"></i></span></div></div></div>
+<div id="say"></div>
+<div id="frame"><div id="board"><div id="squares"></div><svg class="layer" id="under" viewBox="0 0 984 984"></svg><div id="pieces"></div><svg class="layer" id="over" viewBox="0 0 984 984"></svg></div></div>
+<div id="edge"></div><div class="btn" id="take"></div><div class="btn" id="leave"></div>
+<div id="note"><div id="mv"></div><div id="sub"></div></div>
+</div><script>
+// window.setup(cfg) then window.renderAt(t): every frame is a pure function of t.
+(()=>{
+const $=s=>document.querySelector(s),F='abcdefgh',clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),io=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,out=u=>1-Math.pow(1-u,3),lerp=(a,b,u)=>a+(b-a)*u;
+let C,G,P,shown=null;
+const xy=s=>[F.indexOf(s[0])*123+5,(8-+s[1])*123+5],mid=s=>{const[x,y]=xy(s);return[x+56.5,y+56.5]};
+const paint=(p,white)=>white
+  ? P[p].replace(/#fff(?![0-9a-f])/gi,'#FBFCFE').replace(/#000(?![0-9a-f])/gi,'#0B101C')
+  : P[p].replace(/#000000|#000(?![0-9a-f])/gi,'#141C2E').replace(/#fff(?![0-9a-f])|#ececec/gi,'#CDD8EA').replace('stroke="#141C2E"','stroke="#0B101C"');
+
+const parse=fen=>{const m={};fen.split(' ')[0].split('/').forEach((row,r)=>{let f=0;for(const c of row){if(/\d/.test(c))f+=+c;else m[F[f++]+(8-r)]=c;}});return m;};
+const fenAt=n=>n?G.plies[n-1].fen:G.start;
+// everything that moves in ply n: [[from,to],...] (castling moves two pieces), and the captured square
+function motion(n){
+  const m=G.plies[n-1],b=parse(fenAt(n-1)),from=m.uci.slice(0,2),to=m.uci.slice(2,4),mv=[[from,to]];let cap=b[to]?to:null;
+  const p=b[from].toLowerCase();
+  if(p==='k'&&Math.abs(F.indexOf(from[0])-F.indexOf(to[0]))===2){const r=from[1];mv.push(to[0]==='g'?['h'+r,'f'+r]:['a'+r,'d'+r]);}
+  if(p==='p'&&from[0]!==to[0]&&!b[to])cap=to[0]+from[1];
+  return {mv,cap};
+}
+
+function board(n,moving){
+  const last=n?G.plies[n-1]:null,map=parse(fenAt(moving?n-1:n)),from=last&&last.uci.slice(0,2),to=last&&last.uci.slice(2,4),turn=fenAt(n).split(' ')[1];
+  const chk=!moving&&last&&last.check?Object.keys(map).find(s=>map[s]===(turn==='w'?'K':'k')):null;
+  let h='';for(let r=0;r<8;r++)for(let f=0;f<8;f++){const s=F[f]+(8-r),c=['sq',(r+f)%2?'d':'l',(s===from||(s===to&&!moving))?'last':'',(s===to&&!moving)?'to':'',s===chk?'check':''].join(' ');
+    h+=`<div class="${c}" style="left:${f*123}px;top:${r*123}px">${f===0?`<span class="coord rank">${8-r}</span>`:''}${r===7?`<span class="coord file">${F[f]}</span>`:''}</div>`;}
+  $('#squares').innerHTML=h;h='';
+  for(const s in map){const p=map[s],w=p===p.toUpperCase(),[x,y]=xy(s);h+=`<svg class="piece ${w?'w':'b'}" data-s="${s}" style="transform:translate(${x}px,${y}px)" viewBox="0 0 45 45">${paint(p,w)}</svg>`;}
+  $('#pieces').innerHTML=h;
+}
+window.setup=async cfg=>{
+  C=cfg;G=cfg.game;P=cfg.pieces;
+  await Promise.all([500,600,700].flatMap(w=>[['latin','U+0000-00FF,U+2000-206F,U+2212'],['latin-ext','U+0100-02AF,U+1E00-1EFF']].map(([s,r])=>{const f=new FontFace('MF Inter',`url(fonts/inter-${s}-${w}-normal.woff2)`,{weight:String(w),unicodeRange:r});document.fonts.add(f);return f.load();})));
+  for(const id of ['white','black']){const p=C[id],ph=$(`#${id} .photo`);if(p.photo){const i=new Image();i.src=p.photo;await i.decode();ph.replaceChildren(i);}else ph.textContent=p.initials;$(`#${id} b`).textContent=p.short;}
+  $('#yr').textContent=C.year;$('#take').textContent=C.offer.take;$('#leave').textContent=C.offer.leave;
+  // the hunted king's path
+  C.steps=C.moves.filter(m=>m.ply>C.trail.fromPly&&G.plies[m.ply-1].uci.slice(0,2)===Object.entries(parse(fenAt(m.ply-1))).find(([s,p])=>p===C.trail.king)[0]).map(m=>({...m,from:G.plies[m.ply-1].uci.slice(0,2),to:G.plies[m.ply-1].uci.slice(2,4)}));
+  document.body.dataset.ready='1';
+};
+const arrow=(a,b,u,col,dash,op=1)=>{const[x0,y0]=mid(a),[x1,y1]=mid(b),L=Math.hypot(x1-x0,y1-y0),dx=(x1-x0)/L,dy=(y1-y0)/L,s=34,e=Math.max(s+1,s+(L-s-30)*u),X=x0+dx*e,Y=y0+dy*e,hx=X-dx*34,hy=Y-dy*34;
+  const line=(w,c)=>`<path d="M${x0+dx*s} ${y0+dy*s}L${hx+dx*4} ${hy+dy*4}" stroke="${c}" stroke-width="${w}" ${dash?'stroke-dasharray="20 16"':''} fill="none"/>`,head=(k,c)=>`<path d="M${X+dx*k} ${Y+dy*k}L${hx-dy*(24+k)-dx*k} ${hy+dx*(24+k)-dy*k}L${hx+dy*(24+k)-dx*k} ${hy-dx*(24+k)-dy*k}Z" fill="${c}"/>`;
+  return `<g opacity="${op}">${line(22,'#0A0F19')}${head(6,'#0A0F19')}${line(13,col)}${head(0,col)}</g>`;};
+const env=(t,a,b,i=.18,o=.18)=>clamp((t-a)/i)*clamp((b-t)/o);
+window.renderAt=t=>{
+  const R=C.rewind,rw=t>=R.t0;let n,u=1,moving=false,cur=null;
+  if(rw)n=Math.round(lerp(C.moves.at(-1).ply,C.startPly,io(clamp((t-R.t0)/(R.t1-R.t0)))));
+  else{for(const m of C.moves)if(t>=m.at-1e-6)cur=m;n=cur?cur.ply:C.startPly;u=cur?clamp((t-cur.at)/cur.slide+1e-6):1;moving=u<1;}
+  const key=n+(moving?'m':'');if(key!==shown){board(n,moving);shown=key;}
+  const ease=cur&&cur.drop?u*u:io(u);
+  // pieces in motion; "drop" moves fly in from above and land hard
+  if(moving){const{mv,cap}=motion(n);for(const[a,b]of mv){const el=$(`[data-s="${a}"]`),[x0,y0]=xy(a),[x1,y1]=xy(b),k=cur.drop?lerp(1.32,1,ease):1+.1*Math.sin(Math.PI*u);el.classList.add('moving');el.style.transform=`translate(${lerp(x0,x1,ease)}px,${lerp(y0,y1,ease)}px) scale(${k})`;}
+    if(cap)$(`[data-s="${cap}"]`).style.opacity=clamp((1-ease)*3);}
+  // the loop: the first and last frame both show the offered piece lifted off its square
+  const L=C.lift,el=(!rw&&!cur)||t>=L.t0?$(`[data-s="${L.square}"]`):null;if(el&&n===C.startPly){const k=t>=L.t0?1+.32*out(clamp((t-L.t0)/(L.t1-L.t0))):1.32,[x,y]=xy(L.square);el.classList.add('moving');el.style.transform=`translate(${x}px,${y}px) scale(${k})`;}
+  // king trail
+  let under='',over='';
+  const T=C.trail,on=rw?1-clamp((t-R.t1)/.15):env(t,T.t0,99,.3);
+  if(on>0){let pts=[mid(C.steps[0].from)],kp=pts[0];
+    for(const s of C.steps){if(s.ply>n)break;const q=(s.ply===n&&moving)?ease:1,a=mid(s.from),b=mid(s.to);kp=[lerp(a[0],b[0],q),lerp(a[1],b[1],q)];pts.push(kp);}
+    const d='M'+pts.map(p=>p.join(' ')).join('L'),focus=rw||t<T.glowEnd?1:0,pulse=.75+.25*Math.sin(t*2*Math.PI*1.35),dimT=t>=T.glowEnd&&!rw?.4:1;
+    under+=`<g opacity="${on*dimT}"><path d="${d}" stroke="#FF4D5E" stroke-opacity=".28" stroke-width="42" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="${d}" stroke="#FF4D5E" stroke-width="13" stroke-linejoin="round" stroke-linecap="round" fill="none"/>${pts.slice(0,-1).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="17" fill="#FF4D5E" stroke="#fff" stroke-opacity=".85" stroke-width="4"/>`).join('')}</g>`;
+    if(focus)under+=`<circle cx="${kp[0]}" cy="${kp[1]}" r="${66+8*pulse}" fill="url(#rg)" opacity="${on*pulse}"/>`;
+  }
+  const defs='<defs><radialGradient id="rg"><stop offset="0" stop-color="#FF4D5E" stop-opacity=".95"/><stop offset=".6" stop-color="#FF4D5E" stop-opacity=".6"/><stop offset="1" stop-color="#FF4D5E" stop-opacity="0"/></radialGradient><radialGradient id="gg"><stop offset="0" stop-color="#F0BE55" stop-opacity=".95"/><stop offset="1" stop-color="#F0BE55" stop-opacity="0"/></radialGradient></defs>';
+  // landing shockwaves
+  for(const m of C.moves){const p=G.plies[m.ply-1],a=t-(m.at+m.slide);if(rw||a<0||a>.42||!(p.capture||m.drop||m.big))continue;const[x,y]=mid(p.uci.slice(2,4)),q=out(a/.42),big=m.drop||m.big?1.7:1;over+=`<circle cx="${x}" cy="${y}" r="${lerp(40,95*big,q)}" fill="none" stroke="#FFE2A0" stroke-width="${(1-q)*16*big}" opacity="${1-q}"/>`;}
+  // spotlight: dim everything except the named squares
+  for(const s of C.spots||[]){const o=env(t,s.t0,s.t1)*s.level;if(o<=0)continue;let d='M-400 -400H1400V1400H-400Z';for(const k of s.keep){const[x,y]=xy(k);d+=`M${x-5} ${y-5}h123v123h-123Z`;}over=`<path d="${d}" fill="#070B14" fill-rule="evenodd" opacity="${o}"/>`+over;}
+  for(const g of C.glows||[]){const o=env(t,g.t0,g.t1);if(o<=0)continue;let[x,y]=mid(g.square);if(g.followPly){const m=C.moves.find(m=>m.ply===g.followPly),q=io(clamp((t-m.at)/m.slide)),b=mid(G.plies[m.ply-1].uci.slice(2,4));x=lerp(x,b[0],q);y=lerp(y,b[1],q);}under+=`<circle cx="${x}" cy="${y}" r="78" fill="url(#gg)" opacity="${o*(.8+.2*Math.sin(t*8))}"/>`;}
+  for(const q of C.lit||[]){const o=env(t,q.t0,q.t1);if(o<=0)continue;const[x,y]=xy(q.square);under+=`<rect x="${x-1}" y="${y-1}" width="115" height="115" rx="10" fill="#62B4FF" fill-opacity="${.55*o}" stroke="#D8EEFF" stroke-width="7" stroke-opacity="${o}"/>`;}
+  for(const a of C.arrows||[]){const o=env(t,a.t0,a.t1,.05,.15);if(o>0)over+=arrow(a.from,a.to,out(clamp((t-a.t0)/.35)),a.color,a.dash,o);}
+  const O=C.offer;if(t>=O.ring0&&t<O.ring1){const[x,y]=mid(O.square),q=1-(t-O.ring0)/(O.ring1-O.ring0),c=2*Math.PI*78;over+=`<circle cx="${x}" cy="${y}" r="78" fill="none" stroke="#0A0F19" stroke-opacity=".6" stroke-width="18"/><circle cx="${x}" cy="${y}" r="78" fill="none" stroke="#F0BE55" stroke-width="13" stroke-linecap="round" stroke-dasharray="${c*q} ${c}" transform="rotate(-90 ${x} ${y})"/>`;}
+  $('#under').innerHTML=defs+under;$('#over').innerHTML=over;
+  // camera: keyframes {t,s,at:square} glide between, plus landing shakes
+  let k0=C.camera[0],k1=k0;for(const k of C.camera){if(k.t<=t)k0=k1=k;else{k1=k;break;}}
+  const q=k1===k0?0:io(clamp((t-k0.t)/(k1.t-k0.t))),s=lerp(k0.s,k1.s,q),A=mid(k0.at),B=mid(k1.at),fx=lerp(A[0],B[0],q),fy=lerp(A[1],B[1],q);
+  let X=clamp(492-fx*s,984-984*s,0),Y=clamp(492-fy*s,984-984*s,0);
+  for(const h of C.shakes||[]){const a=t-h.t;if(a>=0&&a<.4){const d=h.amp*Math.pow(1-a/.4,2);X+=d*Math.sin(a*95);Y+=d*Math.cos(a*80);}}
+  $('#board').style.transform=`translate(${X}px,${Y}px) scale(${s})`;
+  let e='none';for(const f of C.flashes||[]){const a=t-f.t;if(a>=0&&a<f.d){const o=Math.pow(1-a/f.d,1.5);e=`inset 0 0 ${120*o+20}px ${26*o}px rgba(${f.rgb},${o})`;}}$('#edge').style.boxShadow=e;
+  // words
+  let w=null;for(const x of C.words)if(t>=x.t0&&t<x.t1)w=x;const S=$('#say');
+  if(w){if(S.dataset.k!==w.text+w.t0){S.dataset.k=w.text+w.t0;S.textContent=w.text;S.className=w.color||'';let z=w.size||92;S.style.width='max-content';S.style.fontSize=z+'px';while(S.offsetWidth>984&&z>40)S.style.fontSize=(--z)+'px';S.style.width='1020px';}
+    const a=t-w.t0,z=w.t0===0?1:a<.1?lerp(.8,1.06,a/.1):a<.18?lerp(1.06,1,(a-.1)/.08):1;S.style.transform=`scale(${z})`;S.style.opacity=w.t0===0?1:clamp(a/.05);}else S.style.opacity=0;
+  // buttons
+  const bo=env(t,O.show,O.hide,.15,.15),pr=clamp((t-O.press)/.1)*clamp((O.press+.3-t)/.15);
+  $('#take').style.cssText=`opacity:${bo};transform:scale(${1-.09*pr});box-shadow:0 0 ${60*pr}px rgba(240,190,85,${pr})`;$('#leave').style.cssText=`opacity:${bo*(t>O.press?.3:1)}`;
+  const nt=!rw&&cur&&bo<=0;$('#mv').textContent=nt?Math.ceil(n/2)+(n%2?'. ':'... ')+G.plies[n-1].san:'';
+  let sb='';for(const x of C.subs||[])if(t>=x.t0&&t<x.t1)sb=x.text;$('#sub').textContent=sb;
+  $('#white').classList.toggle('win',t>=C.win.t0&&t<C.win.t1&&C.win.who==='white');$('#black').classList.toggle('win',t>=C.win.t0&&t<C.win.t1&&C.win.who==='black');
+  return key;
+};
+})();
+</script></body></html>

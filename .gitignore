@@ -25,3 +25,4 @@ voice-samples/piper-mp3/
 voice-samples/piper.html
 
 chess/videos/.work-*/
+chess/stories/*/voice/*.wav

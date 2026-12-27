@@ -1,0 +1,8 @@
+{ "voice": "en-US-AndrewNeural", "rate": "-24%",
+  "lines": {
+  "free": "Free rook.", "would": "Would you take it?", "two": "You have two seconds.", "takes": "He takes it.",
+  "runs": "Now his king runs.", "knight": "A knight, too.", "square": "One square to run to.", "threat": "Kasparov threatens checkmate.",
+  "saved": "Saved. Just.", "coming": "Kasparov keeps coming.", "check1": "Check!", "check2": "Check!", "check3": "Check!", "check4": "Check!",
+  "quiet": "Then, one quiet move.", "another": "Another free rook.", "falls": "The queen falls.", "wins": "Kasparov wins.",
+  "no": "He could have said no.", "you": "Would you?" },
+  "pitch": { "check2": "+4Hz", "check3": "+8Hz", "check4": "+13Hz" }, "rates": { "check1": "-8%", "check2": "-8%", "check3": "-8%", "check4": "-8%" } }
