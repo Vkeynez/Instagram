@@ -1,0 +1,976 @@
+{
+ "found": [
+  {
+   "examples": [
+    {
+     "title": "The Greatest Queen Sacrifice in Chess History | Nezhmetdinov vs Chernikov (1962)",
+     "creator": "agadmator (Antonio Radic)",
+     "url": "https://en.wikipedia.org/wiki/Agadmator",
+     "format": "Long video, 8:38, published 2017-07-19 (length and date from a search listing of a YouTube mirror, https://yt.chop.dev/en/v/G90SVhxKeig, page itself not opened). One old game on a board, with voice commentary.",
+     "views": "over 7.5 million as of August 2025",
+     "views_source": "https://en.wikipedia.org/wiki/Agadmator",
+     "what_happens": "Source: a detailed analysis of one 1962 game, listed as his most popular video. The game is known for a queen sacrifice. I could not watch the video, so its opening seconds are not confirmed.",
+     "why_it_works": "Inference: the title sells one astonishing moment (queen given away, 'greatest in history') and puts the names, unknown to casual viewers, second. This is the best proof found that a replay of an old game can reach millions."
+    },
+    {
+     "title": "agadmator house format, e.g. 'You Haven't Seen Chaos Until You See This Game | Kholmov vs Bronstein | USSR Championship (1964/65)' and 'Chaos is the Bare Minimum || Mikhail Tal vs David Bronstein'",
+     "creator": "agadmator",
+     "url": "https://www.avclub.com/agadmator-chess-youtuber",
+     "format": "Long video, about 15 minutes on average. Wooden board in the centre, player photos, wooden sound on each move, small presenter camera, one game per video. The two listed videos are 20:38 and 20:36.",
+     "views": "94,944 (Kholmov, posted 2026-11-27) and 98,755 (Tal, posted 2026-11-23), read 2026-12-27",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@agadmator/videos/",
+     "what_happens": "AV Club says each video opens with 'Hello everyone!', a quote and a dramatic title, and that he turns each game into a dramatic narrative, uncovering 'the hidden theater' in how pieces interact.",
+     "why_it_works": "The look is very close to the owner's design (board, photos, wooden sounds). Inference: the difference is the voice and story. For scale, his 2026 world championship games got about 243,000 to 405,000 in the same list, so a classic without a news event draws less by default and needs a stronger hook."
+    },
+    {
+     "title": "SAC THE QUEEN",
+     "creator": "GothamChess (Levy Rozman)",
+     "url": "https://vidiq.com/youtube-stats/channel/@gothamchess/videos/-wu7Q1bmYu0/",
+     "format": "Short, 8 seconds, posted 2026-12-08",
+     "views": "20.32 million on its vidIQ page (19,666,944 in the channel list), read 2026-12-27",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@gothamchess/videos/-wu7Q1bmYu0/",
+     "what_happens": "Not confirmed. Only title, length and numbers were readable. It has about 217,700 likes and 14,080 comments, and vidIQ rates it at about 6.7 times the channel average.",
+     "why_it_works": "Inference from title and length: one idea, one moment, over in 8 seconds. It is the top item among his 48 latest uploads. His 10 million subscribers also drive the number."
+    },
+    {
+     "title": "BRILLIANT QUEEN SACRIFICE AT WORLD CHESS CHAMPIONSHIP!",
+     "creator": "GothamChess",
+     "url": "https://vidiq.com/youtube-stats/channel/@gothamchess/videos/00HGDLmo5Tk/",
+     "format": "Long game recap by title, 21:55, posted 2026-12-08",
+     "views": "2,206,249, read 2026-12-27",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@gothamchess/videos/index.md",
+     "what_happens": "Content not confirmed beyond the title. The title names the event and the shocking move, not the players.",
+     "why_it_works": "Inference: a real top-level game is sold through its single most dramatic move. Posted the same day as the 8-second 'SAC THE QUEEN', which has about nine times the views."
+    },
+    {
+     "title": "FUNNIEST GUESS THE ELO OF ALL TIME",
+     "creator": "GothamChess",
+     "url": "https://vidiq.com/youtube-stats/channel/@gothamchess/videos/MjadgkqoWzs/",
+     "format": "Recurring series, long video, 47:23, posted 2026-12-24",
+     "views": "3,215,111, read 2026-12-27",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@gothamchess/videos/index.md",
+     "what_happens": "Format per elo-guessr's article (a fan site): the creator goes through amateur games, reacts to the moves, guesses the player's rating, then the real rating is revealed. https://elo-guessr.pages.dev/blog/famous-youtubers-guess-the-elo.html",
+     "why_it_works": "Inference: a question is open from the start and answered at the end, and even a weak player can guess along. The board moves become clues rather than just moves."
+    },
+    {
+     "title": "PIECES CAN SEE EVERYTHING",
+     "creator": "GothamChess",
+     "url": "https://vidiq.com/youtube-stats/channel/@gothamchess/videos/p7aF-TXvQMA/",
+     "format": "Short, 29 seconds, posted 2026-12-15",
+     "views": "10.68 million, read 2026-12-27",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@gothamchess/videos/p7aF-TXvQMA/",
+     "what_happens": "Not confirmed. Only title and numbers were readable. Similar short titles: 'FORTNITE CHESS' (0:11, 14,269,919), 'NEW CHESS MOVE' (0:18, 10,430,674), 'POOL CHESS' (0:24, 6,408,343).",
+     "why_it_works": "Inference: titles suggest a simple idea anyone gets without knowing theory, with pieces treated as characters. That can be borrowed on a real game, for example by showing what a piece 'sees' or threatens."
+    },
+    {
+     "title": "Praggnanandhaa vs Ganguly (Tata Steel Chess India blitz, 2018)",
+     "creator": "ChessBase India (Sagar Shah's channel)",
+     "url": "https://chessbase.in/news/Praggnanandhaa-Ganguly-Youtube-20-million-video",
+     "format": "Long video of a live blitz game, 19:45",
+     "views": "20.5 million on 27 April 2019; 86 million in ChessBase India's 3-million-subscriber article (undated in what I read, it cites 9 January 2025 data)",
+     "views_source": "https://chessbase.in/news/chessbase-india-hits-3-million-subscribers",
+     "what_happens": "A 13-year-old who had lost six straight games beats a 36-year-old veteran. Both have under 10 seconds from about the 13-minute mark. The veteran lets him deliver checkmate, then shakes his hand with a smile.",
+     "why_it_works": "ChessBase India itself credits the age contrast, sharp opening, time pressure, endgame, sportsmanship and underdog win. Inference: people followed a human story and a ticking clock, not the opening theory. Real footage helped, which this series will not have."
+    },
+    {
+     "title": "The shortest game of Magnus Carlsen",
+     "creator": "ChessBase India",
+     "url": "https://chessbase.in/news/chessbase-india-hits-3-million-subscribers",
+     "format": "Video; exact length not confirmed",
+     "views": "77 million (same undated article, about 2025)",
+     "views_source": "https://chessbase.in/news/chessbase-india-hits-3-million-subscribers",
+     "what_happens": "Details of the game not confirmed. The title promises one extreme fact about the most famous player.",
+     "why_it_works": "Inference: a superlative plus a famous name makes a clear promise. Others in the channel's top five work alike: 'Magnus Carlsen arrives 2:30 mins late' (20 million), 'Nakamura cannot believe he could...' (27 million)."
+    },
+    {
+     "title": "3150 Rated Player TROLLED Me Into Thinking He's a Beginner",
+     "creator": "Anna Cramling",
+     "url": "https://vidiq.com/youtube-stats/channel/@annacramling/videos/A0odYlP4rgA/",
+     "format": "Long video, 12:52, posted 2026-12-18",
+     "views": "1,497,893, read 2026-12-27",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@annacramling/videos/index.md",
+     "what_happens": "From the title: a very strong player pretends to be a beginner. Her all-time top videos, per a search summary of a May 2024 Chess.com article, are a game with Magnus Carlsen (over 13 million) and her grandmaster mother facing a New York hustler (12 million). The article page itself was blocked.",
+     "why_it_works": "Inference: viewers know a secret one player does not and wait for the reveal. It was the most viewed of her 48 latest uploads; plain chess-content titles such as 'New INCREDIBLE Chess Opening: The Unicorn Attack!!!!' got 29,728."
+    },
+    {
+     "title": "Guess our chess ELO",
+     "creator": "BotezLive (Alexandra and Andrea Botez)",
+     "url": "https://vidiq.com/youtube-stats/channel/@botezlive/videos/EOlNwEcEDmw/",
+     "format": "Short, 24 seconds, posted 2026-10-20",
+     "views": "1,192,271, read 2026-12-27",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@BotezLive/videos/index.md",
+     "what_happens": "Content not confirmed beyond the title, which asks viewers to guess. A sacrifice Short, 'he sacrificed the rook' (0:15), has 811,461.",
+     "why_it_works": "Inference: a question in the title gives people a reason to stay and to comment. The guessing idea also works inside a 24-second Short."
+    },
+    {
+     "title": "Analyzing Epic Kasparov vs Topalov Chess Game Part 2 (cautionary example)",
+     "creator": "thechesswebsite",
+     "url": "https://vidiq.com/youtube-stats/channel/@chesswebsite/videos/0pleYBm6rMk/",
+     "format": "Short, 58 seconds, posted 2024-04-18, one of several parts",
+     "views": "4,218. Sister Shorts: 1,933 ('Analyzing Kasparov vs Topalov Chess Game', 0:43) and 1,889 ('In-between Chess Move', 0:58), read 2026-12-27",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@chesswebsite/videos/index.md",
+     "what_happens": "The same game the owner sampled, cut into analysis parts. Exact content not confirmed.",
+     "why_it_works": "It did not work well. Inference: 'Analyzing' plus two surnames gives a casual viewer no reason to stop, and splitting the game into parts means no single Short has the payoff. The game's fame alone did not carry it. Channel strength may also explain it."
+    }
+   ],
+   "lessons": [
+    {
+     "lesson": "Sell the one shocking moment, not the game. Lead title and first frame with 'He gave away his rook. On purpose.' and put 'Kasparov vs Topalov, 1999' in small text.",
+     "evidence": "agadmator's top video is titled 'The Greatest Queen Sacrifice in Chess History' (over 7.5 million) and covers a 1962 game between players casual viewers will not know. GothamChess's 8-second 'SAC THE QUEEN' has about 20 million. By contrast, 'Analyzing ... Kasparov vs Topalov' Shorts have 1,900 to 4,200. The channels differ hugely in size, so this is a pattern, not proof.",
+     "strength": "strong"
+    },
+    {
+     "lesson": "Keep the clean board, but add a storyteller. A voice or short on-screen lines should say who wants what and what is about to go wrong.",
+     "evidence": "agadmator already uses nearly the owner's look (wood board, player photos, wooden move sounds), and AV Club praises the narrative and 'hidden theater', calling him 'a writer, really'. The missing part in the sample is story, not graphics. No silent board-only replay with large views was found, though the search was limited.",
+     "strength": "strong"
+    },
+    {
+     "lesson": "Open a question in the first two seconds and answer it at the end: 'Can you see the move?', 'Who is winning?', 'Why did he do this?'. Freeze before the key move with a 3-second countdown.",
+     "evidence": "Guess the Elo holds a 47-minute video at 3.2 million views, and Botez's 24-second 'Guess our chess ELO' reached 1.19 million. The freeze and countdown are my suggestion; no source tested them.",
+     "strength": "medium"
+    },
+    {
+     "lesson": "Do not play every move at the same speed. Race through the opening, slow down before the sacrifice, stop on it, then accelerate through the king hunt.",
+     "evidence": "ChessBase India credits time pressure and a clear dramatic turn for its 86-million-view game. High-performing GothamChess Shorts run about 8 to 30 seconds, which leaves no room for a full game at one move a second. The pacing advice is inference.",
+     "strength": "medium"
+    },
+    {
+     "lesson": "Give each game a human story in one line: age, stakes, underdog, revenge, last chance.",
+     "evidence": "ChessBase India's own reasons for its biggest video: a 13-year-old on a six-game losing streak beats a 36-year-old veteran, with good sportsmanship. This also shows huge appetite for chess on an Indian channel.",
+     "strength": "strong"
+    },
+    {
+     "lesson": "Make it readable to someone who barely knows chess: glow the pieces that matter, show danger lines to the king, use plain words, and treat pieces as characters.",
+     "evidence": "GothamChess Shorts with ideas anyone can grasp from the title drew millions ('PIECES CAN SEE EVERYTHING' 10.7 million, 'FORTNITE CHESS' 14.3 million). Rozman told Tubefilter his videos lean toward 'chess entertainment' and that instructional videos 'don't do that well historically' (https://www.tubefilter.com/2023/06/08/youtube-millionaires-gothamchess/amp/). The visual devices are my inference.",
+     "strength": "medium"
+    },
+    {
+     "lesson": "Make two cuts per game: an 8 to 20 second 'one moment' Short, and a 40 to 60 second story version. Do not split one game into Part 1, 2, 3 without a payoff in each.",
+     "evidence": "On one day GothamChess posted both a 22-minute queen sacrifice recap (2.2 million) and an 8-second queen sacrifice Short (about 20 million). The multi-part Kasparov-Topalov Shorts stayed below 4,300. The 40 to 60 second length is a suggestion to test.",
+     "strength": "medium"
+    },
+    {
+     "lesson": "Tie releases of old games to today's news and names, such as posting a Tal attack when Gukesh or Carlsen plays a similar sacrifice.",
+     "evidence": "In agadmator's latest 48 uploads, three classic games got about 61,000 to 99,000 views, while 2026 world championship games got about 243,000 to 405,000. ChessBase India also titled a new game 'The spirit of Mikhail Tal entered his body' (110,012).",
+     "strength": "medium"
+    },
+    {
+     "lesson": "Use superlatives only where the game earns them: shortest, greatest, only, never. They tell strangers why this one matters.",
+     "evidence": "'The shortest game of Magnus Carlsen' (77 million) and 'The Greatest Queen Sacrifice in Chess History' (over 7.5 million).",
+     "strength": "medium"
+    }
+   ],
+   "gaps": [
+    "I could not watch any video. YouTube pages returned no details, so first seconds, spoken lines and on-screen content are not confirmed except agadmator's 'Hello everyone!', quote and dramatic title, as described by AV Club.",
+    "vidIQ lists cover only each channel's latest 48 uploads in late 2026, not all-time tops. Views from giant channels reflect audience size as well as format.",
+    "No agadmator Kasparov-Topalov or Morphy video view count was found, and none for GothamChess's 'The Most Famous Chess Game Of All Time' (Opera Game). A Kasparov-Topalov Short exists at https://www.youtube.com/shorts/A6V7Z2lnBGc, views not confirmed.",
+    "No view count was found for any animated, board-only famous-game Short with large reach. The absence is not proof the format fails.",
+    "No chess video views were found for Samay Raina's own channel. ChessBase India's stream 'Reaching 2000 with BM Samay Raina + epic match with Amruta Mokal' (2:55:51) had 1,094,295 views: https://vidiq.com/youtube-stats/channel/@chessbaseindiachannel/videos/SzKgjM5zahk/",
+    "Hikaru: 'Magnus vs Hikaru, Legendary Battle' (1:57) had 2,621,593 views (https://vidiq.com/youtube-stats/channel/@gmhikaru/videos/zssm4RE6U-k/), but its content and format were not confirmed.",
+    "Chess.com news pages, some blogs and an interview with Rozman were blocked (403). The Cramling 13 and 12 million figures come only from a search summary.",
+    "agadmator's 'pause the video' prompt could not be confirmed in any source read.",
+    "No Instagram Reels data was collected, and no retention figures were found for any video."
+   ]
+  },
+  {
+   "examples": [
+    {
+     "title": "Is This The SADDEST Trap?",
+     "creator": "Chess360 (@realchess360, Italy, 266K subscribers)",
+     "url": "https://www.youtube.com/shorts/VStK0FzH2eo",
+     "format": "Short, 1:30. 3D wooden board, pieces with cartoon eyes, captions, a real opening trap as the plot",
+     "views": "About 80.07M views, 1.95M likes, 11.6K comments (stats page read 27 Dec 2026; published 27 May 2026)",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@realchess360/videos/VStK0FzH2eo/",
+     "what_happens": "SEEN in 3 preview frames YouTube publishes (not the full video): warm wooden 3D board seen from a low, tilted angle; googly-eyed pieces; squares glow yellow and red; thick red arrows; the camera view differs in every frame, one being an extreme close-up of a fallen dark piece; one or two words of caption at a time. The channel description opens with 'have you ever spoken to a pawn?' and says the animations are 100% human-made.",
+     "why_it_works": "INFERENCE: the title promises a feeling, the pieces are characters, and the camera goes to the piece that matters. A viewer who cannot read chess can still follow who is in trouble. Voice and sound not confirmed, but the word-by-word captions suggest narration."
+    },
+    {
+     "title": "This is the DUMBEST Trap In Chess History",
+     "creator": "Chess360",
+     "url": "https://vidiq.com/youtube-stats/channel/@realchess360/videos/sj6gxCa5LcQ/",
+     "format": "Short, 1:46. Same 3D character-board format",
+     "views": "10,792,100 (as of 27 Dec 2026; published 17 Nov 2026)",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@realchess360/videos/",
+     "what_happens": "SEEN in 3 preview frames: a high three-quarter view with a piece on a lit square and dust; a giant cartoon mallet striking a piece on a red square; then a low view past the white king to a queen landing in a puff of dust on a red path. One-word captions.",
+     "why_it_works": "INFERENCE: captures become physical events with weight, not a sprite sliding between squares. The same channel's four long-form lessons in the sample drew only 557 to 2,945 views, so the Shorts treatment appears to matter, though the format and age of the videos differ too."
+    },
+    {
+     "title": "8 Pawns Vs Queen Who Wins?",
+     "creator": "ChessRush (@chessrush2006, joined Aug 2026, 76.4K subscribers, 83.2M total views from 70 videos)",
+     "url": "https://vidiq.com/youtube-stats/channel/@chessrush2006/videos/jvPyXBzcfgI/",
+     "format": "Short, 2:08. Plain flat 2D board, no face visible in the preview frames",
+     "views": "About 8.0M views, 102.9K likes, 237 comments (27 Dec 2026; published 27 Sep 2026)",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@chessrush2006/videos/jvPyXBzcfgI/",
+     "what_happens": "SEEN in 3 preview frames: black background, board across the full width, matchup written above ('8 Pawns Vs Queen') and 'Who Wins?' below in every frame. The queen holds a gun with a red arrow at its target; later a meme face stands in for a piece.",
+     "why_it_works": "INFERENCE: the closest proof that a simple flat board can carry a Short. One question stays on screen from start to finish, the sides are lopsided, and anyone can guess. A sister video, '8 Queens Vs 8 Queens', is cited by vidIQ at 16.5M."
+    },
+    {
+     "title": "4 Pawns Vs 4 Rooks Who Wins?",
+     "creator": "ChessRush",
+     "url": "https://vidiq.com/youtube-stats/channel/@chessrush2006/videos/QQqyPlWr2hg/",
+     "format": "Short, 2:08. Same fixed template",
+     "views": "5,440,835 (27 Dec 2026; published 5 Nov 2026)",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@chessrush2006/videos/",
+     "what_happens": "SEEN in 3 preview frames: pawns replaced by a comic character image with red arrows showing where they want to go; a rook holding a gun with a long red arrow aimed at the black king.",
+     "why_it_works": "INFERENCE: arrows show intent before the move, so the viewer waits for something specific. The identical layout makes it a recognisable series. Results vary widely: the same template ranges from about 28K to 7.9M in the 48-video sample."
+    },
+    {
+     "title": "SAC THE QUEEN",
+     "creator": "GothamChess",
+     "url": "https://vidiq.com/youtube-stats/channel/@gothamchess/videos/-wu7Q1bmYu0/",
+     "format": "Short, 8 seconds. Board on top, creator reacting below",
+     "views": "About 20.3M views, 217.7K likes, 14.1K comments (27 Dec 2026; published 8 Dec 2026)",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@gothamchess/videos/-wu7Q1bmYu0/",
+     "what_happens": "SEEN in 3 preview frames: a real Sindarov-Gukesh position with names, ratings and clocks around the board, caption 'the Queen?'; then a big physical celebration, with the board smaller at the top.",
+     "why_it_works": "INFERENCE: one move, one emotion, over in 8 seconds. It was the most viewed of 48 recent uploads. Caution: a famous face, a 10M-subscriber channel and a live world championship all help, so the view count will not transfer."
+    },
+    {
+     "title": "PIECES CAN SEE EVERYTHING",
+     "creator": "GothamChess",
+     "url": "https://vidiq.com/youtube-stats/channel/@gothamchess/videos/p7aF-TXvQMA/",
+     "format": "Short, 29 seconds. Mostly face and voice, with the board used for the shock moment",
+     "views": "About 10.68M views, 302K likes (27 Dec 2026; published 15 Dec 2026)",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@gothamchess/videos/p7aF-TXvQMA/",
+     "what_happens": "SEEN in 3 preview frames: caption 'move?' over a worried face; then the whole frame turns red while the board shows a red '??' badge on the bad move; then an extreme face close-up on black.",
+     "why_it_works": "INFERENCE: a full-screen colour change and a '??' badge tell a non-player that something terrible happened, without any chess knowledge. This can be copied on a board-only video."
+    },
+    {
+     "title": "ROOK BRILLIANT GOES BRRR",
+     "creator": "Happychess (Belgium, 41.8K subscribers)",
+     "url": "https://vidiq.com/youtube-stats/channel/@officialhappychess/videos/i_5cDoPeJVY/",
+     "format": "Short. Motion-graphics chess edit around one brilliant move (length not confirmed)",
+     "views": "2,068,334 (27 Dec 2026; published 10 Oct 2025)",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@officialhappychess/",
+     "what_happens": "SEEN in 3 preview frames: flat board with mascot and the words 'ROOK BRILLIANT'; then the board drops into darkness and the camera is at piece level, a rook lit in teal with a large '!!' badge behind it; then a glitch, colour-split effect.",
+     "why_it_works": "INFERENCE: the look changes only for the hero move, so the viewer knows this is the moment. It is a dark theme with a single accent colour, very close to the owner's navy and gold."
+    },
+    {
+     "title": "ALIEN GAMBIT: is this the most famous gambit in chess?",
+     "creator": "Happychess",
+     "url": "https://vidiq.com/youtube-stats/channel/@officialhappychess/videos/HzTMuSfMoSw/",
+     "format": "Short, 21 seconds. Themed edit of one opening idea",
+     "views": "605,269 (27 Dec 2026; published 15 Dec 2026), the best of its 48 most recent uploads",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@officialhappychess/videos/",
+     "what_happens": "SEEN in 3 preview frames: dimmed board with a big title and alien icon in the centre; a reaction photo pinned on the board; then a tilted, zoomed board with a knight framed in teal and two attacked pieces on red squares.",
+     "why_it_works": "INFERENCE: name and theme come first, then the camera isolates one attack and dims the rest. On the same channel, 'Sindarov vs Gukesh - Game 1, the full game in one edit' (45 s) had only 24,412 views after a month."
+    },
+    {
+     "title": "Analyzing Epic Kasparov vs Topalov Chess Game Part 2 (counter-example)",
+     "creator": "thechesswebsite (632K subscribers)",
+     "url": "https://vidiq.com/youtube-stats/channel/@chesswebsite/videos/0pleYBm6rMk/",
+     "format": "Short, 58 seconds. The same game as the owner's sample, cut into parts with captions",
+     "views": "About 4,220 views, 65 likes, 0 comments (27 Dec 2026; published 18 Apr 2024). Four other Shorts in the series: roughly 1,500 to 1,900",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@chesswebsite/videos/",
+     "what_happens": "SEEN in 3 preview frames: static flat board, red label 'Analyzing Kasparov vs. Topalov chess game part 2', explanatory captions such as 'after Topalov took back', and at the end 'click the link below for the full video'.",
+     "why_it_works": "It DID NOT work. INFERENCE: a label instead of a question, a start in the middle of the analysis, no visual peak, and an ending that sends people away. The channel's general weakness on Shorts may also play a part. It shows that a famous game and captions are not enough on their own."
+    },
+    {
+     "title": "If chess could talk (two pawns in a kitchen)",
+     "creator": "maslovx.ai (Instagram)",
+     "url": "https://www.instagram.com/reel/Df9y9d-tp1a/",
+     "format": "Reel, about 40 seconds. 2D cartoon, Russian dialogue, subtitles",
+     "views": "Views not confirmed. Over 190,000 likes and 900+ comments, as reported by a third-party case study; date not shown",
+     "views_source": "https://alici.ai/formulas/media/maslovx-ai/e3b5553b-9d0a-5b37-9486-a131aa6ef22c-maslovx-ai-chess-pawn-comedy-animation",
+     "what_happens": "PER THE CASE STUDY: text 'If chess could talk:' for the first 3 seconds; a pawn complains of standing for 20 minutes; an angry queen and smug king appear; cuts every 2 to 3 seconds; a giant human hand reaches down as the punchline.",
+     "why_it_works": "The case study credits the instant premise, fast cuts and pieces with everyday human problems. INFERENCE: useful as a light touch (one thought line from a piece), but the full cartoon and swearing do not suit this series."
+    },
+    {
+     "title": "When a Pawn Fork Leads to Getting Checkmated",
+     "creator": "Dumb Chess Only (Algeria, joined June 2026, 36.1K subscribers, 125.4M total views from 139 videos)",
+     "url": "https://vidiq.com/youtube-stats/channel/@dumb-chess/",
+     "format": "Short. Exact visual style not confirmed; video not viewed",
+     "views": "About 10.7M (27 Dec 2026; published 17 July)",
+     "views_source": "https://vidiq.com/youtube-stats/channel/@dumb-chess/",
+     "what_happens": "Only the titles were readable. They tell a tiny story with a reversal: 'He Traded His Entire ARMY Down to Win This PAWN ENDGAME' (about 9.0M), 'He Sacrificed His ROOK & KNIGHT for an UNSTOPPABLE PAWN' (about 5.0M).",
+     "why_it_works": "INFERENCE: the title gives both the price and the prize in plain words. A six-month-old channel with a median of about 877K views over its last 30 uploads shows that small new channels can reach people with this."
+    }
+   ],
+   "lessons": [
+    {
+     "lesson": "Do not replay the whole game at an even pace. Build each Short around ONE moment (the sacrifice, the king hunt, the quiet killer move) and treat the other moves as set-up or skip them.",
+     "evidence": "Same channel comparison: Happychess 'full game in one edit' 24,412 views versus 605,269 for a 21 s single-idea edit (https://vidiq.com/youtube-stats/channel/@officialhappychess/videos/). GothamChess's top recent upload is one queen sacrifice in 8 s, about 20.3M. thechesswebsite's Kasparov-Topalov analysis Shorts: about 1,500 to 4,200 views. Correlation only; topics and dates differ.",
+     "strength": "strong"
+    },
+    {
+     "lesson": "Put a plain-language question or promise on screen from second 1, and leave it open until the end. For Kasparov-Topalov: 'He gives away a rook. Genius or blunder?' rather than the players' names and year.",
+     "evidence": "ChessRush keeps matchup plus 'Who Wins?' on screen in every preview frame and has 17 videos above 1M in its 48-video sample. Chess360's best titles are questions ('Is This The SADDEST Trap?' 80M). vidIQ advises making the topic, payoff or question clear at once: https://vidiq.com/blog/post/youtube-shorts-algorithm/",
+     "strength": "strong"
+    },
+    {
+     "lesson": "Make the danger visible to someone who does not know chess: thick arrows before the move, attacked squares in red, the hero piece lit, everything else dimmed.",
+     "evidence": "Arrows and red squares are visible in the preview frames of Chess360, arrows in ChessRush, and red squares with a framed piece in Happychess. These are the common visual tools across the successful board-led examples.",
+     "strength": "strong"
+    },
+    {
+     "lesson": "Move the camera for the key moment only: push in or tilt to piece level, change the light, then return to the full board.",
+     "evidence": "Chess360's preview frames each show a different angle, including extreme close-ups. Happychess switches from a flat board to a dark piece-level shot with a '!!' badge. thechesswebsite's board stays static. Exact timing could not be measured from still frames.",
+     "strength": "medium"
+    },
+    {
+     "lesson": "Use '!!' and '??' badges plus a full-screen colour change as emotional signals. In this theme: gold flash for the brilliant move, red wash for the mistake.",
+     "evidence": "'!!' badge in Happychess 'ROOK BRILLIANT' (2.07M); red frame and '??' in GothamChess 'PIECES CAN SEE EVERYTHING' (10.68M). That these badges cause views is inference.",
+     "strength": "medium"
+    },
+    {
+     "lesson": "Give pieces a little personality without turning the series into a cartoon: weight on landing, a shake when attacked, dust on capture, perhaps one short thought line.",
+     "evidence": "Chess360's googly-eyed pieces and mallet capture: 80M and 10.8M on two videos. maslovx.ai pawn dialogue: 190,000+ likes per a third-party page. Both go further than this owner's stated wish for a clean board.",
+     "strength": "medium"
+    },
+    {
+     "lesson": "Add a human voice or word-by-word captions that carry the feeling, not notation. Captions alone do not rescue a dry explanation.",
+     "evidence": "One- or two-word captions appear in the Chess360 and GothamChess frames. thechesswebsite also has captions, but instructional ones, and stayed near 4K. ChessRush shows no captions beyond the fixed question, so narration is not essential.",
+     "strength": "medium"
+    },
+    {
+     "lesson": "Choose length by story, not by a fixed 20 s. Test a one-move version of about 10 to 20 s against a story version of about 45 to 90 s.",
+     "evidence": "Hits range from 8 s (GothamChess) to 21 s (Happychess), 90 s (Chess360) and 128 s (ChessRush). vidIQ cites outside research in which Shorts of 13 or 60 seconds tended to do best, and says there is no single ideal length.",
+     "strength": "medium"
+    },
+    {
+     "lesson": "End on the payoff and cut straight back to the opening position or question so it loops. Do not end with 'click the link' or a long final card.",
+     "evidence": "thechesswebsite's Kasparov-Topalov Short ends with 'click the link below' and had 0 comments. A 2023 essay notes that a 53 s Levy Rozman Short with over 9M views ends on a question that can lead into a loop: https://saychess.substack.com/p/are-we-tiktokificating-chess. vidIQ notes replays count as views, but passive replays do not count as 'engaged views'.",
+     "strength": "medium"
+    },
+    {
+     "lesson": "Keep one fixed, instantly recognisable template and vary the story inside it. Expect big swings between videos, so judge the format after a batch, not one upload.",
+     "evidence": "ChessRush used one layout and one title pattern to reach 83.2M views from 70 videos in about four months, yet single videos range from about 28K to 7.9M. Chess360 ranges from about 5K to 10.8M in its recent sample, partly because some are only days old.",
+     "strength": "strong"
+    },
+    {
+     "lesson": "For Indian viewers, use human stakes and familiar names in the hook, and test Hindi or simple English text. The most famous game is not automatically the best first post.",
+     "evidence": "ChessBase India reports 65.7% of its views come from India and 63.2% of viewers are aged 18 to 34 (https://chessbase.in/news/chessbase-india-hits-3-million-subscribers, 26 July 2026). Its best recent Shorts are human moments, such as the President and the trophy (3.14M), not board replays. The Hindi suggestion is inference; no board-only Hindi Short was found.",
+     "strength": "weak"
+    },
+    {
+     "lesson": "A practical recipe for the next Kasparov-Topalov sample (my synthesis, not from a source). 0-2 s: open on the position just before the rook sacrifice, with the question. 2-5 s: arrow, brief silence, the rook lands hard with camera push and gold '!!'. 5-15 s: the king is dragged across the board, moves getting faster, his path drawn in red. 15-20 s: slow final blow, small player photos and result, cut back to the question.",
+     "evidence": "Combines the single-moment, open-question, arrow, camera and loop lessons above. It keeps the real moves, the clean board and the navy and gold theme. Untested: compare it against the current sample.",
+     "strength": "medium"
+    }
+   ],
+   "gaps": [
+    "No video was watched in full. What happens on screen comes from three preview frames per video that YouTube publishes, or from a written case study where stated. Actual second 1, cut timing, sound design, voices, zoom speed and loops are not confirmed.",
+    "Sound is the weakest area: no source was found explaining the 'brilliant' sound, silence before a big move, or music choice in chess Shorts.",
+    "View counts come from vidIQ, a third-party tracker, read on 27 Dec 2026. YouTube's own Shorts page returned no details. One figure differs slightly between vidIQ pages (SAC THE QUEEN 19.7M and 20.3M).",
+    "Total views include replays and very short plays, so they do not prove people watched to the end. No retention data for any chess Short was found.",
+    "No strong 'find the move' or 'only 1% can solve' Short with a confirmed view count was found. Happychess 'Can you find the checkmate?' had 50,740, only mid-range for that channel. A generic guide (https://fluxnote.io/guides/chess-youtube-shorts-ideas) recommends puzzle, 5 to 10 s pause, reveal, but gives no proof.",
+    "No high-view Short with an eval bar swing as the main device was found, so that idea remains untested here.",
+    "No 'greatest move ever' Short with a confirmed view count was found, and no successful board-only series of historic famous games. That may be an open gap or a sign that the subject is hard; the evidence cannot tell which.",
+    "TikTok and Instagram coverage is thin: only one Reel is documented, by a third party, with likes but no views. Results are therefore mostly YouTube Shorts.",
+    "No interview with Chess360, ChessRush, Dumb Chess Only or Happychess explaining their methods was found. A Chess.com profile, 'Making Chess Interesting In Under A Minute' (Sabri Can Onay Yontar), looks relevant but the page refused access.",
+    "Examples were chosen partly because they succeeded, so failed videos using the same tricks are under-represented. Reasons for success are inference unless marked as a source's claim.",
+    "Several hits use meme faces, celebrity images, music or guns on pieces. Rights and suitability for this brand were not checked."
+   ]
+  },
+  {
+   "examples": [
+    {
+     "title": "Jelle's Marble Runs: marble races with sports commentary",
+     "creator": "Jelle and Dion Bakker, commentary by Greg Woods",
+     "url": "https://www.cbssports.com/general/news/why-marble-racings-popularity-is-soaring-while-other-sports-are-stopped",
+     "format": "Abstract objects raced as named teams, with commentary, stats and storylines",
+     "views": "About 4 million channel views and 75,000 new subscribers in one week",
+     "views_source": "CBS Sports, 24 March 2020. Vice (5 May 2016, https://www.vice.com/en/article/inside-the-hypnotic-world-of-youtube-marble-racers) says the version with Woods's commentary brought hundreds of thousands of new views.",
+     "what_happens": "Plain marbles roll down a track, but they have names, teams, stats graphics and a commentator who borrows motorsport language. Fans followed one marble's 'injury' for weeks.",
+     "why_it_works": "Source: CBS credits production detail, humour and the broadcast voice, and Woods says sceptics soon start cheering. Transfer (my inference): cast one piece as the hero. 'Follow this rook' with a faint gold glow and trail, and one line of stakes, gives a non-player someone to root for. Caveat: the 2020 surge also came from live sport being suspended."
+    },
+    {
+     "title": "Last-Ball Thriller (cricket Short)",
+     "creator": "SportsCafe India",
+     "url": "https://www.youtube.com/shorts/rOcKryBC6qg",
+     "format": "Vertical Short showing only the deciding moment of a match",
+     "views": "8.7M (publisher's own figure; not checked on YouTube)",
+     "views_source": "https://sportscafe.in/blogs/sc-highlights/sportscafes-top-5-shorts, dated 23 Jan 2026",
+     "what_happens": "A match decided on the final ball. It is far ahead of the same list's best six (2.6M) and best catch (2.5M).",
+     "why_it_works": "Source: the publisher credits suspense and drama in seconds. Inference: an undecided ending beat pure skill on this one channel. Transfer: start near the climax and use a countdown Indian viewers already read, such as 'Mate in 5... 4... 3' ticking down like balls left in an over. Do not replay all the moves at equal speed."
+    },
+    {
+     "title": "Poker hole-card camera broadcasts (Late Night Poker, World Poker Tour)",
+     "creator": "Channel 4 (UK, 1999); WPT / Travel Channel (2003)",
+     "url": "https://en.wikipedia.org/wiki/Hole_cam",
+     "format": "Viewer is shown the hidden information the players cannot see",
+     "views": "not confirmed",
+     "views_source": "",
+     "what_happens": "Small cameras show each player's face-down cards, so the audience knows who is bluffing before the opponent does.",
+     "why_it_works": "Source: it gave audiences a better grasp of the action and more interest in the players' thinking, and the hole cam grew in popularity after these shows. Transfer (inference): tell the viewer the secret first. Glow the trap square or show 'If Black takes this rook, his king is dragged across the board', then play the capture. The question becomes 'will he fall for it?', which needs no chess skill."
+    },
+    {
+     "title": "World Record Progression / speedrun history documentaries",
+     "creator": "Summoning Salt",
+     "url": "https://en.wikipedia.org/wiki/Summoning_Salt",
+     "format": "One number or barrier attacked repeatedly over time, using archive footage and narration",
+     "views": "About 300 million channel views, 2.16M subscribers (as of December 2026)",
+     "views_source": "https://en.wikipedia.org/wiki/Summoning_Salt",
+     "what_happens": "Each video follows a record that looks unbeatable until someone breaks it, and explains the technique in plain words. Many run about 45 minutes.",
+     "why_it_works": "Source: Polygon praised one video for explaining techniques and how strategies evolved. The AV Club (search extract only) described the running thesis as: however unbeatable a record seems, someone will beat it. Transfer (inference): state one barrier up front, e.g. 'Nobody at the board saw this coming', and keep one visible number moving, such as king steps from home or pieces given away. This is long-form, so it supports story structure, not Shorts length."
+    },
+    {
+     "title": "First human to reach the NES Tetris kill screen",
+     "creator": "Blue Scuti (Willis Gibson)",
+     "url": "https://www.pcgamer.com/after-34-years-a-13-year-old-prodigy-has-become-the-first-person-to-beat-tetris-by-reaching-the-holy-grail-of-high-level-play-a-true-killscreen/",
+     "format": "Falling-block footage given meaning by one sentence of stakes",
+     "views": "not confirmed",
+     "views_source": "",
+     "what_happens": "On 21 Dec 2023 a 13-year-old played about 38 minutes until the game froze at level 157. Mainstream outlets including NBC News covered it.",
+     "why_it_works": "Fact: the coverage led with '34 years' and '13 years old'. Inference: people who cannot judge Tetris skill still understand a first, an age and a wait. Transfer: open with one human fact about the game, checked against a source, such as a player's age or what was at stake, instead of the opening's name."
+    },
+    {
+     "title": "How Rome Conquered Greece (animated battle map)",
+     "creator": "Kings and Generals",
+     "url": "https://youtube.com/watch?v=v5q1rerf-qw",
+     "format": "Abstract unit blocks moving on a map, with narration",
+     "views": "20.0M (third-party tracker; date of figure not shown)",
+     "views_source": "https://outlierkit.com/channel/kingsandgenerals",
+     "what_happens": "Simple shapes on a map act out campaigns and battles while a narrator explains intent.",
+     "why_it_works": "Inference: this is close to a chessboard, since coloured shapes manoeuvre on a flat surface. It holds attention because arrows, labels and narration explain why units move. Transfer: draw the plan as an arrow before the move, tint threatened squares red, and call the attack a siege. The board stays the only picture."
+    },
+    {
+     "title": "The Fallen of World War II",
+     "creator": "Neil Halloran",
+     "url": "https://www.vice.com/en/article/inside-look-data-visualizing-wwiis-death-toll",
+     "format": "Animated data film with changing pace, narration, sound and score",
+     "views": "More than 4 million viewers (2015)",
+     "views_source": "Vice, 28 June 2015",
+     "what_happens": "Small icons stand for deaths, then regroup by country and battle for about 15 to 18 minutes.",
+     "why_it_works": "Source: Vice says narration, sound and score drive the momentum, and that Halloran wanted to 'obsessively tweak how the animation flowed'. Inference: plain icons can carry emotion when pace and sound change. Transfer: hurry through quiet moves, slow before the sacrifice, drop to near silence, then land the move with a heavier wood hit."
+    },
+    {
+     "title": "Astros sign-stealing breakdown",
+     "creator": "Jomboy (Jimmy O'Brien)",
+     "url": "https://africa.espn.com/mlb/story/_/id/28476354/how-internet-helped-crack-astros-sign-stealing-case",
+     "format": "Two-minute replay breakdown that points out a hidden detail",
+     "views": "'Over 8 million', from an unofficial fan reference site; not confirmed",
+     "views_source": "https://jomboy-reference.pages.dev/breakdowns/mlb/astros/ (read as a search extract only)",
+     "what_happens": "In November 2019 he posted a short breakdown of existing game footage pointing out how signs were being stolen. ESPN reported that internet sleuthing helped shape MLB's investigation.",
+     "why_it_works": "Inference: the value was not the footage but being shown what to look at. Transfer: freeze the board for about a second, dim everything except two or three key pieces, draw one line, resume. This is the telestrator idea with one point per freeze."
+    },
+    {
+     "title": "'Will the Ball Escape?' bouncing-ball simulations",
+     "creator": "Various; genre named by Know Your Meme",
+     "url": "https://knowyourmeme.com/memes/will-the-ball-escape-ball-bouncing-brainrot",
+     "format": "Wordless physics loop built on one yes/no question",
+     "views": "One example at over 191,000 in five months; genre total not confirmed",
+     "views_source": "Know Your Meme, read as a search extract (the page refused a direct fetch)",
+     "what_happens": "A ball bounces inside a ring with a gap or breaking walls, usually with rising sound and escalation. The question is in the title.",
+     "why_it_works": "Inference: a yes/no question anyone grasps instantly, plus visible progress and rising sound. No audience study was found. Transfer: 'Will the king escape?' as the on-screen question, with the king's available squares glowing and disappearing one by one."
+    },
+    {
+     "title": "Norway Chess Bar: 'practical winning chances'",
+     "creator": "Norway Chess",
+     "url": "https://norwaychess.no/spillteori/",
+     "format": "On-screen odds graphic (chess example, relevant to win-probability bars in other sports)",
+     "views": "not confirmed",
+     "views_source": "",
+     "what_happens": "Replaces an engine score such as 0.0 with a human figure such as '35% chance to win', and moves sharply when time runs low.",
+     "why_it_works": "Source: the organisers say it is easier for viewers to interpret than perfect-play numbers. Transfer: a slim bar labelled with player names, swinging at the turning point. Critics of engine bars say they can kill suspense, so hide or freeze it before the key move. A percentage would need a real, stated method; otherwise use an engine-based bar without a percentage."
+    }
+   ],
+   "lessons": [
+    {
+     "lesson": "The first job is to stop the swipe. Open on the most dangerous position with a question, not on move 1.",
+     "evidence": "YouTube reports 'How many chose to view': the percentage of times viewers viewed your Short versus swiped away (https://support.google.com/youtube/answer/12942217?hl=en&co=YOUTUBE._YTVideoType%3Dshorts). Instagram's tips say the opening seconds 'decide everything', advise trimming a slow start, and point to skip rate (https://www.socialmediatoday.com/news/instagram-shares-tips-on-video-creation/827172/, 5 Aug 2026, second-hand report). Applying this to a chess opening is my inference.",
+     "strength": "strong"
+    },
+    {
+     "lesson": "Design for finishing and for sending to a friend. End on a payoff people want to forward.",
+     "evidence": "Instagram says Reels predictions include how likely you are to reshare, watch all the way through, like, and go to the audio page (https://about.instagram.com/blog/announcements/instagram-ranking-explained). Mosseri named watch time, likes and sends as the top three, with sends slightly more important for unconnected content (https://www.socialmediatoday.com/news/instagram-shares-algorithm-insights-for-2025/738034/). For Shorts, YouTube's Todd Sherman described a 'seed audience' whose response decides wider reach (https://techcrunch.com/2023/08/25/youtube-demystifies-the-shorts-algorithm-views-and-answers-other-creator-questions/).",
+     "strength": "strong"
+    },
+    {
+     "lesson": "Build suspense, not just surprise. Viewers must know that something is about to happen and what is at stake, so set up a sacrifice before playing it.",
+     "evidence": "In NBA ratings, one standard deviation more suspense raised viewership 2.53% to 2.91%, while surprise had no impact (Kaplan). On Twitch CS:GO, suspense reduced leaving, with little evidence for surprise (Simonov, Ursu, Zheng). Both: https://www.aeaweb.org/conference/2023/program/1348. Caveats: these are live, unknown results, effects are modest, and a UK football study did find surprise and shock mattered (https://livrepository.liverpool.ac.uk/3063874/6/paper.pdf, search extract).",
+     "strength": "strong"
+    },
+    {
+     "lesson": "Ask the viewer to guess before the key move, with a short freeze: 'What would you play?' or, for beginners, 'Safe or trap?'",
+     "evidence": "In a lab study, making a prediction before the answer raised high-curiosity ratings to 55.55% from 46.43% and widened pupils while waiting (https://pmc.ncbi.nlm.nih.gov/articles/PMC6803639/). Small sample of 29 students and trivia facts, not video. Two or three answer choices suit beginners better than an open question (inference).",
+     "strength": "medium"
+    },
+    {
+     "lesson": "Let the viewer know more than the player does. Show the trap first, then show the opponent walking into it.",
+     "evidence": "Hole-card cameras gave poker audiences a better grasp of the action and more interest in the players' thinking (https://en.wikipedia.org/wiki/Hole_cam). This also fits famous games, where the result is already known and the pull has to come from how and why. That last point is my inference.",
+     "strength": "medium"
+    },
+    {
+     "lesson": "Break the one-move-per-second rhythm. Run quiet moves fast, slow the critical one, pause, hit, then release.",
+     "evidence": "The owner's own reaction to the even-paced sample. Instagram advises editing to rhythm: 'A well-timed cut synced to a beat drop keeps people watching' (https://www.socialmediatoday.com/news/instagram-shares-tips-on-video-creation/827172/). Vice credits narration, sound and score for the momentum of The Fallen of World War II. No controlled test of variable pacing in chess clips was found.",
+     "strength": "medium"
+    },
+    {
+     "lesson": "Make it work on mute and better with sound. Use a few large words on the board, and keep the wooden sounds as the reward.",
+     "evidence": "Verizon Media/Publicis, survey of 5,616 US adults, April 2019: 80% said they are more likely to watch a whole video when captions are available (https://nexttv.com/news/mobile-videos-often-watched-without-audio-study-finds). That is self-reported, US-only and old. Instagram advises on-screen text for sound-off viewers, but it also makes muted reels, reels with borders and mostly-text reels less visible (https://about.instagram.com/blog/announcements/instagram-ranking-explained). So: always ship real audio, fill the frame, keep text short.",
+     "strength": "strong"
+    },
+    {
+     "lesson": "Give the pieces characters and one storyline. Follow a hero piece or a hunted king.",
+     "evidence": "Marble racing shows people will root for plain marbles once they have names, teams and a commentator (https://www.cbssports.com/general/news/why-marble-racings-popularity-is-soaring-while-other-sports-are-stopped). In Kasparov-Topalov the natural story is the black king being dragged from its home across the board (inference from the game).",
+     "strength": "medium"
+    },
+    {
+     "lesson": "Point at one thing at a time. Before the key move, dim the board and light two or three pieces with a single arrow.",
+     "evidence": "Battle-map channels turn moving blocks into 20.0M-view stories through explained movement (https://outlierkit.com/channel/kingsandgenerals, third-party count). Instagram says 'Every visual element should help the viewer understand and stay with the content.' That arrows caused the views is not proven.",
+     "strength": "medium"
+    },
+    {
+     "lesson": "Use stakes a non-player understands: who, how young, what was on the line, why it looked impossible. Use a countdown as the progress marker.",
+     "evidence": "Tetris coverage led with '34 years' and a 13-year-old. On SportsCafe India's list the last-ball finish had 8.7M views against 2.6M for its best six (https://sportscafe.in/blogs/sc-highlights/sportscafes-top-5-shorts). One channel's self-reported list, so suggestive only.",
+     "strength": "medium"
+    },
+    {
+     "lesson": "Do not pad or fix the length. Show the 5 to 8 moves that matter and make the end flow back into the opening question.",
+     "evidence": "Sherman said no specific length helps and a video should be as long as the story needs (TechCrunch, 2023). Since 31 March 2025 public Shorts views count each start or replay, while the older measure continues as 'engaged views' and still drives monetisation (https://techcrunch.com/2025/03/26/youtube-is-changing-how-youtube-shorts-views-are-counted, read as a search extract). A loop can therefore raise public views, but judge success by engaged views. No official source found says loops are ranked higher.",
+     "strength": "medium"
+    },
+    {
+     "lesson": "A suggested 25 to 30 second shape for the next sample: 0-2s board at the critical position, 'This rook is a trap. Should Black take it?'; 2-6s fast lead-in moves; 6-9s freeze, dim, one arrow, guess; 9-22s king hunt with the king's trail and escape squares vanishing, sound rising; 22-27s final blow, short silence, names and photos with one closing line that leads back to the question.",
+     "evidence": "My synthesis of the devices above, not a tested template. Make two versions of the same game, changing only the opening, and compare viewed-versus-swiped-away and skip rate.",
+     "strength": "weak"
+    }
+   ],
+   "gaps": [
+    "No official source gives ranking weights or pass marks. Claims such as 'sends count 3 to 5 times more' or 'you need 70% viewed' came only from third-party blogs and were left out.",
+    "No controlled study was found on hooks, freeze frames, countdowns or loops in Shorts or Reels. Those transfers are reasoned from related evidence.",
+    "No India-specific data was found on sound-off viewing, captions or language. Whether Hindi, English or mixed on-screen text works best should be tested.",
+    "View counts could not be read on YouTube itself. Kings and Generals is from a tracker, SportsCafe is self-reported, and Jomboy's 8 million is from an unofficial fan site. The Blue Scuti, poker and Norway Chess counts are not confirmed.",
+    "The sound-off figures from the 2019 Verizon Media/Publicis survey are reported inconsistently (92%, 83%, 69% in public places), so none should be quoted as a firm number for today's Reels or Shorts.",
+    "Spoiler research conflicts: Leavitt and Christenfeld (2011) found that spoilers raised enjoyment of stories, while later replications found no effect or a loss. It is unsettled whether showing the final position first helps or hurts, so test it.",
+    "Some pages were read only as search extracts: Know Your Meme (refused), the UK football study, the AV Club quote, the ESPN Astros article, the PC Gamer Tetris article and TechCrunch 2025. The NPR interview with Jomboy was unavailable, so his method is not described.",
+    "No solid audience data was found on whether evaluation bars help or hurt chess viewing. The available sources are opinion."
+   ]
+  }
+ ],
+ "check": {
+  "confirmed": [
+   "NOTE: view counts below come from vidIQ (third-party tracker), read 27 Dec 2026, unless stated. They count starts and replays, not proof that people watched. No video was watched by me, so what happens on screen was not checked.",
+   "agadmator: Wikipedia says 'The Greatest Queen Sacrifice in Chess History' (Nezhmetdinov vs Chernikov, 1962) had over 7.5 million views as of August 2025. https://en.wikipedia.org/wiki/Agadmator . vidIQ now shows 7,641,187. https://vidiq.com/youtube-stats/channel/@agadmator/",
+   "agadmator format, per AV Club: 'Hello everyone!', an opening quote, a theatrical title, about 15 minutes on average, wood-coloured board in the centre, wooden clicks, player photos, small presenter camera. It calls him 'a writer, really'. So the owner's look already exists at scale; what he adds is voice and story (the last sentence is inference). https://www.avclub.com/agadmator-chess-youtuber",
+   "agadmator recent uploads: three classic games got 61,161 to 98,755 views; the 13 world championship 2026 games got 243,076 to 405,036. https://vidiq.com/youtube-stats/channel/@agadmator/videos/",
+   "GothamChess 'SAC THE QUEEN': 8-second Short, 20.32M views, 217.71K likes, 14.08K comments, 6.69x channel average. Top of his 48 latest uploads. https://vidiq.com/youtube-stats/channel/@gothamchess/videos/-wu7Q1bmYu0/",
+   "GothamChess, same day (8 Dec 2026): 'BRILLIANT QUEEN SACRIFICE AT WORLD CHESS CHAMPIONSHIP!' 21:55, 2,206,249 views. Also 'FUNNIEST GUESS THE ELO OF ALL TIME' 47:23, 3,215,111; 'FORTNITE CHESS' 0:11, 14,269,919; 'NEW CHESS MOVE' 0:18, 10,430,674; 'POOL CHESS' 0:24, 6,408,343. https://vidiq.com/youtube-stats/channel/@gothamchess/videos/index.md",
+   "GothamChess 'PIECES CAN SEE EVERYTHING': 0:29, 10.68M views, 301.99K likes. https://vidiq.com/youtube-stats/channel/@gothamchess/videos/p7aF-TXvQMA/",
+   "Chess360 'Is This The SADDEST Trap?': 1:30, 80.06M views (80,061,976), 1.95M likes, 11.62K comments, channel 266K subscribers. https://vidiq.com/youtube-stats/channel/@realchess360/videos/VStK0FzH2eo/",
+   "Chess360 'This is the DUMBEST Trap In Chess History': 1:46, 10,792,100 views, 17 Nov 2026. Its four long lessons in the sample got only 557 to 2,945. https://vidiq.com/youtube-stats/channel/@realchess360/videos/",
+   "ChessRush: 76.4K subscribers, 83.17M total views from 70 videos. '8 Pawns Vs Queen' 2:08, 8.01M views, 102.89K likes, 237 comments; '4 Pawns Vs 4 Rooks' 2:08, 5,440,835. 17 of 48 sampled videos passed 1M; range 27,952 to 7,924,471. https://vidiq.com/youtube-stats/channel/@chessrush2006/videos/",
+   "Happychess: 'ALIEN GAMBIT' 0:21, 605,269; 'Sindarov vs Gukesh Game 1, the full game in one edit' 0:45, 24,412; 'Can you find the checkmate?' 0:16, 50,740. https://vidiq.com/youtube-stats/channel/@officialhappychess/videos/",
+   "Cautionary case, same game as the owner's sample: thechesswebsite's Kasparov vs Topalov Shorts got 4,218 (0:58, 65 likes, 0 comments), 1,933 (0:43) and 1,889 (0:58). https://vidiq.com/youtube-stats/channel/@chesswebsite/videos/",
+   "Dumb Chess Only (Algeria, joined 22 June 2026): 36,100 subscribers, 125,387,783 views from 139 videos, median about 877K over its last 30 uploads. 'When a Pawn Fork Leads to Getting Checkmated' 10,748,549. A new channel can get reach. https://vidiq.com/youtube-stats/channel/@dumb-chess/",
+   "BotezLive: 'Guess our chess ELO' 0:24, 1,192,271; 'he sacrificed the rook' 0:15, 811,461. https://vidiq.com/youtube-stats/channel/@BotezLive/videos/index.md",
+   "Anna Cramling: '3150 Rated Player TROLLED Me...' 12:52, 1,497,893, top of her 48 recent uploads; 'Unicorn Attack' 29,728. https://vidiq.com/youtube-stats/channel/@annacramling/videos/index.md",
+   "ChessBase India, Praggnanandhaa vs Ganguly: 19:45, 20.5M views in April 2019. A 13-year-old who had lost six in a row beat a 36-year-old; both under 10 seconds from about the 13-minute mark. The publisher credits the generational clash, sharp opening, sportsmanship, underdog win and endgame. https://chessbase.in/news/Praggnanandhaa-Ganguly-Youtube-20-million-video",
+   "ChessBase India milestone article: 86M for that video, 77M for 'The shortest game of Magnus Carlsen', 27M and 20M for the Nakamura and late-Carlsen videos. 65.7% of views come from India; 63.2% of viewers are aged 18 to 34. https://chessbase.in/news/chessbase-india-hits-3-million-subscribers",
+   "YouTube official: 'How many chose to view' is the percentage of times viewers viewed your Shorts versus swiped away. https://support.google.com/youtube/answer/12942217?hl=en&co=YOUTUBE._YTVideoType%3Dshorts",
+   "YouTube official: Shorts views count each start or replay with no minimum watch time (since 31 March 2025). Partner Program eligibility and Shorts ad revenue use engaged views. Shorts can be up to 3 minutes. https://support.google.com/youtube/answer/10059070?hl=en",
+   "YouTube's Todd Sherman (2023): a 'seed audience' response affects wider reach, and no specific length helps; use the time the story needs. https://techcrunch.com/2023/08/25/youtube-demystifies-the-shorts-algorithm-views-and-answers-other-creator-questions/",
+   "Instagram official (31 May 2023): the top Reels predictions are reshare, watch all the way through, like, and go to the audio page. Muted, bordered, mostly-text, low-resolution or watermarked reels may be shown less to non-followers. https://about.instagram.com/blog/announcements/instagram-ranking-explained",
+   "Instagram's Mosseri: 'watch time, likes and sends' matter most, and sends are slightly more important for reaching non-followers (reported by Social Media Today). https://www.socialmediatoday.com/news/instagram-shares-algorithm-insights-for-2025/738034/",
+   "Instagram tips, reported 5 Aug 2026: the first few seconds 'decide everything'; open with a bold statement, surprising visual or question; use skip rate to judge the hook; 'A well-timed cut synced to a beat drop keeps people watching'. https://www.socialmediatoday.com/news/instagram-shares-tips-on-video-creation/827172/",
+   "Suspense research: in NBA data one standard deviation more suspense raised viewership 2.53% to 2.91% and surprise had no impact; a Twitch study found suspense matters, with little evidence for surprise. These are live events, so applying them to chess Shorts is inference. https://www.aeaweb.org/conference/2023/program/1348",
+   "Guessing first raises curiosity: 55.55% versus 46.43% high-curiosity ratings, 29 students, trivia facts, small effect (p = .043). https://pmc.ncbi.nlm.nih.gov/articles/PMC6803639/",
+   "SportsCafe India (its own figures, 23 Jan 2026): last-ball thriller 8.7M, best six 2.6M, best catch 2.5M. https://sportscafe.in/blogs/sc-highlights/sportscafes-top-5-shorts",
+   "Marble racing: about 4M views and 75,000 new subscribers in one week in 2020, helped by live sport being stopped. https://www.cbssports.com/general/news/why-marble-racings-popularity-is-soaring-while-other-sports-are-stopped",
+   "Other checks that held: Summoning Salt 2.16M subscribers and 299.8M views (https://en.wikipedia.org/wiki/Summoning_Salt); 'How Rome Conquered Greece' 20.0M by a third-party tracker (https://outlierkit.com/channel/kingsandgenerals); Norway Chess Bar shows practical winning chances such as 35% (https://norwaychess.no/spillteori/)."
+  ],
+  "corrected": [
+   "MISSED CHANGE: the findings cite only the March 2025 Shorts rule. YouTube's blog of 19 Aug 2026 says that from 24 Aug 2026 views in all formats, long videos included, are counted from the first frame, and the old definition is now 'engaged view'. It says recommendations and monetisation do not change. Judge the videos by engaged views and viewed-versus-swiped-away, not public views. https://blog.youtube/inside-youtube/engaged-views-youtube-explained/",
+   "TOO PESSIMISTIC ABOUT CLASSICS: the findings suggest old games draw less without news. That holds for agadmator's recent uploads, but not his all-time list. Beyond the 7.64M 1962 game, his top five includes 'Fischer beats a Grandmaster in 10 moves' (5,814,327) and Fischer vs Addison, 1970 (3,927,962). Old games can win when the hook is strong. These are narrated long videos; his best listed Short has 695,632. https://vidiq.com/youtube-stats/channel/@agadmator/",
+   "OVERSTATED: 'build each Short around ONE moment' was marked strong. It should be medium. ChessRush hits run 1 to 2 minutes and Chess360 hits about 1:30, and their titles suggest a whole contest or trap line, not one move. Better rule (inference): one clear question or storyline per video, whatever the length. https://vidiq.com/youtube-stats/channel/@chessrush2006/videos/",
+   "OVERSTATED: the Kasparov vs Topalov Shorts are weak proof that the format fails. The channel is weak overall: its sample median is 5,005 views, and vidIQ rates the 4,218-view one at 1.78x the channel average. It shows the famous names alone did not break out, not that the game or idea is bad. https://vidiq.com/youtube-stats/channel/@chesswebsite/videos/0pleYBm6rMk/",
+   "EXPECTATIONS: Chess360's 80M is an extreme outlier. The median of its 44 recent Shorts is about 294,000 (calculated from the listed views), and the lowest, one day old, has 5,379. Some repeat titles do well, such as 'Is This The SADDEST Chess Trap?' at 3,127,917 in five days. https://vidiq.com/youtube-stats/channel/@realchess360/videos/",
+   "OVERSTATED: calling plain question hooks 'strong' evidence. Happychess's 'Can you find the checkmate?' got only 50,740, and ChessRush's 'Who Wins?' titles range from 27,952 to 7.9M. A question helps set up a video but does not guarantee views. Treat as medium. https://vidiq.com/youtube-stats/channel/@officialhappychess/videos/",
+   "DATE: one finding calls the ChessBase India 3-million article undated, about 2025. It is dated 26 July 2026, so the 86M and 77M figures are from about then. Its third most viewed is the Anand vs Praggnanandhaa rematch (63M). https://chessbase.in/news/chessbase-india-hits-3-million-subscribers",
+   "ANNA CRAMLING: the 'over 13 million' figure for her Magnus Carlsen game is out of date. vidIQ now shows 'I Played Magnus Carlsen' at 17.7M. https://vidiq.com/youtube-stats/channel/@annacramling/videos/index.md",
+   "HAPPYCHESS: 'ALIEN GAMBIT' is the best only of its 48 recent uploads. Its all-time top Short is 'Epic knight dance' at 3.4M. The length of 'ROOK BRILLIANT GOES BRRR' (2.07M), listed as not confirmed, is 0:31. https://vidiq.com/youtube-stats/channel/@officialhappychess/videos/i_5cDoPeJVY/",
+   "GOTHAMCHESS: 'SAC THE QUEEN' tops only his 48 latest uploads, not all time. His top Short is '3000 Elo' at 90.4M, and he has 10.3M subscribers. https://vidiq.com/youtube-stats/channel/@gothamchess/",
+   "ACCURACY FOR THE KASPAROV SCRIPT: do not say Black was forced to take the rook. After 24.Rxd4 Topalov could have played 24...Kb6, which engines prefer. This came from a search summary, so check it against an annotated game before scripting. It supports a true hook: 'He did not have to take it' (inference). https://en.wikipedia.org/wiki/Kasparov%27s_Immortal"
+  ],
+  "unconfirmed": [
+   "What is seen and heard inside every example video (first seconds, camera moves, captions, sound, endings, loops). I did not check the preview-frame descriptions, and no retention data was found.",
+   "WHY any video succeeded. No source proves that arrows, badges, zooms, freezes, countdowns, loops or variable pacing cause views. These are sensible ideas to test, not facts.",
+   "Any high-view, voice-free, board-only series of famous historic games. My two searches also found none. That may mean an open gap or a hard format; the evidence cannot say which.",
+   "The proposed 20 to 30 second script timings and the 'two cuts per game' plan: the findings' own suggestions, untested.",
+   "Length advice of '13 or 60 seconds': vidIQ is quoting one creator's analysis of about 35 billion views, and it conflicts with YouTube's statement that no specific length helps. https://vidiq.com/blog/post/youtube-shorts-algorithm/",
+   "Captions claim (80% more likely to finish): the 2019 article confirms the figure as self-reported by US consumers, but it did not show the 5,616 sample size. https://nexttv.com/news/mobile-videos-often-watched-without-audio-study-finds",
+   "Rozman on instructional videos: his 'don't do that well historically' quote and '30% to 40% less views' were confirmed, but the page extract I read did not show the exact phrase 'chess entertainment'. https://www.tubefilter.com/2023/06/08/youtube-millionaires-gothamchess/amp/",
+   "ChessRush's '8 Queens Vs 8 Queens' at 16.5M: only in vidIQ's FAQ text, not in its video table. https://vidiq.com/youtube-stats/channel/@chessrush2006/videos/",
+   "Not re-opened in this check: the maslovx.ai Reel likes, Hikaru's Short, Jomboy's 8 million, 'Will the Ball Escape?', the Tetris story, Fallen of World War II, poker hole cams, the UK football study, and the ChessBase India stream and Shorts figures.",
+   "Whether Hindi, English or mixed text works best for Indian viewers. No evidence found; test it."
+  ]
+ },
+ "ideas": [
+  {
+   "name": "Going Broke",
+   "one_line": "A sacrifice told as a money story: a big number shows how far behind White is, it sinks to its worst point, then flips in seconds. No chess knowledge is needed to read it.",
+   "first_3_seconds": "0.0s: no logo. The board fills the frame just before 24.Rxd4, already pushing in on White's rook. Huge gold words: 'HE GIVES AWAY A ROOK.' 0.9s: 24.Rxd4 slams down with a heavy wood hit and a small board shake. 1.5s: 24...cxd4 takes it. The rook cracks into dark splinters. A counter at the top drops from +1 to -4 and turns red. 2.2s: second line, 'ON PURPOSE.' Music cuts to one low note.",
+   "beat_by_beat": [
+    "Total about 34s. The counter is plain material using standard piece values (queen 9, rook 5, bishop and knight 3, pawn 1). It is labelled 'PIECES: WHITE AHEAD / BEHIND', so it is arithmetic and never an engine score. All numbers below were checked by replaying the game in code.",
+    "0-3s: hook as above. 24.Rxd4 cxd4. Counter -4. Small photos and 'Kasparov vs Topalov, 1999' sit in the thin top strip from the first frame.",
+    "3-7s: 25.Re7+ Kb6 26.Qxd4+ Kxa5, about 0.8s per move. A knight falls too. Counter -6. Text: 'NOW A KNIGHT.' The board light dims a step with each loss, and the bass drops a tone.",
+    "7-11s: 27.b4+ Ka4 28.Qc3 Qxd5. Counter -7. Text: 'STILL GIVING.' Camera slowly tightens on the black king, now alone on the left edge.",
+    "11-15s: fast run, 0.45s per move: 29.Ra7 Bb7 30.Rxb7 Qc4 31.Qxf6 Kxa3. The counter climbs to -1, then slips to -2. Text: 'WAIT...' Rising ticks follow each win and loss.",
+    "15-20s: 32.Qxa6+ Kxb4 33.c3+ Kxc3 34.Qa1+ Kd2 35.Qb2+ Kd1. Pawns are thrown away one by one while the king is pulled down the board. The counter lands on -3. Drums build.",
+    "20-22s: 36.Bf1 Rd2. The bishop slides in quietly. A thin gold arrow points from it to the black queen.",
+    "22-25.5s: slow motion. 37.Rd7 Rxd7: a second rook is gone. The counter crashes to -8, its lowest point. Screen nearly black, music stops. Text: '8 BEHIND.' Hold 1.2s in silence with only a room tone.",
+    "25.5-28.5s: 38.Bxc4. The bishop takes the queen. Full gold flash, deepest wood hit of the video, counter snaps from -8 to +1. Text: 'THE QUEEN.'",
+    "28.5-31s: 38...bxc4 (-2), 39.Qxh8 (+3). Counter turns gold and stays. Text: '3 AHEAD.' Small caption: 'Black resigned five moves later.'",
+    "31-34s: rewind whoosh back to the rook on d1. Text: 'WOULD YOU GIVE IT AWAY?' The last frame matches the first, so it loops."
+   ],
+   "why": "A sinking number is a story anyone understands: loss, worse loss, near ruin, rescue. In this game the lowest point comes one move before the queen falls, so the real moves already have the shape of a film climax. It rests on suspense, which viewing research links to staying (that research covered live sports and streams, so applying it here is inference). The queen and rook sacrifice idea also sits behind several of the highest-viewed titles in the research, though those channels are large.",
+   "risk": "Piece count is not the same as who is winning, and strong players may say so. Label it clearly as pieces only and never call it 'losing'. Quiet or positional games have a flat counter, so for those use Follow the Quiet One instead. The number must not cover the action: one place, one size.",
+   "repeatable_for": "The strongest fit is sacrifice games: Immortal, Evergreen, Opera Game, Byrne-Fischer 1956, Tal and Nezhmetdinov-type games, if they are in the list of 32. The counter is computed from the moves, so every game gets its own curve. A quick script can rank all 32 by how deep the winner's counter drops."
+  },
+  {
+   "name": "The Hunted King",
+   "one_line": "A chase film on a chessboard: open on the king in an impossible place, ask how it got there, then hunt it square by square as its exits go dark.",
+   "first_3_seconds": "0.0s: tight shot of the black king on d1, deep in White's home row, in a small pool of light. Everything else is almost black. Text: 'THIS KING IS IN THE WRONG HOME.' 1.3s: camera whips back up the board to a7, and a red dotted trail flies backwards behind it. 2.4s: text 'HE STARTED UP HERE.' One heartbeat thump lands on each line.",
+   "beat_by_beat": [
+    "Total about 38s. White is at the bottom, so the king is dragged from the top of the screen to the bottom. Safe squares the king can legally move to glow blue, computed from the position.",
+    "0-3s: hook. Rewind to the position after 24.Rxd4 cxd4.",
+    "3-6s: text: '1999. Kasparov attacks. Topalov's king must run.' Photos pulse once by the names. A slow heartbeat starts, about 70 beats a minute.",
+    "6-9s: 25.Re7+. A red beam runs along the row to the king. Two squares glow blue: 'EXITS: 2'. Then 25...Kb6. A footstep-like wood tap, and the red trail begins.",
+    "9-12s: 26.Qxd4+. One blue square is left: 'EXITS: 1'. 26...Kxa5, taking a knight on the way.",
+    "12-15s: 27.b4+. 'EXITS: 1'. 27...Ka4. Camera follows the king at close range. Heartbeat 95.",
+    "15-20s: slow motion for 28.Qc3. No check, just a soft slide. The last glow goes out: 'EXITS: 0'. The heartbeat stops for 1s. Text: 'NEXT MOVE IS CHECKMATE.' A red ghost arrow shows the threat, the queen to b3.",
+    "20-22s: 28...Qxd5. The black queen covers b3 and the red arrow shatters. Text: 'SAVED. FOR NOW.' The heartbeat returns, faster.",
+    "22-25s: quick set-up, 0.45s per move: 29.Ra7 Bb7 30.Rxb7 Qc4 31.Qxf6 Kxa3. The hunt turns and the king has to go forwards.",
+    "25-31s: the drag, each pair faster than the last: 32.Qxa6+ Kxb4, 33.c3+ Kxc3, 34.Qa1+ Kd2, 35.Qb2+ Kd1. Four checks, four steps. One drum per check. The trail now runs the height of the board. Text: 'CHECK. CHECK. CHECK. CHECK.'",
+    "31-35s: the opening shot returns: the king on d1. 36.Bf1 Rd2 37.Rd7 Rxd7 38.Bxc4. His queen falls. Gold flash, then quiet.",
+    "35-38s: pull back to the full board with the whole red trail lit. Text: '8 STEPS. NO WAY BACK.' Small: 'Kasparov won, 1-0.' Cut to the close-up on d1, which is the first frame."
+   ],
+   "why": "Everyone knows what being chased feels like. The viewer follows one character, reads danger from light and hears it in the heartbeat. The opening image poses a real question: how did a king get there? The exits count gives a visible fuse, 2, 1, 1, 0. This game has a genuine zero-exit moment at move 28, checked in code. Marble racing shows people will root for plain objects once there is a storyline.",
+   "risk": "It only works where a king is really chased. The exits count does not always fall: after 33.c3+ it goes up to 3, so show the number only in the first part and use the trail and drums after that. Too much darkness hides the board, so keep other pieces at about 35 percent brightness. The camera should follow the king smoothly and never spin.",
+   "repeatable_for": "King-hunt games directly, such as Lasker-Thomas 1912 or the Immortal Game, if in the list. For other games the same template can hunt a trapped queen or piece, or show the losing king's shelter being removed pawn by pawn. That covers perhaps half of the 32, which should be checked game by game."
+  },
+  {
+   "name": "You Are Black",
+   "one_line": "The board is turned round so the viewer sits in the loser's chair, gets a tempting gift and three seconds to decide, then lives with the real choice.",
+   "first_3_seconds": "0.0s: the board is seen from Black's side, and a white rook flies towards the viewer and lands on d4 with a loud wood hit (24.Rxd4). Text: 'FREE ROOK.' 1.2s: the pawn on c5 lights up, and a gold arrow shows the capture. Text: 'DO YOU TAKE IT?' 2.0s: two large labels appear: 'A  TAKE IT' and 'B  WALK AWAY'. A clock starts ticking.",
+   "beat_by_beat": [
+    "Total about 36s. Board flipped so Black is at the bottom. 'You' always means the viewer. The script never claims what Topalov thought.",
+    "0-2s: hook as above.",
+    "2-6s: freeze. A gold ring empties for 3, 2, 1. The two choices light on the board: the c5 pawn taking the rook (A), or the king stepping to b6 (B). Clock ticks and rising strings made in code. Optional voice: 'Take it, or walk away?'",
+    "6-8.5s: 'TOPALOV TOOK IT.' 24...cxd4. A sweet coin-like chime, warm light, 0.7s of peace. Top corner: 'Topalov vs Kasparov, 1999' with photos.",
+    "8.5-11s: the light turns cold. 25.Re7+ comes straight down the row at the viewer. Red edge glow, board shake. Text: 'CHECK. RUN.' 25...Kb6.",
+    "11-14s: 26.Qxd4+. Text: 'ANOTHER GIFT?' The knight on a5 glows gold. 26...Kxa5. Same coin chime, now slightly out of tune.",
+    "14-18s: 27.b4+ Ka4 28.Qc3. The door squares around the king go dark one after another. Text: 'EVERY GIFT WAS BAIT.' Low drone. 28...Qxd5.",
+    "18-22s: fast, 0.45s per move: 29.Ra7 Bb7 30.Rxb7 Qc4 31.Qxf6 Kxa3. The view tilts a little as the king is pulled away from the viewer's side.",
+    "22-28s: 32.Qxa6+ Kxb4 33.c3+ Kxc3 34.Qa1+ Kd2 35.Qb2+ Kd1. The king shrinks into the distance at the far end of the board. Text: 'YOUR KING IS IN HIS HOUSE.'",
+    "28-32s: 36.Bf1 Rd2 37.Rd7 Rxd7. One last gift, a second rook. The coin chime plays a third time, broken. Then 38.Bxc4: the queen is gone. Hard hit, silence.",
+    "32-36s: the board fades to the d4 rook alone in the light. Text: 'YOU COULD HAVE SAID NO.' Then 'A OR B? TELL ME.' The rook lifts off and flies again, which loops into frame one."
+   ],
+   "why": "Watching someone else's game is distant. Being offered a gift is personal. Temptation, regret and consequence need no chess rules. The forced choice invites comments, and a small study found that guessing first raises curiosity. The claim is true to the game: taking was not forced, since the king also had legal squares. The repeated coin chime that goes sour is a signature sound for the series.",
+   "risk": "Flipping the board may briefly confuse fans who know this game from White's side. Before publishing, check move 24 against an annotated source. The research says engines prefer 24...Kb6, but that came from a search summary, so the text should say only that Black had a choice. 'Bait' describes the effect on the board, not proven intent. Use A/B endings with care so they do not feel like begging for comments.",
+   "repeatable_for": "Any game with a famous accepted offer or a single fatal decision, which should cover most sacrifice classics. For quiet games, use the losing side's last real choice. For games where the hero made a hard decision, flip it: 'You are Kasparov. Do you dare?'"
+  },
+  {
+   "name": "Follow the Quiet One",
+   "one_line": "Pick one forgotten piece, tell the viewer to watch it, let the storm rage around it, then show that this piece decides the game.",
+   "first_3_seconds": "0.0s: extreme close-up of the white bishop on h3, alone in gold light at the edge of the board. Text: 'IGNORE EVERYTHING ELSE.' 1.4s: the camera pulls back fast and the whole crowded board appears around it, dimmed. Text: 'WATCH THIS BISHOP.' One soft music-box note, which is the bishop's own theme.",
+   "beat_by_beat": [
+    "Total about 40s. The hero piece keeps a faint gold rim in every frame. Everything else plays in cooler, darker light.",
+    "0-3s: hook, on the position after 23...Qd6. Names and photos in the thin top strip.",
+    "3-6s: 24.Rxd4 cxd4. A rook dies. The camera shakes, then glances back at the bishop, still and silent. Text: 'A ROOK FALLS. IT WAITS.'",
+    "6-10s: 25.Re7+ Kb6 26.Qxd4+ Kxa5, 0.7s per move. Text: 'A KNIGHT FALLS. IT WAITS.' The bishop's note plays again under the drums.",
+    "10-14s: 27.b4+ Ka4 28.Qc3 Qxd5. The fight is far away on the left. The bishop sits alone on the right edge of the same frame.",
+    "14-18s: fast, 0.4s per move: 29.Ra7 Bb7 30.Rxb7 Qc4 31.Qxf6 Kxa3. Pieces vanish in quick wood cracks.",
+    "18-24s: 32.Qxa6+ Kxb4 33.c3+ Kxc3 34.Qa1+ Kd2 35.Qb2+ Kd1. The king is chased towards the bishop's side of the board. Text: 'THE KING IS COMING CLOSER.' Drums at their peak.",
+    "24-29s: everything stops. 1s of silence. Text: '17 MOVES WITHOUT MOVING.' (It went to h3 on move 19 and moves again on move 36.) Slow zoom on h3. Then 36.Bf1: it slides back in slow motion with a long gold trail. Text: 'NOW.' A gold line runs from f1 to the black queen on c4.",
+    "29-33s: 36...Rd2 37.Rd7 Rxd7. A rook gives itself up to clear the way. The gold line is still there, brighter.",
+    "33-36s: 38.Bxc4. The quiet piece takes the queen. Full gold flash, and its small theme returns with full synthesized strings.",
+    "36-38s: 38...bxc4. The bishop is captured straight after. Its light goes out and the music thins to one note. Text: 'IT NEVER SAW THE WIN.' 39.Qxh8 plays softly, then '1-0'.",
+    "38-40s: fade to the empty h3 square, then the bishop's light comes back on there: the first frame again."
+   ],
+   "why": "This is the closest to pure storytelling: an overlooked character, a long wait, one decisive act and a sacrifice at the end. The viewer is given a secret the board seems not to notice, so every quiet second carries a question: what will it do? Telling people exactly where to look also solves the biggest problem for non-players, which is not knowing what matters. The arc is real: the bishop does wait from move 19 to 36, wins the queen on move 38 and is taken at once.",
+   "risk": "It asks for patience, so the opening line has to earn trust and the camera must return to the bishop every few seconds. It is the slowest of the four and may lose casual viewers around the middle, so test a 28s cut. Experts may note that the bishop also did useful work from h3, so say 'without moving', not 'useless'.",
+   "repeatable_for": "The widest fit of the four, because every game has a piece that decides it: a pawn that walks to become a queen, a rook that wakes late, a king that marches up the board. It also suits quieter games where the other three formats struggle. A script can suggest candidates by finding the pieces with the longest wait before a decisive move. A person should make the final choice."
+  },
+  {
+   "name": "Where Does The King Fall?",
+   "one_line": "The viewer picks one of the 64 squares before the hunt starts, then watches the king get dragged across the board to see how close they were.",
+   "first_3_seconds": "0.0 s: no intro. Tight zoom on the black king on a7, heartbeat already playing, rest of the board nearly black. Text: 'This king gets hunted across the board.' 1.2 s: the camera pulls back to the full board and all 64 squares ripple gold with their names (a1 to h8). Text: 'Pick the square where he ends up.' 2.6 s: small line under the board: 'Comment it now. No cheating.'",
+   "beat_by_beat": [
+    "Start position: after 23...Qd6. White to move, black king on a7. Small round photos and 'Kasparov vs Topalov, 1999' stay in a thin strip throughout.",
+    "0.0-3.0 s: hook as described.",
+    "3.0-5.5 s: countdown 3, 2, 1 as three wood knocks. Square names fade out. Everything goes silent for 0.3 s.",
+    "5.5-8.0 s: 24.Rxd4 lands hard with a small camera shake. 24...cxd4 follows. Text: 'First, he gives away a rook.'",
+    "8.0-10.0 s: 25.Re7+ Kb6. A red trail starts behind the king. Counter in the corner: 'King steps: 1'. A low drum begins.",
+    "10.0-14.5 s: 26.Qxd4+ Kxa5 27.b4+ Ka4. Each check flashes the king's square red and lights the squares the king itself can legally move to. After 27.b4+ only one lights up. Text: 'One square left to run to.' Counter: 3.",
+    "14.5-18.0 s: 28.Qc3 Qxd5 29.Ra7 Bb7 30.Rxb7 Qc4 31.Qxf6 Kxa3, played fast at about 0.4 s each with quick clicks. Counter: 4. Text: 'Still running.'",
+    "18.0-23.5 s: 32.Qxa6+ Kxb4 33.c3+ Kxc3 34.Qa1+ Kd2 35.Qb2+ Kd1. Camera follows the king down the board, the drum rises one note per step, the trail glows brighter. Counter: 5, 6, 7, 8.",
+    "23.5-26.5 s: music cuts. d1 lights gold. Text: 'd1. White's side of the board.' Rings spread out from d1: 'Exact = 3 points. One square away = 1.'",
+    "26.5-30.0 s: the remaining moves 36.Bf1 to 44.Qa7 flicker past in fast forward with the king's last step to e1 shown, then '1-0'. To keep the answer fair, the question strip reads 'after 8 king steps' from the countdown onward.",
+    "30.0-31.0 s: the full red path stays for a beat, then rewinds to a7 so the loop starts on the king again. Closing line: 'How many squares off were you?'"
+   ],
+   "why": "Anyone can pick a square, even someone who does not know how the pieces move. Every king step then makes the guess feel warmer or colder, so there is a personal reason to stay to the end. The comment is easy to write: two characters. It is the strongest fit for this game, because the path a7-b6-a5-a4-a3-b4-c3-d2-d1 is the story. The pull is suspense, which has some research support in live sport; using it here is a sensible bet, not proven for chess Shorts.",
+   "risk": "Works best for king hunts. In calmer games the king barely moves, so the question must change. Commenting mid-video may also make people pause or leave. The end point must be stated precisely ('after 8 king steps'), because the king later steps to e1 and viewers would argue the answer is wrong.",
+   "repeatable_for": "Same screen, changed question where needed. King hunts: 'Where does the king end up?' Other games: 'On which square does the winning blow land?' The computer can pull the answer square, path and step count from the move list for all 32 games, with a person choosing the start point."
+  },
+  {
+   "name": "Last Piece Standing",
+   "one_line": "Turn the game into a knockout race: White's five big pieces are the contestants, they get wiped out one by one, and the viewer backs one.",
+   "first_3_seconds": "0.0 s: board dimmed; five white pieces light up in gold one after another, each with a rising wood note and a number: 1 queen f4, 2 rook d1, 3 rook e1, 4 knight a5, 5 bishop h3. Text: '5 pieces. 4 will die.' 1.8 s: 'Pick your survivor.' 2.6 s: the five become small icons in a scoreboard row under the board.",
+   "beat_by_beat": [
+    "Start position: after 23...Qd6. Kings and pawns are not contestants; a small label says so.",
+    "0.0-3.0 s: hook.",
+    "3.0-4.5 s: 'Comment 1 to 5' with a two-knock countdown.",
+    "4.5-7.5 s: 24.Rxd4 cxd4. Rook 2 cracks and fades, its icon goes grey with a deep thud. Text: 'Rook 2: OUT. Given away on purpose.'",
+    "7.5-11.0 s: 25.Re7+ Kb6 26.Qxd4+ Kxa5. Knight 4 falls. Text: 'Knight 4: OUT.' Scoreboard: 3 left.",
+    "11.0-13.0 s: short breath, camera pulls back. Text: 'White is losing pieces. Black is losing his king's home.' The king's red trail shows a7-b6-a5.",
+    "13.0-20.0 s: 27.b4+ Ka4 28.Qc3 Qxd5 29.Ra7 Bb7 30.Rxb7 Qc4 31.Qxf6 Kxa3 32.Qxa6+ Kxb4 33.c3+ Kxc3 34.Qa1+ Kd2 35.Qb2+ Kd1, getting quicker. Survivors keep a soft gold ring. The bishop on h3 gets a sleepy pulse. Text: 'Number 5 has not moved once.'",
+    "20.0-23.5 s: sound drops out. 36.Bf1 in slow motion, bishop gliding from h3 to f1, gold flash. Text: 'Number 5 wakes up.' A single line shows it attacking the queen on c4.",
+    "23.5-27.0 s: 36...Rd2 37.Rd7 Rxd7. Rook 3 falls. Text: 'Rook 3: OUT.' Then 38.Bxc4: the bishop takes the black queen with the biggest hit of the video.",
+    "27.0-29.5 s: 38...bxc4. Bishop 5 falls at once. Text: 'Number 5: OUT. But it took the queen.'",
+    "29.5-32.0 s: 39.Qxh8. The queen is alone in the light, moves to 44.Qa7 race past, '1-0'. Text: 'Survivor: 1, the queen.'",
+    "32.0-34.0 s: all five return to their starting squares, matching frame one. Text: 'But who was the real hero?'"
+   ],
+   "why": "It gives plain wooden pieces a role, the way marble racing makes people cheer for marbles. Nobody needs chess knowledge to follow 'mine is still alive'. The best part is true: the bishop sits still from move 24 to 35, then wins the queen. That twist rewards a second watch, and the final question splits the comments between the rook, bishop and queen.",
+   "risk": "Many will guess the queen, so the winner is not a shock here; the bishop twist and the elimination order must carry it. Some games end with many pieces alive or have few captures, so the question must be adapted. Too much scoreboard could crowd the clean board: keep it to one thin row.",
+   "repeatable_for": "Nearly all 32 games, since captures and survivors can be read straight from the move list. Variants: 'Which piece dies first?', 'Which piece gives the final blow?', or 'How many survive?' in quiet games. Same numbered row and same knock-out sound each time."
+  },
+  {
+   "name": "Take It Or Leave It",
+   "one_line": "A single yes-or-no trap: a free rook is on the table, the viewer decides, and the board shows the price of the choice Black really made.",
+   "first_3_seconds": "0.0 s: 24.Rxd4 is already in motion; the rook slams onto d4 and the board shakes. Everything except that rook and the black pawn on c5 goes dark. Text: 'Free rook.' 1.0 s: silence, the rook glints. Text: 'Take it, or leave it?' 2.0 s: two big buttons slide in below the board: 'TAKE' in gold and 'LEAVE' in cool blue.",
+   "beat_by_beat": [
+    "Start position: after 23...Qd6, straight into the capture.",
+    "0.0-3.0 s: hook. The viewer plays Black.",
+    "3.0-7.0 s: the freeze. A thin arrow c5 to d4 marks TAKE. A dotted arrow a7 to b6 marks LEAVE (24...Kb6, a legal move). A gold ring closes over 4 seconds with a slow tick. Text: 'You are Black. Decide.'",
+    "7.0-8.5 s: 24...cxd4. The TAKE button presses in, the coin sound turns into a low, wrong-sounding note. Text: 'Topalov took it.'",
+    "8.5-11.0 s: 25.Re7+ Kb6. Red spreads from the king's square. A bill begins to print at the side: 'You got: 1 rook.'",
+    "11.0-15.0 s: 26.Qxd4+ Kxa5 27.b4+ Ka4. Bill: 'You got: 1 rook, 1 knight.' Below it: 'Your king: 3 steps from home.' Text: 'Looks like Black is winning, right?'",
+    "15.0-22.0 s: 28.Qc3 Qxd5 29.Ra7 Bb7 30.Rxb7 Qc4 31.Qxf6 Kxa3 32.Qxa6+ Kxb4 33.c3+ Kxc3 34.Qa1+ Kd2 35.Qb2+ Kd1. Pace speeds up, camera leans in, the bill's last line keeps counting: 4, 5, 6, 7, 8 steps.",
+    "22.0-26.0 s: 36.Bf1 slow and nearly silent, then 36...Rd2 37.Rd7 Rxd7 38.Bxc4. Bill stamps in red: 'You paid: your queen.'",
+    "26.0-28.5 s: 38...bxc4 39.Qxh8. Stamp: 'And a rook.' Then fast forward to 44.Qa7 and '1-0'.",
+    "28.5-31.0 s: the board rewinds in one smooth sweep to the rook on d4. Both buttons glow again. Text: 'He did not have to take it. Would you?' This leads straight back into frame one."
+   ],
+   "why": "This is the simplest version of the owner's sample: same board and same game, but the viewer is now inside it. A free gift that turns into a bill is understood by anyone, and two buttons give a one-word comment. It also makes chess fans argue, because declining with 24...Kb6 was truly possible. It is the best candidate for the next sample as it carries over the most from the first one.",
+   "risk": "The words must not claim that refusing was winning, or show an invented line after LEAVE; only the real game is played out. The bill lists selected captures, not a full count, so label it 'big pieces only'. If every episode says the gift is a trap, viewers learn the answer; mix in games where taking or refusing was both fine.",
+   "repeatable_for": "Every game with a sacrifice or offer, which is likely most of a famous-games list, though each needs a check. For games without one, the two buttons become 'Attack or defend?' or 'Trade queens or not?', always with two legal moves and the real one revealed."
+  },
+  {
+   "name": "Beat The Legend: 3 Moves",
+   "one_line": "A three-round quiz in which the viewer sits in the champion's chair, picks A, B or C each time, and leaves with a score to post.",
+   "first_3_seconds": "0.0 s: White's side of the board fills the frame, pieces at full light, a loud clock tick. Text: 'You are Kasparov. 3 moves.' 1.3 s: three empty circles appear at the top as the score. Text: 'Most people will not get number 2 or 3? Prove it.' is NOT used, because we have no data for it. Instead: 'Guess what he really played.' 2.4 s: round 1 arrows shoot out in gold, blue and white.",
+   "beat_by_beat": [
+    "Start position: after 23...Qd6. Three identical rounds: show arrows A, B, C, a 3-second ring, then the real move with a wood hit.",
+    "0.0-2.5 s: hook.",
+    "2.5-6.5 s, round 1: 'Black's king is nervous. Your move.' A: queen takes queen (24.Qxd6). B: rook takes pawn (24.Rxd4). C: rook to e7 check (24.Re7+). All three are legal.",
+    "6.5-9.0 s: B explodes in gold: 24.Rxd4. Text: 'B. He gave away a rook.' First circle fills for those who got it: '+1 if you said B'.",
+    "9.0-13.5 s: fast moves with rising clicks: 24...cxd4 25.Re7+ Kb6 26.Qxd4+ Kxa5 27.b4+ Ka4. Red trail behind the king.",
+    "13.5-17.5 s, round 2: 'Now what?' A: queen takes knight (28.Qxf6). B: rook takes pawn (28.Rxf7). C: queen to c3 (28.Qc3).",
+    "17.5-19.5 s: 28.Qc3 lands softly, almost no sound, one bell. Text: 'C. No check. No capture.' '+1 if you said C'.",
+    "19.5-25.0 s: speed run: 28...Qxd5 29.Ra7 Bb7 30.Rxb7 Qc4 31.Qxf6 Kxa3 32.Qxa6+ Kxb4 33.c3+ Kxc3 34.Qa1+ Kd2 35.Qb2+ Kd1. The camera follows the king.",
+    "25.0-29.5 s, round 3: 'Last one. Hardest.' A: queen takes rook (36.Qxh8). B: bishop to f1 (36.Bf1). C: rook takes pawn (36.Rxf7).",
+    "29.5-32.0 s: silence, then 36.Bf1 in slow motion with a full gold flash. Text: 'B. The quiet one again.' '+1 if you said B'.",
+    "32.0-36.0 s: 36...Rd2 37.Rd7 Rxd7 38.Bxc4 bxc4 39.Qxh8, then a flicker to 44.Qa7 and '1-0'. Each capture hits harder than the last.",
+    "36.0-39.0 s: score card: '0 = tourist, 1 = club player, 2 = dangerous, 3 = legend'. Text: 'Comment your score.' Then a clean cut to the opening position."
+   ],
+   "why": "It gives three separate reasons to stay instead of one, and the score is a natural comment and a natural thing to send to a friend. The arrows and choices let a beginner play with a one-in-three chance, while stronger players enjoy arguing for another option. A small study found that guessing before an answer raises curiosity. The three-step pattern also breaks the flat one-move-per-second rhythm.",
+   "risk": "It is the busiest format and needs the most reading, so words must be short and large. Beginners may lose interest after a wrong first answer. Always ask 'what did he play?', never 'what is the best move?', because analysts have proposed improvements in this game. One plain 'Find the checkmate' puzzle Short in the research did only modestly, so this needs testing.",
+   "repeatable_for": "All 32 games: choose three key moments, each with the real move and two other legal moves checked by code. The player's name changes ('You are Tal', 'You are Fischer') and the score card stays the same, so viewers can keep a running total across the series."
+  }
+ ],
+ "judge": {
+  "ranking": [
+   {
+    "name": "1. Take It Or Leave It",
+    "verdict": "Best opening. 'Free rook. Would you take it?' is understood in one second by someone who has never played, and answering takes one tap or one word. True to the game: 24...cxd4 was a choice (Black had 38 legal moves, including 24...Kb6). Weak spots: a 4 second freeze is too long for a thumb-scroller, so cut it to 2; the printed 'bill' is a second thing to read while the king is running, so drop it. Use as the hook and the ending."
+   },
+   {
+    "name": "2. The Hunted King",
+    "verdict": "Best middle. One character, one red trail, no reading needed. The path a7-b6-a5-a4-a3-b4-c3-d2-d1 is correct (8 steps), and the checkmate threat after 28.Qc3 (queen to b3) is real. Weak spots: 'He started up here' at a7 is wrong for fans, because the king began the game on e8. The exits counter rises again later (3 squares after 33.c3+, 4 after 34.Qa1+), so do not use it as a running counter. Too dark for a phone in daylight. Use as the body."
+   },
+   {
+    "name": "3. Going Broke",
+    "verdict": "Clear stakes and the arithmetic is right: +1, -4, -3, -6, -7, -4, -1, -2, -1, -2, -3, -8, +1, -2, +3. The -8 low point one move before the queen falls is a real gift. But a changing number pulls eyes off the board, and fans will argue that it hides who is really winning. Keep the feeling (gifts pile up, then the payoff) and drop the counter. Worth testing later as a variant."
+   },
+   {
+    "name": "4. Follow the Quiet One",
+    "verdict": "The loveliest story and the best for fans, but slow. A casual viewer will not wait 24 seconds for a bishop. '17 moves without moving' is wrong: it sat still for 16 White moves (20 to 35) and moved on the 17th. Keep only its climax: silence, one quiet bishop move, a gold line to the queen."
+   },
+   {
+    "name": "5. You Are Black",
+    "verdict": "Nearly the same idea as number 1, with a turned board. The flip confuses fans and puts the hero of the series at the top. 'Every gift was bait' claims too much, and after 26.Qxd4+ taking the knight was hardly a choice: Black's only other legal move was 26...Qc5. Keep only the coin chime that turns sour."
+   },
+   {
+    "name": "6. Where Does The King Fall?",
+    "verdict": "Good comment idea, poor opening. It asks for homework before the viewer cares, and typing a comment mid-video means leaving the action. The '8 steps' rule is right, but needing it (the king makes a 9th step to e1 on move 41) shows the question is fiddly. Use it as a Story poll or pinned comment, not as the video."
+   },
+   {
+    "name": "7. Last Piece Standing",
+    "verdict": "The facts hold: queen f4, rooks d1 and e1, knight a5 and bishop h3 start, and only the queen survives. But five numbered pieces plus a scoreboard is a lot on a phone, most people will pick the queen and be right, and the chase gets lost. 'Number 5 has not moved once' is true only inside the clip; it moved on move 19."
+   },
+   {
+    "name": "8. Beat The Legend: 3 Moves",
+    "verdict": "A quiz for people who already play. All nine options are legal, but beginners must read three arrows three times and may leave after the first wrong answer. Fans will argue about the alternatives. Good later for followers, wrong for reaching strangers."
+   }
+  ],
+  "recommended": "SERIES NAME: 'Would You Take It?'\n\nIN ONE LINE: Every video opens on one tempting choice from a real famous game, then shows the price of that choice as a chase, then lands one quiet killer move.\n\nWHY THE FIRST SAMPLE FELT FLAT: every move had the same weight and nobody told the viewer what to hope for or fear. The board was not the problem. So keep the board, the real moves and the navy and gold look, and add one question, one character to follow, uneven speed, and an answer.\n\nTHE FIXED SHAPE (same in every video, so people recognise it):\n1. The offer, 0 to 4 s. A big move lands. A question in five words or fewer. Two buttons. A 2 second gold ring.\n2. The price, 4 to 15 s. The real choice is played. One character glows (usually the king) and leaves a red trail.\n3. The chase, 15 to 23 s. Moves get faster and the drums rise.\n4. The quiet move, 23 to 29 s. The sound drops out. One slow move. One gold line shows what it threatens.\n5. The payoff and loop, 29 to 36 s. The biggest hit of the video, the result, then a rewind to the same choice.\n\nRULES THAT KEEP IT CLEAN:\n- Board stays full width and is never flipped in this game. White is at the bottom.\n- Thin top strip from the first frame: two small round photos, names, year.\n- One line of text at a time, five words or fewer, always in the same place just above the board. Buttons sit just below it. Keep both clear of the app's own buttons at the bottom and right.\n- Only one glowing piece, one trail and one arrow at a time. No running counters.\n- Text says what happens, never what a player thought. No 'forced', 'best move' or 'losing' unless checked.\n- The video must work on mute. The voice adds feeling; it does not carry facts that are missing from the screen.\n- Voice: calm, warm, close to the microphone, short sentences. No shouting.\n\nFOR THE OTHER GAMES: swap the question and the character, keep the shape. Sacrifice games use 'Would you take it?'. Attacking games can use 'Would you dare?'. Quiet games can use 'Attack or wait?'. A person picks the moment; code checks that both choices were legal and draws the trail. Some of the 32 will not fit well. Start with the sacrifice and king-hunt games, and mix in games where taking was fine, or viewers will learn that the answer is always 'no'.\n\nFIRST STEP: make this Kasparov-Topalov version (about 36 seconds, from move 24 to move 39), plus one alternative opening for comparison. Do not build all 32 until a small batch has been posted.",
+  "beat_sheet": [
+   {
+    "time": "0.0-1.0 s",
+    "screen": "FREE ROOK.",
+    "spoken": "Free rook.",
+    "moves": "Start from the position after 23...Qd6. The white rook is already lifted off d1. 24.Rxd4 lands at 0.4 s and removes the pawn on d4.",
+    "camera": "Full board. No logo, no intro. Quick push of about 8 percent towards d4 on landing, with a very small shake. Everything dims to about 45 percent except the rook on d4 and the black pawn on c5.",
+    "sound": "Whoosh, then one heavy wooden hit at 0.4 s. A bright coin chime right after it."
+   },
+   {
+    "time": "1.0-2.2 s",
+    "screen": "WOULD YOU TAKE IT?",
+    "spoken": "Would you take it?",
+    "moves": "No move. The rook glints. The c5 pawn pulses gold.",
+    "camera": "Hold still. Top strip already shows the small round photos and 'Kasparov vs Topalov, 1999'.",
+    "sound": "Near silence and a soft room tone, so the question is clear."
+   },
+   {
+    "time": "2.2-4.2 s",
+    "screen": "Two buttons under the board: TAKE IT (gold) and LEAVE IT (blue). The question stays above.",
+    "spoken": "Topalov has two seconds. So do you.  [Safer option, because he had real clock time: 'You have two seconds.' Use the safer one.]",
+    "moves": "No move. A gold arrow c5 to d4 shows TAKE IT. A dotted blue arrow a7 to b6 shows LEAVE IT (24...Kb6, legal).",
+    "camera": "Very slow push in. A gold ring round the rook empties over 2 seconds.",
+    "sound": "Two clock ticks, one per second, with a thin rising string note."
+   },
+   {
+    "time": "4.2-5.4 s",
+    "screen": "HE TAKES IT.",
+    "spoken": "Topalov takes it.",
+    "moves": "4.5 s: 24...cxd4.",
+    "camera": "Cut back to the full board at normal brightness. The TAKE IT button presses in, then both buttons vanish.",
+    "sound": "Wooden capture, then the same coin chime, warm and clean."
+   },
+   {
+    "time": "5.4-7.4 s",
+    "screen": "NOW HIS KING RUNS.",
+    "spoken": "And now his king has a problem.",
+    "moves": "5.6 s: 25.Re7+. 6.5 s: 25...Kb6. The red trail starts at a7.",
+    "camera": "A red line runs along the row from e7 to the king. The black king gets the only glow from here on. Slow drift towards the left side.",
+    "sound": "Low drum on the check. A heartbeat begins, about 70 a minute. A light wooden tap for the king's step."
+   },
+   {
+    "time": "7.4-9.8 s",
+    "screen": "A KNIGHT TOO.",
+    "spoken": "He gets a knight as well.",
+    "moves": "7.6 s: 26.Qxd4+. 8.6 s: 26...Kxa5. Trail reaches a5.",
+    "camera": "Follow the king smoothly. Keep the white queen in view.",
+    "sound": "Drum on the check, wooden capture, then the coin chime again, slightly out of tune."
+   },
+   {
+    "time": "9.8-11.8 s",
+    "screen": "ONE SQUARE TO RUN TO.",
+    "spoken": "But his king has one square left.",
+    "moves": "10.0 s: 27.b4+. Only a4 lights blue. 11.0 s: 27...Ka4.",
+    "camera": "Closest shot so far: the left half of the board. The blue light goes out when the king lands on it.",
+    "sound": "Drum on the check. The heartbeat climbs to about 95."
+   },
+   {
+    "time": "11.8-14.2 s",
+    "screen": "NEXT: CHECKMATE.",
+    "spoken": "Kasparov threatens checkmate.",
+    "moves": "12.0 to 13.0 s: 28.Qc3 in slow motion. A red dotted arrow shows the threat, queen c3 to b3.",
+    "camera": "Still. No shake, because the move is quiet.",
+    "sound": "A soft slide of wood. The heartbeat stops for one second."
+   },
+   {
+    "time": "14.2-15.2 s",
+    "screen": "SAVED. JUST.",
+    "spoken": "Saved. Just.",
+    "moves": "14.4 s: 28...Qxd5. The black queen now covers b3 and the red arrow breaks.",
+    "camera": "Small quick pull back to the full board.",
+    "sound": "Sharp wooden capture and a short breath. The heartbeat returns faster."
+   },
+   {
+    "time": "15.2-18.0 s",
+    "screen": "STILL COMING.",
+    "spoken": "Kasparov keeps coming.",
+    "moves": "Fast run: 15.4 s 29.Ra7, 15.8 s 29...Bb7, 16.2 s 30.Rxb7, 16.6 s 30...Qc4, 17.0 s 31.Qxf6, 17.5 s 31...Kxa3. Trail reaches a3.",
+    "camera": "Full board, no camera moves, so the eye can follow the speed.",
+    "sound": "Crisp wooden clicks that form a rhythm. Drums enter underneath."
+   },
+   {
+    "time": "18.0-23.0 s",
+    "screen": "CHECK. / CHECK. / CHECK. / CHECK. (one word flash with each white move)",
+    "spoken": "Check. Check. Check. Check.",
+    "moves": "18.2 s 32.Qxa6+, 18.8 s 32...Kxb4, 19.4 s 33.c3+, 19.9 s 33...Kxc3, 20.4 s 34.Qa1+, 20.9 s 34...Kd2, 21.3 s 35.Qb2+, 21.8 s 35...Kd1. Then hold until 23.0 s.",
+    "camera": "Glide down the board with the king. At 22.0 s pull back so the whole red trail from a7 to d1 is visible.",
+    "sound": "One bigger drum per check, each a tone higher. All sound cuts off at 22.8 s."
+   },
+   {
+    "time": "23.0-26.0 s",
+    "screen": "THEN, ONE QUIET MOVE.",
+    "spoken": "Then, one quiet move.",
+    "moves": "23.8 to 24.8 s: 36.Bf1 in slow motion from h3. At 25.0 s a thin gold line runs from f1 to the black queen on c4.",
+    "camera": "The glow leaves the king and moves to the bishop. Slow push towards f1, keeping c4 in the frame.",
+    "sound": "Silence, then a soft slide of wood and one low bell as the gold line reaches the queen."
+   },
+   {
+    "time": "26.0-29.0 s",
+    "screen": "ANOTHER FREE ROOK.",
+    "spoken": "And another free rook.",
+    "moves": "26.2 s 36...Rd2, 27.0 s 37.Rd7, 28.0 s 37...Rxd7.",
+    "camera": "Full board. The rook on d7 glints exactly as the first rook did.",
+    "sound": "Wood taps. The coin chime plays a third time, broken and low. Then 1 second of silence."
+   },
+   {
+    "time": "29.0-31.2 s",
+    "screen": "THE QUEEN FALLS.",
+    "spoken": "And the queen is gone.",
+    "moves": "29.5 s: 38.Bxc4, taking the black queen. Hold until 31.2 s.",
+    "camera": "Fast push to c4, a gold flash at the edges only so the board stays readable, one firm shake.",
+    "sound": "The heaviest wooden hit of the video, a deep boom, then ringing strings."
+   },
+   {
+    "time": "31.2-33.4 s",
+    "screen": "KASPAROV WINS.  Small line below: Black resigned five moves later.",
+    "spoken": "Kasparov wins.",
+    "moves": "31.5 s 38...bxc4, 32.3 s 39.Qxh8, taking a rook. Moves 39...Rd3 to 44.Qa7 are not shown; the small line covers them.",
+    "camera": "Smooth pull back to the full board. Kasparov's photo gets a thin gold ring.",
+    "sound": "Two clean wooden captures. The music settles on one warm note."
+   },
+   {
+    "time": "33.4-36.0 s",
+    "screen": "HE COULD HAVE SAID NO.  then  WOULD YOU?",
+    "spoken": "He could have said no. Would you?",
+    "moves": "The board rewinds along the red trail to the position after 23...Qd6. The rook lifts off d1. The last frame matches the first.",
+    "camera": "Fast rewind to 34.6 s, then settle in the exact opening frame. No end card, no 'follow me'.",
+    "sound": "Reversed wood clicks and a whoosh that runs straight into the opening whoosh."
+   }
+  ],
+  "chess_errors_found": [
+   "Follow the Quiet One, '17 MOVES WITHOUT MOVING': wrong. The bishop went to h3 on move 19 and next moved on move 36, so it sat still for 16 White moves (20 to 35). Say '16 moves without moving'.",
+   "The Hunted King, 'HE STARTED UP HERE' pointing at a7: misleading. The king began the game on e8, castled, and was on a7 when the clip starts. Say 'He was up here'.",
+   "The Hunted King and Where Does The King Fall?, '8 steps': correct only up to d1. The king makes a 9th step, 41...Ke1. Always say 'to d1' or show the trail without a total.",
+   "You Are Black, the knight as 'another gift': shaky. After 26.Qxd4+ Black had only two legal moves, 26...Kxa5 and 26...Qc5. Do not present it as a free choice.",
+   "You Are Black, 25.Re7+ 'comes straight down the row at the viewer': wrong direction words. The rook travels up the e-file from e1 to e7, then gives check along the seventh row.",
+   "You Are Black, 'Every gift was bait', and any line on what a player intended: not something the moves can prove. Avoid it.",
+   "Exit numbers in The Hunted King count only king moves. After 25.Re7+ the king had 2 squares, but Black had 8 legal moves in total, including taking the rook with the queen. After 27.b4+ the king had 1 square, and 27...Qxb4+ was also legal. So never say 'only move' or 'forced' there. 'One square to run to' is fine.",
+   "Last Piece Standing, 'Number 5 has not moved once': true only inside the clip, because the bishop moved to h3 on move 19.",
+   "Likely fan question on 36.Bf1: 'Why not just take the bishop?' Checked: 36...Qxf1 37.Qc2+ Ke1 38.Re7+ Qe2 39.Qxe2 is checkmate. Good text for a pinned comment.",
+   "Checked and correct: every move in the supplied list is legal; all Going Broke piece totals; the mate threat Qb3 after 28.Qc3; 28...Qxd5 stopping it; four checks in a row on moves 32 to 35; the five white pieces and the lone surviving queen; all nine quiz options being legal; 24...Kb6 being legal; and resignation after 44.Qa7, five moves after 39.Qxh8.",
+   "Not checked: any claim about which move was best, including that engines prefer 24...Kb6. No chess engine was used here. The recommended script says only that he could have said no, which is true by the rules."
+  ],
+  "guesses": [
+   "That the 'free rook' question stops the scroll better than a king in danger or a big number. It is my judgement as a pretend viewer, not data.",
+   "That about 36 seconds is right. A 20 second cut ending at the four checks might do better. Only posting will tell.",
+   "That the 2 second freeze holds people. It may lose some of them.",
+   "That a voice helps. It adds feeling, but no evidence was found either way for board-only chess videos. A robotic voice could hurt; if a good voice is not available, post with text only.",
+   "That simple English suits Indian viewers best. Hindi or mixed Hindi and English could win. No evidence was found.",
+   "That the loop brings replays people really watch, rather than just a higher public view count.",
+   "That one format can carry most of the 32 games. The sacrifice games clearly fit; the quieter ones may not.",
+   "That viewers will not tire of 'the free piece was a trap' after five or six videos.",
+   "That a new account will get enough reach to learn from. Views swing widely even for successful channels, so one poor or great video proves little.",
+   "No high-view, voice-free, board-only series of famous old games was found in the research. That could be an open gap or a warning."
+  ],
+  "measure": [
+   "Opening: on YouTube, 'viewed versus swiped away'. On Instagram, skip rate. This judges the first 2 seconds only.",
+   "Holding: the retention graph. Look for drops at 2 to 4 s (the freeze), 15 to 18 s (the fast run) and 23 to 26 s (the quiet move). Each drop says which part to shorten.",
+   "Finishing: average percentage viewed on YouTube and average watch time on Instagram.",
+   "Sharing: sends and shares per 1,000 views. Instagram says sends matter most for reaching people who do not follow you.",
+   "Joining in: comments that answer 'take' or 'leave', per 1,000 views. Comments pointing out chess mistakes are a separate warning sign.",
+   "Growth: new followers per 1,000 views.",
+   "On YouTube, use engaged views, not public views. Public views count every start and replay.",
+   "Test 1, opening: same video, only the first 4 seconds change. A is 'Free rook. Would you take it?'. B opens on the king stranded on d1 with 'How did he get here?'.",
+   "Test 2, voice against text only. Test 3, about 20 seconds against 36. Test 4, English against Hindi. Change one thing at a time.",
+   "Post 6 to 8 different games in the same format before judging it. Compare your videos with each other's middle result, not with the best one and not with big channels.",
+   "Simple rule: if people swipe away early, change the opening. If they stay but leave in the middle, cut moves. If they finish but do not share, change the ending or the choice of game."
+  ]
+ }
+}

@@ -6,3 +6,5 @@ The theme options:
 Reti-Alekhine 1925 was cut to end at 40...Nd4 after that check: the database's last four plies were analysis, not played moves.
 Levitsky-Marshall 1912: sources differ on the order of White's first two moves; the position is the same.
 `research/photo_licences.json`: candidate photos and licences. Re-check each page before publishing.
+
+Engagement research and the proposed format ("Would You Take It?") are in `research/engagement_research.json` (`judge.beat_sheet` is the plan for Kasparov-Topalov). The plain one-move-per-second sample was judged not engaging by the owner.
