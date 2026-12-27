@@ -583,3 +583,26 @@ Seven new English reels, then Tamil versions of the three Tamil-tradition reels 
 - **Checked:** 46-frame and 31-frame cross-fade contact sheets; 5 full-size caption crops, with Tamil conjuncts and vowel signs rendering cleanly; captions inside x 70-1010; no double captions. Review rewrote the name and cta captions in more natural Tamil. The final mp4 is identical to out/reel.mp4 (cmp).
 - **Not verified:** nobody has heard the Tamil voice or watched it at speed; no native-speaker read-through.
 - **Known issues:** 68.7 s, well over the 25-40 s target (the English cut is about 60 s, and Tamil runs longer); small name labels may be hard to read on a phone.
+
+### Beginner vs Champion
+
+**Mascot comedy, voiced** | 30.0 s | folder `canvas/reels/beginner-vs-champion/` | rebuild: `node reels/beginner-vs-champion/audio.js && node render.js reels/beginner-vs-champion` (run in `canvas/`)
+
+![Storyboard](img/beginner_vs_champion_storyboard.png)
+
+- **Timeline:**
+  - 0-3.5 Hook: two-tier night stadium with flame bowl, floodlights, bunting, crowd wave and a BEGINNER vs CHAMPION scoreboard. Sprout and the coral champion (headband, goggles, yellow quiff) face off.
+  - 3.5-7.2 Backstroke from above: the champion launches off the wall at about 5.9 with a slim splash at 6.5.
+  - 7.2-10.2 Sprout wobbles, tips and flops at 9.3: frame-filling "SPLASH!", camera shake, drops on the lens.
+  - 10.2-13.6 Sprint: the champion leaves at 12.3 in dust and speed lines; Sprout sits in a very long lace.
+  - 13.6-16.6 Sprout topples at about 15.6, the shoe flies, front-row heads turn.
+  - 16.6-19.8 High jump: slow-motion head-first clearance onto the mat.
+  - 19.8-23.4 Sprout strolls under the bar and poses; the bar drops onto the leaf at about 22.7.
+  - 23.4-27.3 Podium: two equal gold medals, SPLASH 10 10 10, confetti.
+  - 27.3-30.0 Wide stadium with the call to action, settling into the opening pose for the loop.
+- **Narration:** "Beginner versus champion, at the biggest games on Earth! Backstroke start. The champion: a perfect launch. Sprout: a perfect belly flop. The sprint. The champion: gone in a flash. Sprout: still tying one shoe. High jump. The champion: over the bar. Sprout: under the bar. Still counts? Gold for the champion, and gold for the biggest splash! Tag the friend who is totally Sprout." Comedy, so no sources.
+- **Sound:** original synthesized brass-and-drum fanfare that stops for the three gags; crowd murmur and cheers, start beeps, small and huge splashes, whooshes, whistles, boings, medal dings. Voice 17.1 dB above music and effects; -13.6 LUFS, true peak -2.0 dBFS.
+- **Pronunciation:** en-US-AriaNeural, default rate. One respelling (punctuation only) on the podium line so "Gold" is not heard as "Goal". The hear-check returned every line correctly, with low confidence on a few words.
+- **Checked:** captions equal the voice text on all 9 lines; no frozen stretch of 0.5 s or more; contact sheets, full-size frames and mp4 frames. No Olympic rings, name, logos, brands or real flags.
+- **Not verified:** nobody has listened to it or watched it at speed.
+- **Known issues:** 46 MB file because of the moving crowd; the champion holds the pool wall for about 2 s while the line is spoken.
